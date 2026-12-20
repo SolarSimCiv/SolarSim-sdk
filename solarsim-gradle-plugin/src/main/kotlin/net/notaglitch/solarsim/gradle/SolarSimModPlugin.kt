@@ -74,9 +74,11 @@ class SolarSimModPlugin : Plugin<Project> {
 
         val verifyModSandbox = project.tasks.register("verifyModSandbox", VerifyModSandboxTask::class.java) {
             group = "solarsim"
-            description = "Statically verifies compiled JVM bytecode against SolarSim's anti-RCE sandbox allowlist."
-            dependsOn(project.tasks.named("compileJava"))
-            classesDir.set(classesDirProvider)
+            description = "Statically verifies compiled JVM bytecode and declarative data/rules JSON against SolarSim's anti-RCE sandbox allowlist."
+            dependsOn(project.tasks.named("compileJava"), project.tasks.named("processResources"))
+            classesDirPath.set(classesDirProvider.map { it.asFile.absolutePath })
+            resourceDirs.from(mainSourceSet.resources.srcDirs)
+            modId.set(ext.modId)
             allowedPackages.set(ext.allowedPackages)
         }
 
@@ -96,7 +98,7 @@ class SolarSimModPlugin : Plugin<Project> {
                 group = "solarsim"
                 description = "Packages the verified SolarSim mod archive (.$extName)."
                 dependsOn(generateModJson, verifyModSandbox, compileModDex, project.tasks.named("processResources"))
-                classesDir.set(classesDirProvider)
+                classesDirPath.set(classesDirProvider.map { it.asFile.absolutePath })
                 resourceDirs.from(mainSourceSet.resources.srcDirs)
                 generatedModJsonPath.set(genModJsonFile.map { it.asFile.absolutePath })
                 dexDirPath.set(project.provider {

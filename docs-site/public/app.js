@@ -1,10 +1,18 @@
-import { DOC_SECTIONS } from "./docs-data.js";
+import { DOC_SECTIONS } from "./docs-data.js?v=4";
 
 const sidebar = document.getElementById("sidebar");
 const content = document.getElementById("content");
 const search = document.getElementById("search");
 
 let activeId = location.hash.slice(1) || DOC_SECTIONS[0].id;
+
+function navigateTo(id) {
+  activeId = id;
+  location.hash = id;
+  renderContent();
+  renderSidebar(search.value);
+  content.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 function renderSidebar(filter = "") {
   const q = filter.trim().toLowerCase();
@@ -13,6 +21,7 @@ function renderSidebar(filter = "") {
         (s) =>
           s.title.toLowerCase().includes(q) ||
           s.summary.toLowerCase().includes(q) ||
+          s.group.toLowerCase().includes(q) ||
           s.body.toLowerCase().includes(q)
       )
     : DOC_SECTIONS;
@@ -24,6 +33,20 @@ function renderSidebar(filter = "") {
   }
 
   sidebar.innerHTML = "";
+  if (q) {
+    const count = document.createElement("div");
+    count.className = "search-count";
+    count.textContent = `${matched.length} of ${DOC_SECTIONS.length} chapter${matched.length === 1 ? "" : "s"} match`;
+    sidebar.appendChild(count);
+  }
+  if (!matched.length) {
+    const empty = document.createElement("div");
+    empty.className = "search-count";
+    empty.textContent = "No matching sections found.";
+    sidebar.appendChild(empty);
+    return;
+  }
+
   for (const [group, items] of groups.entries()) {
     const label = document.createElement("div");
     label.className = "nav-group";
@@ -31,27 +54,67 @@ function renderSidebar(filter = "") {
     sidebar.appendChild(label);
     for (const s of items) {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "nav-item" + (s.id === activeId ? " active" : "");
       btn.textContent = s.title;
-      btn.onclick = () => {
-        activeId = s.id;
-        location.hash = s.id;
-        renderContent();
-        renderSidebar(search.value);
-      };
+      btn.onclick = () => navigateTo(s.id);
       sidebar.appendChild(btn);
     }
   }
 }
 
+function attachCopyButtons() {
+  content.querySelectorAll("pre").forEach((pre) => {
+    if (pre.parentElement?.classList.contains("code-wrap")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-btn";
+    btn.textContent = "Copy";
+    btn.onclick = async () => {
+      const code = pre.querySelector("code");
+      const text = code ? code.textContent : pre.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      } catch {
+        btn.textContent = "Failed";
+        setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      }
+    };
+    wrap.appendChild(btn);
+  });
+}
+
 function renderContent() {
-  const section = DOC_SECTIONS.find((s) => s.id === activeId) || DOC_SECTIONS[0];
+  const idx = Math.max(0, DOC_SECTIONS.findIndex((s) => s.id === activeId));
+  const section = DOC_SECTIONS[idx];
+  const prev = idx > 0 ? DOC_SECTIONS[idx - 1] : null;
+  const next = idx < DOC_SECTIONS.length - 1 ? DOC_SECTIONS[idx + 1] : null;
+
+  const navHtml = `
+    <div class="chapter-nav">
+      ${prev ? `<button type="button" class="chapter-btn" data-go="${prev.id}"><span>&larr; Previous</span><strong>${prev.title}</strong></button>` : `<span></span>`}
+      ${next ? `<button type="button" class="chapter-btn next" data-go="${next.id}"><span>Next &rarr;</span><strong>${next.title}</strong></button>` : `<span></span>`}
+    </div>`;
+
   content.innerHTML = `
-    <p class="nav-group" style="margin:0 0 6px">${section.group}</p>
+    <p class="nav-group" style="margin:0 0 6px">${section.group} &middot; Chapter ${idx + 1} of ${DOC_SECTIONS.length}</p>
     <h1>${section.title}</h1>
     <p class="summary">${section.summary}</p>
     <div>${section.body}</div>
+    ${navHtml}
   `;
+
+  content.querySelectorAll(".chapter-btn[data-go]").forEach((btn) => {
+    btn.onclick = () => navigateTo(btn.dataset.go);
+  });
+  attachCopyButtons();
 }
 
 search.addEventListener("input", () => renderSidebar(search.value));

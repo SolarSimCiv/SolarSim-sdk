@@ -15,6 +15,24 @@ const ROOT_DIR = path.join(__dirname, "..");
 const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 const SCHEMA_FILE = path.join(ROOT_DIR, "migrations", "0001_initial.sql");
 
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  for (const rawLine of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (!(key in process.env)) process.env[key] = val;
+  }
+}
+
+loadEnvFile(path.join(ROOT_DIR, ".env"));
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -22,7 +40,10 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 
 function createD1Shim(sqlite) {
@@ -70,12 +91,22 @@ function createR2DiskShim(artifactsDir) {
 }
 
 export function createModsPlutoApp({
-  dataDir = process.env.DATA_DIR || path.join(ROOT_DIR, "data"),
+  dataDir = process.env.DATA_DIR || (process.env.NODE_ENV === "production" ? "/mnt/plex/solarsim-mods" : path.join(ROOT_DIR, "data")),
+  dbFile = process.env.DB_FILE || null,
+  artifactsDir = process.env.ARTIFACTS_DIR || null,
   publicBaseUrl = process.env.PUBLIC_BASE_URL || "https://mods.solarsim.fun",
   accountsUrl = process.env.ACCOUNTS_URL || "https://accounts.notaglitch.net",
+  accountsInternalUrl = process.env.ACCOUNTS_INTERNAL_URL || null,
+  nagClientId = process.env.NAG_CLIENT_ID || "solarsim-mods",
+  nagClientSecret = process.env.NAG_CLIENT_SECRET || "",
+  sessionDays = Number(process.env.SESSION_DAYS || 30),
+  nagRefreshMs = process.env.NAG_REFRESH_MS ? Number(process.env.NAG_REFRESH_MS) : undefined,
 } = {}) {
-  fs.mkdirSync(dataDir, { recursive: true });
-  const sqlite = new DatabaseSync(path.join(dataDir, "mods.db"));
+  const resolvedDbFile = dbFile || path.join(dataDir, "mods.db");
+  const resolvedArtifactsDir = artifactsDir || path.join(dataDir, "artifacts");
+  fs.mkdirSync(path.dirname(resolvedDbFile), { recursive: true });
+  fs.mkdirSync(resolvedArtifactsDir, { recursive: true });
+  const sqlite = new DatabaseSync(resolvedDbFile);
   sqlite.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   sqlite.exec(fs.readFileSync(SCHEMA_FILE, "utf8"));
   // Safe migration for pre-v2 SQLite files lacking platforms_json
@@ -85,12 +116,21 @@ export function createModsPlutoApp({
       sqlite.exec(`ALTER TABLE ${tbl} ADD COLUMN platforms_json TEXT NOT NULL DEFAULT '["android","desktop","server"]'`);
     }
   }
+  const sessionCols = sqlite.prepare("PRAGMA table_info(sessions)").all();
+  if (!sessionCols.some((c) => c.name === "profile_json")) {
+    sqlite.exec("ALTER TABLE sessions ADD COLUMN profile_json TEXT");
+  }
 
   const env = {
     DB: createD1Shim(sqlite),
-    MODS_BUCKET: createR2DiskShim(path.join(dataDir, "artifacts")),
-    PUBLIC_BASE_URL: publicBaseUrl,
-    ACCOUNTS_URL: accountsUrl,
+    MODS_BUCKET: createR2DiskShim(resolvedArtifactsDir),
+    PUBLIC_BASE_URL: publicBaseUrl.replace(/\/+$/, ""),
+    ACCOUNTS_URL: accountsUrl.replace(/\/+$/, ""),
+    ACCOUNTS_INTERNAL_URL: (accountsInternalUrl || accountsUrl).replace(/\/+$/, ""),
+    NAG_CLIENT_ID: nagClientId,
+    NAG_CLIENT_SECRET: nagClientSecret,
+    SESSION_DAYS: sessionDays,
+    ...(nagRefreshMs !== undefined ? { NAG_REFRESH_MS: nagRefreshMs } : {}),
     ASSETS: {
       async fetch(req) {
         const u = new URL(req.url);
@@ -99,11 +139,14 @@ export function createModsPlutoApp({
         const filePath = path.resolve(PUBLIC_DIR, "." + rel);
         if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
           const index = path.join(PUBLIC_DIR, "index.html");
-          return new Response(fs.readFileSync(index), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+          return new Response(fs.readFileSync(index), {
+            headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" },
+          });
         }
         const ext = path.extname(filePath).toLowerCase();
+        const cacheControl = (ext === ".html" || ext === ".css" || ext === ".js") ? "no-cache" : "public, max-age=86400";
         return new Response(fs.readFileSync(filePath), {
-          headers: { "Content-Type": MIME[ext] || "application/octet-stream" },
+          headers: { "Content-Type": MIME[ext] || "application/octet-stream", "Cache-Control": cacheControl },
         });
       },
     },
@@ -128,7 +171,16 @@ export function createModsPlutoApp({
       const ctx = { waitUntil: (p) => pending.push(p) };
       const webRes = await worker.fetch(webReq, env, ctx);
       if (pending.length) await Promise.allSettled(pending);
-      res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
+      const outHeaders = {};
+      for (const [k, v] of webRes.headers.entries()) {
+        if (k.toLowerCase() === "set-cookie") continue;
+        outHeaders[k] = v;
+      }
+      const setCookies = typeof webRes.headers.getSetCookie === "function"
+        ? webRes.headers.getSetCookie()
+        : (webRes.headers.get("set-cookie") ? [webRes.headers.get("set-cookie")] : []);
+      if (setCookies.length) outHeaders["set-cookie"] = setCookies;
+      res.writeHead(webRes.status, outHeaders);
       if (req.method === "HEAD") return res.end();
       res.end(Buffer.from(await webRes.arrayBuffer()));
     } catch (e) {
@@ -140,8 +192,11 @@ export function createModsPlutoApp({
   return { server, sqlite, env };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT || 3009);
+const __selfPath = fileURLToPath(import.meta.url);
+const __isMain = process.argv[1] === __selfPath
+  || (process.env.pm_exec_path && path.resolve(process.env.pm_exec_path) === __selfPath);
+if (__isMain) {
+  const port = Number(process.env.PORT || 3011);
   const { server } = createModsPlutoApp();
   server.listen(port, "127.0.0.1", () => console.log(`[solarsim-mods] listening on http://127.0.0.1:${port}`));
 }

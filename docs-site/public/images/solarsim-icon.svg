@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="512" height="512">
+  <title>SolarSim Civ</title>
+  <defs>
+    <radialGradient id="sun" cx="96" cy="96" r="30.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe678"/>
+      <stop offset="1" stop-color="#ff9817"/>
+    </radialGradient>
+  </defs>
+  <circle cx="96" cy="96" r="96" fill="#0a0c28"/>
+  <circle cx="96" cy="96" r="62" fill="none" stroke="#5a6eaa" stroke-width="5"/>
+  <circle cx="96" cy="96" r="30.5" fill="url(#sun)"/>
+  <circle cx="139.84" cy="52.16" r="11.8" fill="#468cff"/>
+</svg>

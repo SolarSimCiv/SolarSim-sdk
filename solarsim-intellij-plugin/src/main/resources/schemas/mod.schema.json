@@ -14,8 +14,8 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "enum": ["android", "desktop", "server"] },
-      "description": "Explicit target platforms compatible with this mod (defaults from side if omitted)"
+      "items": { "type": "string", "enum": ["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"] },
+      "description": "Explicit target platforms compatible with this mod (defaults from side if omitted). Consoles/Apple run declarative data/*.json, data/rules/*.json, and assets/* only."
     },
     "description": { "type": "string" },
     "authors": { "type": "array", "items": { "type": "string" } },

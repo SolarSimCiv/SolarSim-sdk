@@ -146,6 +146,47 @@ public final class RegistryJsonLoader {
         );
     }
 
+    public static RuleDef parseRule(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
+        String name = ModJson.getString(o, "name", id.path());
+        String trigger = ModJson.getString(o, "trigger", null);
+
+        Map<String, Object> condObj = ModJson.getObject(o, "condition");
+        String techStr = ModJson.getString(condObj, "techId", null);
+        String craftStr = ModJson.getString(condObj, "craftId", null);
+        ModId techId = (techStr == null || techStr.isBlank()) ? null
+                : ModId.parseWithDefaultNamespace(techStr, defaultNamespace);
+        ModId craftId = (craftStr == null || craftStr.isBlank()) ? null
+                : ModId.parseWithDefaultNamespace(craftStr, defaultNamespace);
+        RuleDef.Condition condition = new RuleDef.Condition(
+                ModJson.getInt(condObj, "everyDays", 0),
+                ModJson.getInt(condObj, "minDay", 0),
+                techId,
+                craftId,
+                ModJson.getString(condObj, "speciesId", null)
+        );
+
+        List<RuleDef.Action> actions = new ArrayList<>();
+        for (Object item : ModJson.getArray(o, "actions")) {
+            if (item instanceof Map<?, ?> m) {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> am = (Map<String, Object>) m;
+                String targetStr = ModJson.getString(am, "targetId", null);
+                ModId targetId = (targetStr == null || targetStr.isBlank()) ? null
+                        : ModId.parseWithDefaultNamespace(targetStr, defaultNamespace);
+                actions.add(new RuleDef.Action(
+                        ModJson.getString(am, "type", null),
+                        targetId,
+                        ModJson.getDouble(am, "amount", 0.0),
+                        ModJson.getString(am, "modifierKey", null),
+                        ModJson.getString(am, "message", null)
+                ));
+            }
+        }
+        return new RuleDef(id, name, trigger, condition, actions);
+    }
+
     public static int parseColor(String hex, int fallback) {
         if (hex == null || hex.isBlank()) return fallback;
         String clean = hex.trim();

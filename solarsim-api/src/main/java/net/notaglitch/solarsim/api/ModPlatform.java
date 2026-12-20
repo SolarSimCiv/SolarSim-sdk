@@ -9,10 +9,27 @@ import java.util.Locale;
 public enum ModPlatform {
     ANDROID,
     DESKTOP,
-    SERVER;
+    SERVER,
+    IOS,
+    TVOS,
+    XBOX,
+    VITA,
+    WII;
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    public boolean supportsJavaBytecode() {
+        return this == ANDROID || this == DESKTOP || this == SERVER;
+    }
+
+    public boolean isConsoleOrApple() {
+        return !supportsJavaBytecode();
+    }
+
+    public static List<ModPlatform> allPlatforms() {
+        return List.of(ANDROID, DESKTOP, SERVER, IOS, TVOS, XBOX, VITA, WII);
     }
 
     public static ModPlatform parse(String raw) {
@@ -23,8 +40,13 @@ public enum ModPlatform {
             case "android" -> ANDROID;
             case "desktop" -> DESKTOP;
             case "server" -> SERVER;
+            case "ios" -> IOS;
+            case "tvos" -> TVOS;
+            case "xbox" -> XBOX;
+            case "vita" -> VITA;
+            case "wii" -> WII;
             default -> throw new IllegalArgumentException(
-                    "Unknown platform '" + raw + "' (expected: android, desktop, or server)");
+                    "Unknown platform '" + raw + "' (expected: android, desktop, server, ios, tvos, xbox, vita, or wii)");
         };
     }
 

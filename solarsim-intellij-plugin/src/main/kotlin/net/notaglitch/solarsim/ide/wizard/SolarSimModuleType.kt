@@ -19,7 +19,7 @@ import javax.swing.JComponent
 class SolarSimModuleType : ModuleType<SolarSimModModuleBuilder>(ID) {
     override fun createModuleBuilder(): SolarSimModModuleBuilder = SolarSimModModuleBuilder()
     override fun getName(): String = "SolarSim Mod"
-    override fun getDescription(): String = "Create a cross-platform SolarSim Civ mod (Android, Desktop, Server) with anti-RCE sandbox verification and D8 packaging."
+    override fun getDescription(): String = "Create a cross-platform SolarSim Civ mod (Android, Desktop, Server, Consoles & Apple) with anti-RCE sandbox verification, declarative rules, and D8 packaging."
     override fun getNodeIcon(isOpened: Boolean): Icon = AllIcons.Nodes.Plugin
 
     companion object {
@@ -39,6 +39,11 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
     var targetAndroid: Boolean = true
     var targetDesktop: Boolean = true
     var targetServer: Boolean = true
+    var targetIos: Boolean = false
+    var targetTvos: Boolean = false
+    var targetXbox: Boolean = false
+    var targetVita: Boolean = false
+    var targetWii: Boolean = false
     var alsoBuildJar: Boolean = false
     var includeExampleContent: Boolean = true
 
@@ -55,8 +60,13 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
             private val androidCheck = JBCheckBox("Android (.dex)", targetAndroid)
             private val desktopCheck = JBCheckBox("Desktop (.class)", targetDesktop)
             private val serverCheck = JBCheckBox("Dedicated Server (.class)", targetServer)
+            private val iosCheck = JBCheckBox("iOS / iPadOS", targetIos)
+            private val tvosCheck = JBCheckBox("Apple TV (tvOS)", targetTvos)
+            private val xboxCheck = JBCheckBox("Xbox (UWP)", targetXbox)
+            private val vitaCheck = JBCheckBox("PS Vita", targetVita)
+            private val wiiCheck = JBCheckBox("Nintendo Wii", targetWii)
             private val jarCheck = JBCheckBox("Also emit .jar alongside .ssmod", alsoBuildJar)
-            private val contentCheck = JBCheckBox("Include sample custom content JSON (tech/resource)", includeExampleContent)
+            private val contentCheck = JBCheckBox("Include sample custom content JSON (resource + declarative rule)", includeExampleContent)
 
             override fun getComponent(): JComponent {
                 sideCombo.selectedItem = modSide
@@ -79,11 +89,19 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                         }
                     }
                 }
-                val platformsPanel = javax.swing.JPanel().apply {
+                val jvmPanel = javax.swing.JPanel().apply {
                     layout = javax.swing.BoxLayout(this, javax.swing.BoxLayout.X_AXIS)
                     add(androidCheck)
                     add(desktopCheck)
                     add(serverCheck)
+                }
+                val consolePanel = javax.swing.JPanel().apply {
+                    layout = javax.swing.BoxLayout(this, javax.swing.BoxLayout.X_AXIS)
+                    add(iosCheck)
+                    add(tvosCheck)
+                    add(xboxCheck)
+                    add(vitaCheck)
+                    add(wiiCheck)
                 }
                 return FormBuilder.createFormBuilder()
                     .addLabeledComponent("Mod name:", nameField)
@@ -92,15 +110,19 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                     .addLabeledComponent("Version:", versionField)
                     .addLabeledComponent("Min game version:", minGameField)
                     .addLabeledComponent("Target side:", sideCombo)
-                    .addLabeledComponent("Compatible platforms:", platformsPanel)
+                    .addLabeledComponent("JVM / Android platforms:", jvmPanel)
+                    .addLabeledComponent("Consoles & Apple (data + rules + assets):", consolePanel)
                     .addComponent(jarCheck)
                     .addComponent(contentCheck)
                     .panel
             }
 
             override fun validate(): Boolean {
-                if (!androidCheck.isSelected && !desktopCheck.isSelected && !serverCheck.isSelected) {
-                    throw com.intellij.openapi.options.ConfigurationException("Select at least one compatible platform (Android, Desktop, or Dedicated Server).")
+                if (!androidCheck.isSelected && !desktopCheck.isSelected && !serverCheck.isSelected &&
+                    !iosCheck.isSelected && !tvosCheck.isSelected && !xboxCheck.isSelected &&
+                    !vitaCheck.isSelected && !wiiCheck.isSelected
+                ) {
+                    throw com.intellij.openapi.options.ConfigurationException("Select at least one compatible platform.")
                 }
                 return true
             }
@@ -115,6 +137,11 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                 targetAndroid = androidCheck.isSelected
                 targetDesktop = desktopCheck.isSelected
                 targetServer = serverCheck.isSelected
+                targetIos = iosCheck.isSelected
+                targetTvos = tvosCheck.isSelected
+                targetXbox = xboxCheck.isSelected
+                targetVita = vitaCheck.isSelected
+                targetWii = wiiCheck.isSelected
                 alsoBuildJar = jarCheck.isSelected
                 includeExampleContent = contentCheck.isSelected
             }
@@ -128,6 +155,11 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
             if (targetAndroid) add("android")
             if (targetDesktop) add("desktop")
             if (targetServer) add("server")
+            if (targetIos) add("ios")
+            if (targetTvos) add("tvos")
+            if (targetXbox) add("xbox")
+            if (targetVita) add("vita")
+            if (targetWii) add("wii")
         }.ifEmpty { listOf("android", "desktop", "server") }
         scaffoldProject(baseDir, modName, modId, groupId, modVersion, modSide, alsoBuildJar, includeExampleContent, platforms, minGameVersion)
     }
@@ -258,6 +290,22 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                       "startingAmount": 10.0,
                       "hudVisible": true,
                       "defaultDailyPerColony": 0.25
+                    }
+                    """.trimIndent() + "\n"
+                )
+                val rulesDir = File(resDir, "data/rules")
+                rulesDir.mkdirs()
+                File(rulesDir, "daily_alloy_bonus.json").writeText(
+                    """
+                    {
+                      "id": "$modId:daily_alloy_bonus",
+                      "name": "Daily Alloy Stipend",
+                      "trigger": "day_elapsed",
+                      "condition": { "everyDays": 10, "minDay": 10 },
+                      "actions": [
+                        { "type": "add_resource", "targetId": "$modId:sample_alloy", "amount": 5.0 },
+                        { "type": "toast", "message": "Received +5 Sample Alloy stipend!" }
+                      ]
                     }
                     """.trimIndent() + "\n"
                 )

@@ -8,4 +8,5 @@ public interface ContentRegistries {
     Registry<SpeciesDef> species();
     Registry<RandomEventDef> events();
     Registry<LoreDef> lore();
+    Registry<RuleDef> rules();
 }

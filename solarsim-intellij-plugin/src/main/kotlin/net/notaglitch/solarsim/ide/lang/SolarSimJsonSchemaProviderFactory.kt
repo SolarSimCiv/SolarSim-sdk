@@ -13,7 +13,8 @@ class SolarSimJsonSchemaProviderFactory : JsonSchemaProviderFactory {
         schemaProvider("SolarSim Craft", "/schemas/craft.schema.json") { it.path.contains("/data/craft/") && it.extension == "json" },
         schemaProvider("SolarSim Species", "/schemas/species.schema.json") { it.path.contains("/data/species/") && it.extension == "json" },
         schemaProvider("SolarSim Resource", "/schemas/resource.schema.json") { it.path.contains("/data/resources/") && it.extension == "json" },
-        schemaProvider("SolarSim Event", "/schemas/event.schema.json") { it.path.contains("/data/events/") && it.extension == "json" }
+        schemaProvider("SolarSim Event", "/schemas/event.schema.json") { it.path.contains("/data/events/") && it.extension == "json" },
+        schemaProvider("SolarSim Rule", "/schemas/rule.schema.json") { it.path.contains("/data/rules/") && it.extension == "json" }
     )
 
     private fun schemaProvider(

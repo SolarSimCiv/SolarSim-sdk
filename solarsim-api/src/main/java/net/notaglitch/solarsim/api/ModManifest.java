@@ -199,6 +199,17 @@ public final class ModManifest {
     public boolean supportsAndroid() { return platforms.contains(ModPlatform.ANDROID); }
     public boolean supportsDesktop() { return platforms.contains(ModPlatform.DESKTOP); }
     public boolean supportsServer() { return platforms.contains(ModPlatform.SERVER); }
+    public boolean supportsIos() { return platforms.contains(ModPlatform.IOS); }
+    public boolean supportsTvos() { return platforms.contains(ModPlatform.TVOS); }
+    public boolean supportsXbox() { return platforms.contains(ModPlatform.XBOX); }
+    public boolean supportsVita() { return platforms.contains(ModPlatform.VITA); }
+    public boolean supportsWii() { return platforms.contains(ModPlatform.WII); }
+    public boolean supportsAnyConsoleOrApple() {
+        for (ModPlatform p : platforms) {
+            if (p.isConsoleOrApple()) return true;
+        }
+        return false;
+    }
 
     public String entrypointFor(boolean isClient) {
         if (isClient && clientEntrypoint != null) return clientEntrypoint;

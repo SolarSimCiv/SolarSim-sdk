@@ -1,16 +1,37 @@
 /**
  * Pluto self-hosted Node 22+ HTTP server for docs.solarsim.fun.
- * Serves public/ static assets and delegates /api/* directly to src/worker.js.
+ * Uses built-in node:sqlite (DatabaseSync) for OAuth session storage,
+ * serves public/ static assets, and delegates API/auth routes to src/worker.js.
  */
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import worker from "./worker.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PUBLIC_DIR = path.join(__dirname, "..", "public");
-const PORT = Number(process.env.PORT || 3008);
+const ROOT_DIR = path.join(__dirname, "..");
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
+const PORT = Number(process.env.PORT || 3010);
+
+function loadEnvFile(filePath) {
+  if (!fs.existsSync(filePath)) return;
+  for (const rawLine of fs.readFileSync(filePath, "utf8").split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    let val = line.slice(eq + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (!(key in process.env)) process.env[key] = val;
+  }
+}
+
+loadEnvFile(path.join(ROOT_DIR, ".env"));
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -19,36 +40,126 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".ico": "image/x-icon",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 
-const env = {
-  ASSETS: {
-    async fetch(req) {
-      const u = new URL(req.url);
-      let rel = decodeURIComponent(u.pathname);
-      if (rel === "/") rel = "/index.html";
-      const filePath = path.resolve(PUBLIC_DIR, "." + rel);
-      if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        const index = path.join(PUBLIC_DIR, "index.html");
-        return new Response(fs.readFileSync(index), { headers: { "Content-Type": "text/html; charset=utf-8" } });
-      }
-      const ext = path.extname(filePath).toLowerCase();
-      return new Response(fs.readFileSync(filePath), {
-        headers: { "Content-Type": MIME[ext] || "application/octet-stream" },
-      });
+const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  profile_json TEXT,
+  access_token TEXT NOT NULL,
+  refresh_token TEXT,
+  access_expires INTEGER NOT NULL,
+  refreshed_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_docs_sessions_user ON sessions(user_id);
+
+CREATE TABLE IF NOT EXISTS oauth_flows (
+  state TEXT PRIMARY KEY,
+  verifier TEXT NOT NULL,
+  return_to TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+`;
+
+function createD1Shim(sqlite) {
+  return {
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...args) { params = args; return this; },
+        async first() { return sqlite.prepare(sql).get(...params) ?? null; },
+        async all() { return { results: sqlite.prepare(sql).all(...params) }; },
+        async run() {
+          const info = sqlite.prepare(sql).run(...params);
+          return { success: true, meta: { changes: info.changes } };
+        },
+      };
     },
-  },
-};
+  };
+}
 
-export function createDocsServer() {
-  return http.createServer(async (req, res) => {
+export function createDocsPlutoApp({
+  dataDir = process.env.DATA_DIR || path.join(ROOT_DIR, "data"),
+  dbFile = process.env.DB_FILE || null,
+  publicBaseUrl = process.env.PUBLIC_BASE_URL || "https://docs.solarsim.fun",
+  accountsUrl = process.env.ACCOUNTS_URL || "https://accounts.notaglitch.net",
+  accountsInternalUrl = process.env.ACCOUNTS_INTERNAL_URL || null,
+  nagClientId = process.env.NAG_CLIENT_ID || "solarsim-docs",
+  nagClientSecret = process.env.NAG_CLIENT_SECRET || "",
+  sessionDays = Number(process.env.SESSION_DAYS || 30),
+  nagRefreshMs = process.env.NAG_REFRESH_MS ? Number(process.env.NAG_REFRESH_MS) : undefined,
+} = {}) {
+  const resolvedDbFile = dbFile || path.join(dataDir, "sessions.db");
+  fs.mkdirSync(path.dirname(resolvedDbFile), { recursive: true });
+  const sqlite = new DatabaseSync(resolvedDbFile);
+  sqlite.exec("PRAGMA journal_mode = WAL;");
+  sqlite.exec(SCHEMA_SQL);
+
+  const env = {
+    DB: createD1Shim(sqlite),
+    PUBLIC_BASE_URL: publicBaseUrl.replace(/\/+$/, ""),
+    ACCOUNTS_URL: accountsUrl.replace(/\/+$/, ""),
+    ACCOUNTS_INTERNAL_URL: (accountsInternalUrl || accountsUrl).replace(/\/+$/, ""),
+    NAG_CLIENT_ID: nagClientId,
+    NAG_CLIENT_SECRET: nagClientSecret,
+    SESSION_DAYS: sessionDays,
+    ...(nagRefreshMs !== undefined ? { NAG_REFRESH_MS: nagRefreshMs } : {}),
+    ASSETS: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        let rel = decodeURIComponent(u.pathname);
+        if (rel === "/") rel = "/index.html";
+        const filePath = path.resolve(PUBLIC_DIR, "." + rel);
+        if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+          const index = path.join(PUBLIC_DIR, "index.html");
+          return new Response(fs.readFileSync(index), {
+            headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" },
+          });
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        const cacheControl = (ext === ".html" || ext === ".css" || ext === ".js") ? "no-cache" : "public, max-age=86400";
+        return new Response(fs.readFileSync(filePath), {
+          headers: { "Content-Type": MIME[ext] || "application/octet-stream", "Cache-Control": cacheControl },
+        });
+      },
+    },
+  };
+
+  const server = http.createServer(async (req, res) => {
     try {
       const proto = req.headers["x-forwarded-proto"] || "http";
       const host = req.headers.host || `127.0.0.1:${PORT}`;
-      const webReq = new Request(`${proto}://${host}${req.url}`, { method: req.method, headers: req.headers });
-      const webRes = await worker.fetch(webReq, env);
-      res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
+      const hasBody = req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS";
+      const chunks = [];
+      if (hasBody) {
+        for await (const chunk of req) chunks.push(chunk);
+      }
+      const webReq = new Request(`${proto}://${host}${req.url}`, {
+        method: req.method,
+        headers: req.headers,
+        body: hasBody ? Buffer.concat(chunks) : undefined,
+      });
+      const pending = [];
+      const ctx = { waitUntil: (p) => pending.push(p) };
+      const webRes = await worker.fetch(webReq, env, ctx);
+      if (pending.length) await Promise.allSettled(pending);
+      const outHeaders = {};
+      for (const [k, v] of webRes.headers.entries()) {
+        if (k.toLowerCase() === "set-cookie") continue;
+        outHeaders[k] = v;
+      }
+      const setCookies = typeof webRes.headers.getSetCookie === "function"
+        ? webRes.headers.getSetCookie()
+        : (webRes.headers.get("set-cookie") ? [webRes.headers.get("set-cookie")] : []);
+      if (setCookies.length) outHeaders["set-cookie"] = setCookies;
+      res.writeHead(webRes.status, outHeaders);
       if (req.method === "HEAD") return res.end();
       const buf = Buffer.from(await webRes.arrayBuffer());
       res.end(buf);
@@ -57,9 +168,18 @@ export function createDocsServer() {
       res.end(JSON.stringify({ error: e?.message || "Internal error" }));
     }
   });
+
+  return { server, sqlite, env };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const srv = createDocsServer();
-  srv.listen(PORT, "127.0.0.1", () => console.log(`[solarsim-docs] listening on http://127.0.0.1:${PORT}`));
+export function createDocsServer(opts) {
+  return createDocsPlutoApp(opts).server;
+}
+
+const __selfPath = fileURLToPath(import.meta.url);
+const __isMain = process.argv[1] === __selfPath
+  || (process.env.pm_exec_path && path.resolve(process.env.pm_exec_path) === __selfPath);
+if (__isMain) {
+  const { server } = createDocsPlutoApp();
+  server.listen(PORT, "127.0.0.1", () => console.log(`[solarsim-docs] listening on http://127.0.0.1:${PORT}`));
 }

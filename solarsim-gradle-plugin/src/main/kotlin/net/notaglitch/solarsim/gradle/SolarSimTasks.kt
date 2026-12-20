@@ -6,6 +6,7 @@ import com.android.tools.r8.OutputMode
 import net.notaglitch.solarsim.api.ModManifest
 import net.notaglitch.solarsim.api.ModPlatform
 import net.notaglitch.solarsim.api.ModSide
+import net.notaglitch.solarsim.api.registry.RegistryJsonLoader
 import net.notaglitch.solarsim.sandbox.DexBytecodeVerifier
 import net.notaglitch.solarsim.sandbox.Ed25519Signer
 import net.notaglitch.solarsim.sandbox.JvmClassVerifier
@@ -64,6 +65,13 @@ abstract class GenerateModJsonTask : DefaultTask() {
         } else {
             rawPlatforms.map { ModPlatform.parse(it) }
         }
+        val hasConsoleOrApple = parsedPlatforms.any { it.isConsoleOrApple() }
+        if (hasConsoleOrApple && (!entrypoint.orNull.isNullOrBlank() || !clientEntrypoint.orNull.isNullOrBlank())) {
+            logger.lifecycle(
+                "[SolarSim] Note: Console/Apple targets (${parsedPlatforms.filter { it.isConsoleOrApple() }.joinToString(",") { it.id() }}) " +
+                    "run declarative data/*.json, data/rules/*.json, and assets/* only (JVM/DEX entrypoints are skipped on those platforms)."
+            )
+        }
         val manifest = ModManifest(
             modId.get(),
             modName.get(),
@@ -88,20 +96,23 @@ abstract class GenerateModJsonTask : DefaultTask() {
 
 @DisableCachingByDefault(because = "Static sandbox verification must always inspect current compiled classes")
 abstract class VerifyModSandboxTask : DefaultTask() {
-    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val classesDir: DirectoryProperty
+    @get:Input @get:Optional abstract val classesDirPath: Property<String>
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resourceDirs: ConfigurableFileCollection
+    @get:Input @get:Optional abstract val modId: Property<String>
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
 
     @TaskAction
     fun verify() {
-        val root = classesDir.get().asFile
-        if (!root.isDirectory) return
-        val classFiles = root.walkTopDown().filter { it.isFile && it.extension == "class" }.toList()
+        val root = classesDirPath.orNull?.let(::File)
+        val classFiles = if (root != null && root.isDirectory) {
+            root.walkTopDown().filter { it.isFile && it.extension == "class" }.toList()
+        } else emptyList()
         val modClasses = classFiles.mapNotNull { JvmClassVerifier.readClassName(it.readBytes()) }.toSet()
         val pkgs = allowedPackages.orNull ?: emptyList()
 
         val allViolations = mutableListOf<String>()
         for (f in classFiles) {
-            val violations = JvmClassVerifier.verify(f.relativeTo(root).path, f.readBytes(), modClasses, pkgs)
+            val violations = JvmClassVerifier.verify(f.relativeTo(root!!).path, f.readBytes(), modClasses, pkgs)
             for (v in violations) allViolations.add(v.toString())
         }
         if (allViolations.isNotEmpty()) {
@@ -110,7 +121,22 @@ abstract class VerifyModSandboxTask : DefaultTask() {
                     allViolations.joinToString("\n  - ", prefix = "  - ")
             )
         }
-        logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s) with 0 violations.")
+
+        val ns = modId.orNull?.takeIf { it.isNotBlank() } ?: "mod"
+        var rulesChecked = 0
+        for (resDir in resourceDirs.files) {
+            val rulesDir = File(resDir, "data/rules")
+            if (!rulesDir.isDirectory) continue
+            rulesDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { rf ->
+                try {
+                    RegistryJsonLoader.parseRule(rf.readText(StandardCharsets.UTF_8), ns)
+                    rulesChecked++
+                } catch (e: Exception) {
+                    throw GradleException("Invalid declarative rule file '${rf.relativeTo(resDir).invariantSeparatorsPath}': ${e.message}", e)
+                }
+            }
+        }
+        logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s) and $rulesChecked rule file(s) with 0 violations.")
     }
 }
 
@@ -160,7 +186,7 @@ abstract class CompileModDexTask : DefaultTask() {
 
 @DisableCachingByDefault(because = "Packages archive with optional Ed25519 signature")
 abstract class PackageModTask : DefaultTask() {
-    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val classesDir: DirectoryProperty
+    @get:Input @get:Optional abstract val classesDirPath: Property<String>
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resourceDirs: ConfigurableFileCollection
     @get:Input @get:Optional abstract val dexDirPath: Property<String>
     @get:Input @get:Optional abstract val generatedModJsonPath: Property<String>
@@ -175,8 +201,8 @@ abstract class PackageModTask : DefaultTask() {
         val entries = LinkedHashMap<String, ByteArray>()
 
         // 1. Compiled JVM classes
-        val clsRoot = classesDir.get().asFile
-        if (clsRoot.isDirectory) {
+        val clsRoot = classesDirPath.orNull?.let(::File)
+        if (clsRoot != null && clsRoot.isDirectory) {
             clsRoot.walkTopDown().filter { it.isFile }.forEach { f ->
                 val rel = f.relativeTo(clsRoot).invariantSeparatorsPath
                 entries[rel] = f.readBytes()

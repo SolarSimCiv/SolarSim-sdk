@@ -4,6 +4,7 @@ import net.notaglitch.solarsim.api.json.ModJson;
 import net.notaglitch.solarsim.api.registry.CraftDef;
 import net.notaglitch.solarsim.api.registry.RegistryJsonLoader;
 import net.notaglitch.solarsim.api.registry.ResourceTypeDef;
+import net.notaglitch.solarsim.api.registry.RuleDef;
 import net.notaglitch.solarsim.api.registry.SpeciesDef;
 import net.notaglitch.solarsim.api.registry.TechDef;
 import net.notaglitch.solarsim.api.registry.VanillaIds;
@@ -70,9 +71,25 @@ public class ApiCoreTest {
                 """);
         assertEquals(List.of(ModPlatform.SERVER), serverDefault.platforms());
 
+        // All 8 granular platforms (including consoles & Apple)
+        ModManifest allEight = ModManifest.fromJson("""
+                {
+                  "id": "all_eight",
+                  "name": "All Eight",
+                  "version": "1.0.0",
+                  "platforms": ["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]
+                }
+                """);
+        assertEquals(ModPlatform.allPlatforms(), allEight.platforms());
+        assertTrue(allEight.supportsIos() && allEight.supportsTvos() && allEight.supportsXbox()
+                && allEight.supportsVita() && allEight.supportsWii() && allEight.supportsAnyConsoleOrApple());
+        assertFalse(ModPlatform.WII.supportsJavaBytecode());
+        assertTrue(ModPlatform.WII.isConsoleOrApple());
+        assertTrue(ModPlatform.DESKTOP.supportsJavaBytecode());
+
         // Invalid platform rejected
         assertThrows(IllegalArgumentException.class, () -> ModManifest.fromJson("""
-                {"id":"bad_plat","name":"Bad","version":"1.0.0","platforms":["ios"]}
+                {"id":"bad_plat","name":"Bad","version":"1.0.0","platforms":["ps2"]}
                 """));
     }
 
@@ -127,6 +144,28 @@ public class ApiCoreTest {
                 """, "example");
         assertEquals(1.0, sp.rockFit(), 0.001);
         assertEquals(VanillaIds.RES_CREDITS, VanillaIds.resourceByIndex(0));
+
+        RuleDef rule = RegistryJsonLoader.parseRule("""
+                {
+                  "id": "stipend",
+                  "name": "Periodic Stipend",
+                  "trigger": "day_elapsed",
+                  "condition": { "everyDays": 10, "minDay": 10 },
+                  "actions": [
+                    { "type": "add_resource", "targetId": "antimatter", "amount": 2.5 },
+                    { "type": "toast", "message": "Stipend received" }
+                  ]
+                }
+                """, "example");
+        assertEquals(ModId.of("example:stipend"), rule.id());
+        assertEquals("day_elapsed", rule.trigger());
+        assertEquals(10, rule.condition().everyDays());
+        assertEquals(2, rule.actions().size());
+        assertEquals(ModId.of("example:antimatter"), rule.actions().get(0).targetId());
+        assertEquals(2.5, rule.actions().get(0).amount(), 0.001);
+        assertThrows(IllegalArgumentException.class, () -> RegistryJsonLoader.parseRule("""
+                {"id":"bad","trigger":"not_a_trigger","actions":[]}
+                """, "example"));
     }
 
     @Test

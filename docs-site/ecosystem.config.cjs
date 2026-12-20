@@ -5,7 +5,7 @@ module.exports = {
     cwd: __dirname,
     instances: 1,
     exec_mode: "fork",
-    env: { NODE_ENV: "production", PORT: 3008 },
+    env: { NODE_ENV: "production", PORT: 3010 },
     max_memory_restart: "128M",
     time: true,
   }],

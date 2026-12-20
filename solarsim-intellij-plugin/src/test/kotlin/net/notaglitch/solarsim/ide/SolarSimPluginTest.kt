@@ -38,6 +38,7 @@ class SolarSimPluginTest : BasePlatformTestCase() {
             assertTrue(File(dir, "src/main/resources/mod.json").isFile)
             assertTrue(File(dir, "src/main/java/com/example/orbital/OrbitalTestMod.java").isFile)
             assertTrue(File(dir, "src/main/resources/data/resources/sample_alloy.json").isFile)
+            assertTrue(File(dir, "src/main/resources/data/rules/daily_alloy_bonus.json").isFile)
             val manifestText = File(dir, "src/main/resources/mod.json").readText()
             assertTrue(manifestText.contains("\"id\": \"orbital_test\""))
         } finally {

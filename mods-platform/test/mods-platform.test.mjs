@@ -184,6 +184,29 @@ test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup
   assert.equal(sAnd.hits.length, 1);
   assert.equal(sAnd.hits[0].slug, "antimatter");
 
+  // Create console & Apple declarative mod & verify granular platform filtering
+  const wiiRes = await worker.fetch(
+    new Request("https://mods.solarsim.fun/v1/mods", {
+      method: "POST",
+      headers: { ...authHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slug: "console_pack",
+        name: "Console Data Pack",
+        summary: "Declarative data + rules for consoles & iDevices",
+        side: "universal",
+        platforms: ["ios", "tvos", "xbox", "vita", "wii"],
+      }),
+    }),
+    env
+  );
+  assert.equal(wiiRes.status, 201);
+  const sWii = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?platform=wii"), env)).json();
+  assert.equal(sWii.hits.length, 1);
+  assert.equal(sWii.hits[0].slug, "console_pack");
+  const sIos = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?platform=ios"), env)).json();
+  assert.equal(sIos.hits.length, 1);
+  assert.equal(sIos.hits[0].slug, "console_pack");
+
   // Modrinth v2 search & hash lookup (for AMP Store Beta)
   const s2 = await (await worker.fetch(new Request("https://mods.solarsim.fun/v2/search?query=antimatter"), env)).json();
   assert.equal(s2.total_hits, 1);

@@ -11,8 +11,90 @@
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024; // 64 MB max .ssmod / .jar
 const SLUG_RE = /^[a-z][a-z0-9_.-]{1,47}$/;
 const VALID_SIDES = new Set(["universal", "server", "client"]);
-const VALID_PLATFORMS = new Set(["android", "desktop", "server"]);
+const VALID_PLATFORMS = new Set(["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]);
 const DEFAULT_GAME_VERSION = "0.8.8c8.6";
+const SESSION_COOKIE = "ss_mods_session";
+const FLOW_COOKIE = "ss_mods_nag_flow";
+const FLOW_TTL_MS = 10 * 60 * 1000;
+
+function bytesToBase64Url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function randomBase64Url(len) {
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  return bytesToBase64Url(bytes);
+}
+
+async function sha256Base64Url(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return bytesToBase64Url(new Uint8Array(digest));
+}
+
+function parseCookies(request) {
+  const map = new Map();
+  const header = request.headers.get("Cookie") || "";
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) continue;
+    const k = part.slice(0, eq).trim();
+    const v = part.slice(eq + 1).trim();
+    try {
+      map.set(k, decodeURIComponent(v));
+    } catch {
+      map.set(k, v);
+    }
+  }
+  return map;
+}
+
+function buildCookie(name, value, { maxAge, secure }) {
+  const parts = [`${name}=${encodeURIComponent(value)}`, "HttpOnly", "SameSite=Lax", "Path=/", `Max-Age=${Math.max(0, Math.floor(maxAge))}`];
+  if (secure) parts.push("Secure");
+  return parts.join("; ");
+}
+
+function safeReturnTo(raw) {
+  if (typeof raw === "string" && raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\") && raw.length < 1024) {
+    return raw;
+  }
+  return "/";
+}
+
+function nagUrls(env, baseUrl) {
+  const accountsUrl = String(env?.ACCOUNTS_URL || "https://accounts.notaglitch.net").replace(/\/+$/, "");
+  const accountsInternalUrl = String(env?.ACCOUNTS_INTERNAL_URL || accountsUrl).replace(/\/+$/, "");
+  const clientId = String(env?.NAG_CLIENT_ID || "solarsim-mods");
+  const clientSecret = String(env?.NAG_CLIENT_SECRET || "");
+  const isSecure = String(baseUrl).startsWith("https://");
+  return { accountsUrl, accountsInternalUrl, clientId, clientSecret, isSecure, callback: `${baseUrl}/auth/nag/callback` };
+}
+
+async function nagTokenCall(env, baseUrl, params, endpoint = "token") {
+  const { accountsInternalUrl, clientId, clientSecret } = nagUrls(env, baseUrl);
+  const basic = "Basic " + btoa(`${encodeURIComponent(clientId)}:${encodeURIComponent(clientSecret)}`);
+  const r = await fetch(`${accountsInternalUrl}/oauth/${endpoint}`, {
+    method: "POST",
+    headers: {
+      Authorization: basic,
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json",
+    },
+    body: new URLSearchParams(params).toString(),
+    signal: AbortSignal.timeout(8000),
+  });
+  const body = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, body };
+}
+
+function redirect(location, cookies = []) {
+  const headers = new Headers({ Location: location, "Cache-Control": "no-store", ...BASE_HEADERS });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(null, { status: 302, headers });
+}
 
 const BASE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
@@ -197,29 +279,130 @@ function formatVersionV2(v, baseUrl = "https://mods.solarsim.fun") {
   };
 }
 
-async function authenticate(request, env) {
-  const auth = request.headers.get("Authorization") || "";
-  if (auth.startsWith("Bearer ")) {
-    const raw = auth.slice(7).trim();
-    if (!raw) return null;
-    const tokenHash = await shaHex("SHA-256", new TextEncoder().encode(raw));
-    const row = await env.DB.prepare(
-      `SELECT t.id, t.user_id, t.token_hash, t.scopes_json, u.username, u.avatar_url
-       FROM api_tokens t JOIN users u ON u.id = t.user_id
-       WHERE t.token_hash = ? AND t.revoked_at IS NULL`
-    )
-      .bind(tokenHash)
-      .first();
-    if (!row || !timingSafeEqualHex(row.token_hash, tokenHash)) return null;
-    return {
-      userId: row.user_id,
-      username: row.username,
-      avatarUrl: row.avatar_url,
-      tokenId: row.id,
-      scopes: parseJsonSafe(row.scopes_json, []),
-    };
+function normalizeNagProfile(u, fallback = {}) {
+  const id = String(u?.id || u?.sub || fallback.id || fallback.userId || "");
+  const username = String(u?.username || u?.displayName || u?.name || fallback.username || id).slice(0, 80);
+  const rawAvatar = u?.avatarUrl ?? u?.avatar ?? fallback.avatarUrl ?? fallback.avatar_url ?? null;
+  const avatarUrl = rawAvatar ? String(rawAvatar).slice(0, 400) : null;
+  const isStaff = Boolean(u?.isStaff ?? fallback.isStaff ?? false);
+  const isOwner = Boolean(u?.isOwner ?? fallback.isOwner ?? false);
+  const staffTitle = (u?.staffTitle ?? fallback.staffTitle ?? null) || null;
+  const staffColor = (u?.staffColor ?? fallback.staffColor ?? null) || null;
+  return { id, sub: id, username, avatarUrl, isStaff, isOwner, staffTitle, staffColor };
+}
+
+async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun", { allowBearer = true, reportExpired = false } = {}) {
+  if (allowBearer) {
+    const auth = request.headers.get("Authorization") || "";
+    if (auth.startsWith("Bearer ")) {
+      const raw = auth.slice(7).trim();
+      if (!raw) return null;
+      const tokenHash = await shaHex("SHA-256", new TextEncoder().encode(raw));
+      const row = await env.DB.prepare(
+        `SELECT t.id, t.user_id, t.token_hash, t.scopes_json, u.username, u.avatar_url
+         FROM api_tokens t JOIN users u ON u.id = t.user_id
+         WHERE t.token_hash = ? AND t.revoked_at IS NULL`
+      )
+        .bind(tokenHash)
+        .first();
+      if (!row || !timingSafeEqualHex(row.token_hash, tokenHash)) return null;
+      return {
+        userId: row.user_id,
+        username: row.username,
+        avatarUrl: row.avatar_url,
+        tokenId: row.id,
+        scopes: parseJsonSafe(row.scopes_json, []),
+        authMethod: "token",
+      };
+    }
   }
-  return null;
+
+  const cookies = parseCookies(request);
+  const rawSession = cookies.get(SESSION_COOKIE);
+  if (!rawSession) return null;
+  const sessionHash = await shaHex("SHA-256", new TextEncoder().encode(rawSession));
+  const now = Date.now();
+  const s = await env.DB.prepare(
+    `SELECT s.token_hash, s.user_id, s.profile_json, s.access_token, s.refresh_token, s.access_expires, s.refreshed_at, s.expires_at,
+            u.username, u.avatar_url
+     FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ?`
+  )
+    .bind(sessionHash)
+    .first();
+  if (!s) return null;
+  if (Number(s.expires_at) <= now) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(sessionHash).run();
+    return reportExpired ? { expired: true } : null;
+  }
+
+  const fallbackProfile = normalizeNagProfile(
+    parseJsonSafe(s.profile_json, null),
+    { id: s.user_id, username: s.username, avatarUrl: s.avatar_url || null }
+  );
+
+  const refreshAfter = Number(env?.NAG_REFRESH_MS ?? 2 * 60 * 1000);
+  const { accountsInternalUrl, clientSecret } = nagUrls(env, baseUrl);
+  if (clientSecret && (!s.profile_json || now - Number(s.refreshed_at) >= refreshAfter)) {
+    try {
+      let access = s.access_token;
+      let refreshToken = s.refresh_token;
+      let expiresIn = Math.max(0, (Number(s.access_expires) - now) / 1000);
+      let info = null;
+      if (Number(s.access_expires) - now > 15000 && access) {
+        const r = await fetch(`${accountsInternalUrl}/oauth/userinfo`, {
+          headers: { Authorization: `Bearer ${access}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (r.ok) info = await r.json();
+        else if (r.status !== 401) throw new Error(`userinfo ${r.status}`);
+      }
+      if (!info && refreshToken) {
+        const t = await nagTokenCall(env, baseUrl, { grant_type: "refresh_token", refresh_token: refreshToken });
+        if (!t.ok) {
+          if (t.status === 400 || t.status === 401) {
+            await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(sessionHash).run();
+            return reportExpired ? { expired: true } : null;
+          }
+          throw new Error(`refresh ${t.status}`);
+        }
+        access = t.body.access_token;
+        refreshToken = t.body.refresh_token || refreshToken;
+        expiresIn = Number(t.body.expires_in) || 900;
+        info = t.body.user || null;
+      }
+      if (info) {
+        const nextProfile = normalizeNagProfile(info, fallbackProfile);
+        await env.DB.prepare("UPDATE users SET username = ?, avatar_url = ? WHERE id = ?")
+          .bind(nextProfile.username, nextProfile.avatarUrl || "", s.user_id)
+          .run();
+        await env.DB.prepare(
+          "UPDATE sessions SET profile_json = ?, access_token = ?, refresh_token = ?, access_expires = ?, refreshed_at = ? WHERE token_hash = ?"
+        )
+          .bind(JSON.stringify(nextProfile), access, refreshToken || null, now + expiresIn * 1000, now, sessionHash)
+          .run();
+        return {
+          userId: s.user_id,
+          username: nextProfile.username,
+          avatarUrl: nextProfile.avatarUrl || "",
+          profile: nextProfile,
+          scopes: ["publish", "delete"],
+          authMethod: "session",
+        };
+      }
+    } catch {
+      // Accounts unreachable: keep showing cached signed-in profile until next retry.
+    }
+  }
+
+  return {
+    userId: s.user_id,
+    username: fallbackProfile.username,
+    avatarUrl: fallbackProfile.avatarUrl || "",
+    profile: fallbackProfile,
+    scopes: ["publish", "delete"],
+    authMethod: "session",
+  };
 }
 
 async function searchMods(env, { q, side, platform, category, sort, limit, offset }) {
@@ -282,7 +465,158 @@ export default {
     try {
       // --- Health ---
       if (path === "/v1/health" && request.method === "GET") {
-        return json({ ok: true, service: "mods.solarsim.fun", apis: ["v1", "v2-modrinth", "amp-store"] });
+        return json({ ok: true, service: "mods.solarsim.fun", apis: ["v1", "v2-modrinth", "amp-store"], nagAuth: Boolean(env?.NAG_CLIENT_SECRET) });
+      }
+
+      // --- Not a Glitch OAuth 2 (accounts.notaglitch.net) ---
+      if (path === "/auth/nag/start" && request.method === "GET") {
+        const { accountsUrl, clientId, clientSecret, isSecure, callback } = nagUrls(env, baseUrl);
+        if (!clientSecret) return redirect("/?signin=unavailable");
+        const returnTo = safeReturnTo(url.searchParams.get("return_to"));
+        const state = randomBase64Url(24);
+        const verifier = randomBase64Url(32);
+        const now = Date.now();
+        await env.DB.prepare("DELETE FROM oauth_flows WHERE expires_at <= ?").bind(now).run();
+        await env.DB.prepare("INSERT INTO oauth_flows (state, verifier, return_to, expires_at) VALUES (?, ?, ?, ?)")
+          .bind(state, verifier, returnTo, now + FLOW_TTL_MS)
+          .run();
+        const challenge = await sha256Base64Url(verifier);
+        const q = new URLSearchParams({
+          response_type: "code",
+          client_id: clientId,
+          redirect_uri: callback,
+          state,
+          code_challenge: challenge,
+          code_challenge_method: "S256",
+        });
+        return redirect(`${accountsUrl}/oauth/authorize?${q}`, [
+          buildCookie(FLOW_COOKIE, state, { maxAge: FLOW_TTL_MS / 1000, secure: isSecure }),
+        ]);
+      }
+
+      if (path === "/auth/nag/callback" && request.method === "GET") {
+        const { isSecure, callback } = nagUrls(env, baseUrl);
+        const clearFlow = buildCookie(FLOW_COOKIE, "", { maxAge: 0, secure: isSecure });
+        const state = String(url.searchParams.get("state") || "");
+        const bound = parseCookies(request).get(FLOW_COOKIE) || "";
+        const flow = state
+          ? await env.DB.prepare("SELECT state, verifier, return_to, expires_at FROM oauth_flows WHERE state = ?").bind(state).first()
+          : null;
+        if (state) {
+          await env.DB.prepare("DELETE FROM oauth_flows WHERE state = ?").bind(state).run();
+        }
+        const now = Date.now();
+        if (!flow || Number(flow.expires_at) <= now || !bound || bound !== state) {
+          return redirect("/?signin=expired", [clearFlow]);
+        }
+        const returnTo = safeReturnTo(flow.return_to);
+        const code = url.searchParams.get("code");
+        if (url.searchParams.get("error") || !code) {
+          return redirect(returnTo, [clearFlow]);
+        }
+        try {
+          const t = await nagTokenCall(env, baseUrl, {
+            grant_type: "authorization_code",
+            code,
+            redirect_uri: callback,
+            code_verifier: flow.verifier,
+          });
+          if (!t.ok || !t.body.access_token || !t.body.user) {
+            throw new Error(`token exchange failed (${t.status} ${t.body.error || ""})`);
+          }
+          const u = t.body.user;
+          const profile = normalizeNagProfile(u);
+          const userId = profile.id;
+          const username = profile.username;
+          const avatarUrl = profile.avatarUrl || "";
+          await env.DB.prepare(
+            `INSERT INTO users (id, username, avatar_url, created_at)
+             VALUES (?, ?, ?, ?)
+             ON CONFLICT(id) DO UPDATE SET username = excluded.username, avatar_url = excluded.avatar_url`
+          )
+            .bind(userId, username, avatarUrl, now)
+            .run();
+          const rawSession = randomBase64Url(32);
+          const sessionHash = await shaHex("SHA-256", new TextEncoder().encode(rawSession));
+          const sessionDays = Math.max(1, Number(env?.SESSION_DAYS || 30));
+          const sessionMs = sessionDays * 86400 * 1000;
+          const expiresIn = Number(t.body.expires_in) || 900;
+          await env.DB.prepare(
+            `INSERT INTO sessions (token_hash, user_id, profile_json, access_token, refresh_token, access_expires, refreshed_at, expires_at, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+            .bind(sessionHash, userId, JSON.stringify(profile), t.body.access_token, t.body.refresh_token || null, now + expiresIn * 1000, now, now + sessionMs, now)
+            .run();
+          return redirect(returnTo, [
+            clearFlow,
+            buildCookie(SESSION_COOKIE, rawSession, { maxAge: sessionMs / 1000, secure: isSecure }),
+          ]);
+        } catch {
+          return redirect("/?signin=failed", [clearFlow]);
+        }
+      }
+
+      if ((path === "/auth/logout" || path === "/api/logout") && request.method === "POST") {
+        const { accountsUrl, clientSecret, isSecure } = nagUrls(env, baseUrl);
+        const rawSession = parseCookies(request).get(SESSION_COOKIE);
+        if (rawSession) {
+          const sessionHash = await shaHex("SHA-256", new TextEncoder().encode(rawSession));
+          const s = await env.DB.prepare("SELECT refresh_token FROM sessions WHERE token_hash = ?").bind(sessionHash).first();
+          await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(sessionHash).run();
+          if (s?.refresh_token && clientSecret) {
+            const revoke = nagTokenCall(env, baseUrl, { token: s.refresh_token }, "revoke").catch(() => {});
+            if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(revoke);
+          }
+        }
+        return json(
+          { ok: true, redirect: `${accountsUrl}/logout?return_to=${encodeURIComponent(baseUrl + "/")}` },
+          200,
+          { "Cache-Control": "no-store", "Set-Cookie": buildCookie(SESSION_COOKIE, "", { maxAge: 0, secure: isSecure }) }
+        );
+      }
+
+      if (path === "/api/me" && request.method === "GET") {
+        const { isSecure } = nagUrls(env, baseUrl);
+        const rawAuth = await authenticate(request, env, baseUrl, { allowBearer: false, reportExpired: true });
+        const headers = { "Cache-Control": "no-store" };
+        if (rawAuth?.expired) {
+          headers["Set-Cookie"] = buildCookie(SESSION_COOKIE, "", { maxAge: 0, secure: isSecure });
+        }
+        const profile = rawAuth && !rawAuth.expired ? rawAuth.profile : null;
+        return json({ user: profile }, 200, headers);
+      }
+
+      if (path === "/v1/auth/status" && request.method === "GET") {
+        const rawUser = await authenticate(request, env, baseUrl);
+        const user = rawUser && !rawUser.expired ? rawUser : null;
+        return json(
+          {
+            user: user ? { userId: user.userId, username: user.username, avatarUrl: user.avatarUrl } : null,
+            nagEnabled: Boolean(env?.NAG_CLIENT_SECRET),
+          },
+          200,
+          { "Cache-Control": "no-store" }
+        );
+      }
+
+      if (path === "/v1/my/mods" && request.method === "GET") {
+        const user = await authenticate(request, env, baseUrl);
+        if (!user) return err("Authentication required", 401);
+        const rows = await env.DB.prepare("SELECT * FROM mods WHERE author_id = ? ORDER BY updated_at DESC")
+          .bind(user.userId)
+          .all();
+        const mods = [];
+        for (const m of rows.results || []) {
+          const vers = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC")
+            .bind(m.id)
+            .all();
+          const vList = vers.results || [];
+          mods.push({
+            ...formatModV1(m, vList[0] || null),
+            versions: vList.map((v) => formatVersionV1(v, m.slug)),
+          });
+        }
+        return json({ mods }, 200, { "Cache-Control": "no-store" });
       }
 
       // --- Native SolarSim v1 Search ---
@@ -404,7 +738,7 @@ export default {
           return json(formatModV1(row, latest || null));
         }
         if (request.method === "DELETE") {
-          const user = await authenticate(request, env);
+          const user = await authenticate(request, env, baseUrl);
           if (!user) return err("Authentication required", 401);
           const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
           if (!row) return err("Mod not found", 404);
@@ -421,7 +755,7 @@ export default {
 
       // --- Create Mod Project ---
       if (path === "/v1/mods" && request.method === "POST") {
-        const user = await authenticate(request, env);
+        const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Authentication required", 401);
         const body = await request.json().catch(() => null);
         if (!body || typeof body !== "object") return err("Invalid JSON body");
@@ -468,7 +802,7 @@ export default {
           return json({ versions: (rows.results || []).map((v) => formatVersionV1(v, mod.slug)) });
         }
         if (request.method === "POST") {
-          const user = await authenticate(request, env);
+          const user = await authenticate(request, env, baseUrl);
           if (!user) return err("Authentication required", 401);
           if (mod.author_id !== user.userId) return err("Forbidden: only the mod author can upload versions", 403);
           const contentLen = Number(request.headers.get("Content-Length") || 0);
@@ -523,7 +857,7 @@ export default {
       // --- Delete single version ---
       const delVerMatch = path.match(/^\/v1\/mods\/([^/]+)\/versions\/([^/]+)$/);
       if (delVerMatch && request.method === "DELETE") {
-        const user = await authenticate(request, env);
+        const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Authentication required", 401);
         const key = decodeURIComponent(delVerMatch[1]);
         const verId = decodeURIComponent(delVerMatch[2]);
@@ -574,7 +908,7 @@ export default {
 
       // --- API Tokens ---
       if (path === "/v1/tokens" && request.method === "GET") {
-        const user = await authenticate(request, env);
+        const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Authentication required", 401);
         const rows = await env.DB.prepare(
           "SELECT id, name, scopes_json, created_at, last_used_at, revoked_at FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC"
@@ -584,7 +918,7 @@ export default {
         return json({ tokens: rows.results || [] });
       }
       if (path === "/v1/tokens" && request.method === "POST") {
-        const user = await authenticate(request, env);
+        const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Authentication required", 401);
         const body = await request.json().catch(() => ({}));
         const rawBytes = new Uint8Array(24);
@@ -602,7 +936,7 @@ export default {
       }
       const delTokMatch = path.match(/^\/v1\/tokens\/([^/]+)$/);
       if (delTokMatch && request.method === "DELETE") {
-        const user = await authenticate(request, env);
+        const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Authentication required", 401);
         await env.DB.prepare("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND user_id = ?")
           .bind(Date.now(), decodeURIComponent(delTokMatch[1]), user.userId)
@@ -611,7 +945,7 @@ export default {
       }
 
       if (path === "/v1/me" && request.method === "GET") {
-        const user = await authenticate(request, env);
+        const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Not signed in", 401);
         return json({ userId: user.userId, username: user.username, avatarUrl: user.avatarUrl });
       }

@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Declarative Rule (data/rules/*.json)",
+  "description": "TeaVM-C / console-safe declarative rule executed identically on Android, Desktop, Server, iOS/iPadOS, tvOS, Xbox, PS Vita, and Wii.",
+  "type": "object",
+  "required": ["id", "trigger", "actions"],
+  "properties": {
+    "id": { "type": "string", "description": "Unique rule ID (namespaced as modid:rule_name or short path)" },
+    "name": { "type": "string", "description": "Human-readable rule label" },
+    "trigger": {
+      "type": "string",
+      "enum": ["day_elapsed", "colony_founded", "tech_researched", "craft_launched", "galaxy_loaded"],
+      "description": "Game event that evaluates this rule"
+    },
+    "condition": {
+      "type": "object",
+      "properties": {
+        "everyDays": { "type": "integer", "minimum": 0, "description": "If > 0, fire only when day % everyDays == 0" },
+        "minDay": { "type": "integer", "minimum": 0, "description": "Minimum elapsed day before firing" },
+        "techId": { "type": "string", "description": "Required researched tech ID (or matching tech for tech_researched)" },
+        "craftId": { "type": "string", "description": "Matching craft ID for craft_launched" },
+        "speciesId": { "type": "string", "description": "Optional species filter" }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["add_resource", "add_modifier", "unlock_tech", "toast", "broadcast"]
+          },
+          "targetId": { "type": "string", "description": "Resource ID (add_resource) or Tech ID (unlock_tech)" },
+          "amount": { "type": "number", "description": "Numeric delta for add_resource or add_modifier" },
+          "modifierKey": { "type": "string", "description": "ModifierKey name for add_modifier" },
+          "message": { "type": "string", "description": "Display text for toast or broadcast" }
+        }
+      }
+    }
+  }
+}

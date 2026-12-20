@@ -151,4 +151,56 @@ class SolarSimGradlePluginTest {
         assertFalse(inspection.manifest().supportsServer())
         assertEquals("0.8.8c8.6", inspection.manifest().minGameVersion())
     }
+
+    @Test
+    fun consoleDataOnlyModBuildsAndValidatesRulesWithoutDex() {
+        val projectDir = tmp.newFolder("console-data-mod")
+        File(projectDir, "settings.gradle.kts").writeText("rootProject.name = \"console-data-mod\"\n")
+        File(projectDir, "build.gradle.kts").writeText(
+            """
+            plugins {
+                id("net.notaglitch.solarsim.mod")
+            }
+            solarsim {
+                modId.set("console_pack")
+                modName.set("Console Data Pack")
+                modVersion.set("1.0.0")
+                side.set("universal")
+                platforms.set(listOf("ios", "tvos", "xbox", "vita", "wii"))
+                addApiDependency.set(false)
+            }
+            """.trimIndent()
+        )
+        val ruleFile = File(projectDir, "src/main/resources/data/rules/bonus.json")
+        ruleFile.parentFile.mkdirs()
+        ruleFile.writeText(
+            """
+            {
+              "id": "console_pack:bonus",
+              "name": "Cycle Bonus",
+              "trigger": "day_elapsed",
+              "condition": { "everyDays": 5, "minDay": 5 },
+              "actions": [
+                { "type": "toast", "message": "Cycle bonus active!" }
+              ]
+            }
+            """.trimIndent()
+        )
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments("buildMod", "--stacktrace")
+            .build()
+        assertTrue(result.output.contains("1 rule file(s)"))
+
+        val ssmod = File(projectDir, "build/libs/console_pack-1.0.0.ssmod")
+        assertTrue(ssmod.isFile)
+        val inspection = ModArchiveInspector.inspect(ssmod.readBytes(), true, true)
+        assertTrue("Violations: ${inspection.violations()}", inspection.passed())
+        assertFalse("Console data-only mod must not emit classes.dex", inspection.hasDexBytecode())
+        assertTrue(inspection.manifest().supportsWii() && inspection.manifest().supportsVita()
+            && inspection.manifest().supportsXbox() && inspection.manifest().supportsIos()
+            && inspection.manifest().supportsTvos())
+    }
 }
