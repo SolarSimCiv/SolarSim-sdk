@@ -230,7 +230,7 @@ solarsim {
     title: "IntelliJ IDEA & Android Studio Plugin",
     summary: "IDE features: New Project Wizard, live sandbox inspection & quick-fixes, JSON schemas, run configs, and visual content designers.",
     body: `
-<p>The official plugin (<code>net.notaglitch.solarsim.modding</code>, <code>sinceBuild = "242"</code>) works in both <strong>IntelliJ IDEA 2024.2+</strong> and <strong>Android Studio</strong>.</p>
+<p>The official plugin (<code>net.notaglitch.solarsim.plugin</code>, <code>sinceBuild = "242"</code>) works in both <strong>IntelliJ IDEA 2024.2+</strong> and <strong>Android Studio</strong>.</p>
 <ul>
   <li><strong>New Project Wizard:</strong> <em>File &rarr; New &rarr; Project &rarr; SolarSim Mod</em> scaffolds <code>settings.gradle.kts</code>, <code>build.gradle.kts</code>, <code>mod.json</code>, entrypoint class, and sample content JSON — with interactive <strong>Android / Desktop / Dedicated Server</strong> checkboxes and <code>minGameVersion</code> input (validating at least one platform is selected).</li>
   <li><strong>Live Sandbox Violation Inspector:</strong> Highlights disallowed imports/calls (e.g. <code>java.io.File</code>, <code>Runtime.exec</code>, <code>Thread</code>, <code>native</code>) right in the Java editor using the exact same <code>SandboxPolicy</code> rules as the game loader, with Quick-Fixes (remove <code>native</code> modifier, show SDK replacement hint).</li>

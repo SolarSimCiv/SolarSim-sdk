@@ -1,5 +1,5 @@
 <idea-plugin>
-    <id>net.notaglitch.solarsim.modding</id>
+    <id>net.notaglitch.solarsim.plugin</id>
     <name>SolarSim Modding SDK</name>
     <vendor url="https://github.com/SolarSimCiv">Not a Glitch Games</vendor>
 
