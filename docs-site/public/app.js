@@ -114,6 +114,15 @@ function renderContent() {
   content.querySelectorAll(".chapter-btn[data-go]").forEach((btn) => {
     btn.onclick = () => navigateTo(btn.dataset.go);
   });
+  content.querySelectorAll("table").forEach((table) => {
+    const wrap = document.createElement("div");
+    wrap.className = "sdk-table-scroll";
+    wrap.tabIndex = 0;
+    wrap.setAttribute("role", "region");
+    wrap.setAttribute("aria-label", "Scrollable reference table");
+    table.before(wrap);
+    wrap.appendChild(table);
+  });
   attachCopyButtons();
 }
 

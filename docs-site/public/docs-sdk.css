@@ -306,3 +306,29 @@
     max-height: none;
   }
 }
+
+/* Keep wide reference tables readable on narrow touch screens. */
+.sdk-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 18px;
+}
+.sdk-table-scroll:focus-visible { outline: 2px solid var(--accent-color); }
+.sdk-content .sdk-table-scroll table {
+  display: table;
+  margin: 0;
+  width: 100%;
+  overflow: visible;
+  overflow-wrap: normal;
+}
+.sdk-table-scroll th, .sdk-table-scroll td { word-break: normal; overflow-wrap: normal; }
+.sdk-table-scroll td code { white-space: nowrap; }
+@media (max-width: 860px) {
+  .sdk-shell { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 12px; }
+  .sdk-content { padding: 14px; }
+  .sdk-content .sdk-table-scroll table { min-width: 560px; }
+  .sdk-table-scroll th, .sdk-table-scroll td { padding: 8px 10px; }
+  .sdk-table-scroll th { white-space: nowrap; }
+  .sdk-table-scroll td { min-width: 90px; }
+  .sdk-content pre { max-width: 100%; }
+}
