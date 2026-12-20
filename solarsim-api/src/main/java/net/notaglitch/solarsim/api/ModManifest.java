@@ -5,6 +5,7 @@ import net.notaglitch.solarsim.api.json.ModJson;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,8 @@ public final class ModManifest {
     private final List<ModDependency> dependencies;
     private final String downloadUrl;
     private final List<String> requestedCapabilities;
+    private final List<ModPlatform> platforms;
+    private final String minGameVersion;
 
     public ModManifest(
             String id,
@@ -42,6 +45,29 @@ public final class ModManifest {
             List<ModDependency> dependencies,
             String downloadUrl,
             List<String> requestedCapabilities
+    ) {
+        this(id, name, version, apiVersion, side, description, authors,
+                entrypoint, clientEntrypoint, serverEntrypoint, allowedPackages,
+                dependencies, downloadUrl, requestedCapabilities, null, ModContext.MIN_GAME_VERSION);
+    }
+
+    public ModManifest(
+            String id,
+            String name,
+            String version,
+            String apiVersion,
+            ModSide side,
+            String description,
+            List<String> authors,
+            String entrypoint,
+            String clientEntrypoint,
+            String serverEntrypoint,
+            List<String> allowedPackages,
+            List<ModDependency> dependencies,
+            String downloadUrl,
+            List<String> requestedCapabilities,
+            List<ModPlatform> platforms,
+            String minGameVersion
     ) {
         if (id == null || !ModId.isValidNamespace(id)) {
             throw new IllegalArgumentException("Invalid mod id in mod.json: '" + id + "'");
@@ -66,6 +92,13 @@ public final class ModManifest {
         this.dependencies = dependencies == null ? Collections.emptyList() : List.copyOf(dependencies);
         this.downloadUrl = blankToNull(downloadUrl);
         this.requestedCapabilities = requestedCapabilities == null ? Collections.emptyList() : List.copyOf(requestedCapabilities);
+        if (platforms == null || platforms.isEmpty()) {
+            this.platforms = ModPlatform.defaultForSide(this.side);
+        } else {
+            this.platforms = List.copyOf(new LinkedHashSet<>(platforms));
+        }
+        this.minGameVersion = (minGameVersion == null || minGameVersion.isBlank())
+                ? ModContext.MIN_GAME_VERSION : minGameVersion.trim();
     }
 
     public static ModManifest fromJson(String json) {
@@ -74,7 +107,20 @@ public final class ModManifest {
         String name = ModJson.getString(obj, "name", null);
         String version = ModJson.getString(obj, "version", null);
         String apiVersion = ModJson.getString(obj, "apiVersion", ModContext.API_VERSION);
+        String minGameVersion = ModJson.getString(obj, "minGameVersion", ModContext.MIN_GAME_VERSION);
         ModSide side = ModSide.parse(ModJson.getString(obj, "side", "universal"));
+        List<ModPlatform> platforms = null;
+        if (obj.containsKey("platforms")) {
+            List<String> rawPlatforms = ModJson.getStringList(obj, "platforms");
+            if (rawPlatforms.isEmpty()) {
+                throw new IllegalArgumentException("mod.json 'platforms' must not be empty when specified");
+            }
+            List<ModPlatform> parsed = new ArrayList<>(rawPlatforms.size());
+            for (String p : rawPlatforms) {
+                parsed.add(ModPlatform.parse(p));
+            }
+            platforms = parsed;
+        }
         String desc = ModJson.getString(obj, "description", "");
         List<String> authors = ModJson.getStringList(obj, "authors");
         String entry = ModJson.getString(obj, "entrypoint", null);
@@ -97,7 +143,7 @@ public final class ModManifest {
             }
         }
         return new ModManifest(id, name, version, apiVersion, side, desc, authors,
-                entry, clientEntry, serverEntry, packages, deps, downloadUrl, caps);
+                entry, clientEntry, serverEntry, packages, deps, downloadUrl, caps, platforms, minGameVersion);
     }
 
     public String toJson() {
@@ -106,7 +152,11 @@ public final class ModManifest {
         obj.put("name", name);
         obj.put("version", version);
         obj.put("apiVersion", apiVersion);
+        obj.put("minGameVersion", minGameVersion);
         obj.put("side", side.name().toLowerCase());
+        List<String> platformIds = new ArrayList<>(platforms.size());
+        for (ModPlatform p : platforms) platformIds.add(p.id());
+        obj.put("platforms", platformIds);
         if (!description.isEmpty()) obj.put("description", description);
         if (!authors.isEmpty()) obj.put("authors", authors);
         if (entrypoint != null) obj.put("entrypoint", entrypoint);
@@ -143,6 +193,12 @@ public final class ModManifest {
     public List<ModDependency> dependencies() { return dependencies; }
     public String downloadUrl() { return downloadUrl; }
     public List<String> requestedCapabilities() { return requestedCapabilities; }
+    public List<ModPlatform> platforms() { return platforms; }
+    public String minGameVersion() { return minGameVersion; }
+    public boolean supportsPlatform(ModPlatform platform) { return platform != null && platforms.contains(platform); }
+    public boolean supportsAndroid() { return platforms.contains(ModPlatform.ANDROID); }
+    public boolean supportsDesktop() { return platforms.contains(ModPlatform.DESKTOP); }
+    public boolean supportsServer() { return platforms.contains(ModPlatform.SERVER); }
 
     public String entrypointFor(boolean isClient) {
         if (isClient && clientEntrypoint != null) return clientEntrypoint;

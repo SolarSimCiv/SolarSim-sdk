@@ -264,6 +264,20 @@ public class SandboxSecurityTest {
         assertFalse("Zip-slip must be blocked", slipRes.passed());
     }
 
+    @Test
+    public void runtimeDelegationAllowsBootstrapOwnersWithoutWeakeningStaticPolicy() {
+        assertTrue(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.invoke.LambdaMetafactory"));
+        assertTrue(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.invoke.StringConcatFactory"));
+        assertTrue(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.runtime.ObjectMethods"));
+        assertTrue(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.runtime.SwitchBootstraps"));
+        assertTrue(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.invoke.MethodHandle"));
+        assertFalse(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.Runtime"));
+        assertFalse(SandboxPolicy.isRuntimeDelegationAllowed("java.lang.ProcessBuilder"));
+        // Layer 1 static policy must remain strictly blocked for direct bytecode references
+        assertFalse(SandboxPolicy.isClassAllowed("java/lang/invoke/LambdaMetafactory", Set.of(), Set.of()));
+        assertFalse(SandboxPolicy.isClassAllowed("java/lang/invoke/MethodHandle", Set.of(), Set.of()));
+    }
+
     private byte[] makeZip(Map<String, byte[]> entries) throws Exception {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {

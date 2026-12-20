@@ -2,6 +2,8 @@
 
 Drop-in additions aligned with `E:\Projects\Gate\github\AMPTemplates\solarsim-civ.*`.
 
+**First moddable version:** `0.8.8c8.6` (`Net.PROTO = 78`). Server installs filter for mods compatible with `platform=server`.
+
 ## AMP Store (Beta) Compatibility Finding
 In AMP 2.8.0.4's Generic Module (`solarsim-civ.kvp`), `App.StoresSupported` currently accepts only:
 - `None`

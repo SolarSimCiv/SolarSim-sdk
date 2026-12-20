@@ -38,6 +38,21 @@ test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.
     assert.equal(upRes.status, 201);
     const ver = await upRes.json();
     assert.equal(ver.sha256, expectedSha);
+    assert.deepEqual(ver.gameVersions, ["0.8.8c8.6"]);
+    assert.deepEqual(ver.platforms, ["android", "desktop", "server"]);
+
+    // Desktop-only mod filtered cleanly in real SQLite
+    const deskRes = await fetch(`${base}/v1/mods`, {
+      method: "POST",
+      headers: { ...auth, "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: "win_only", name: "Win Only", summary: "Desktop only", side: "client", platforms: ["desktop"] }),
+    });
+    assert.equal(deskRes.status, 201);
+    const deskHits = await (await fetch(`${base}/v1/search?platform=desktop`)).json();
+    assert.equal(deskHits.hits.length, 2);
+    const srvHits = await (await fetch(`${base}/v1/search?platform=server`)).json();
+    assert.equal(srvHits.hits.length, 1);
+    assert.equal(srvHits.hits[0].slug, "pluto_mod");
 
     const ampRes = await (await fetch(`${base}/amp/store.json`)).json();
     assert.equal(ampRes.packages.length, 1);

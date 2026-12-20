@@ -352,7 +352,11 @@ public final class SandboxPolicy {
      * the ClassLoader only delegates non-mod classes to the parent).
      */
     public static boolean isRuntimeDelegationAllowed(String dotClassName) {
-        return isClassAllowed(dotClassName, Collections.emptySet(), Collections.emptySet());
+        String n = normalizeInternalName(dotClassName);
+        if (isClassAllowed(n, Collections.emptySet(), Collections.emptySet())) return true;
+        // JVM invokedynamic resolution loads verified bootstrap owners and MethodHandle via the defining ClassLoader;
+        // Layer 1 (JvmClassVerifier / DexBytecodeVerifier) still blocks any direct bytecode calls to these types.
+        return ALLOWED_BOOTSTRAP_OWNERS.contains(n) || "java/lang/invoke/MethodHandle".equals(n);
     }
 
     /** Returns an actionable IDE / build error hint for a blocked class or prefix. */

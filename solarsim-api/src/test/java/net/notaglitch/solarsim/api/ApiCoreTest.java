@@ -44,6 +44,36 @@ public class ApiCoreTest {
         assertEquals("com.example.Main", parsed.entrypointFor(true));
         assertTrue(parsed.dependencies().get(0).matches("1.5.2"));
         assertFalse(parsed.dependencies().get(0).matches("2.0.0"));
+        assertEquals("0.8.8c8.6", parsed.minGameVersion());
+        assertEquals(78, ModContext.MIN_PROTOCOL_VERSION);
+        assertEquals(List.of(ModPlatform.ANDROID, ModPlatform.DESKTOP, ModPlatform.SERVER), parsed.platforms());
+        assertTrue(parsed.supportsAndroid() && parsed.supportsDesktop() && parsed.supportsServer());
+
+        // Explicit platform subset (e.g. Desktop-only)
+        ModManifest desktopOnly = ModManifest.fromJson("""
+                {
+                  "id": "desk_only",
+                  "name": "Desktop Only",
+                  "version": "1.0.0",
+                  "side": "client",
+                  "platforms": ["desktop"]
+                }
+                """);
+        assertEquals(List.of(ModPlatform.DESKTOP), desktopOnly.platforms());
+        assertTrue(desktopOnly.supportsDesktop());
+        assertFalse(desktopOnly.supportsAndroid());
+        assertFalse(desktopOnly.supportsServer());
+
+        // Side default when platforms is omitted
+        ModManifest serverDefault = ModManifest.fromJson("""
+                {"id":"srv_def","name":"Server Default","version":"1.0.0","side":"server"}
+                """);
+        assertEquals(List.of(ModPlatform.SERVER), serverDefault.platforms());
+
+        // Invalid platform rejected
+        assertThrows(IllegalArgumentException.class, () -> ModManifest.fromJson("""
+                {"id":"bad_plat","name":"Bad","version":"1.0.0","platforms":["ios"]}
+                """));
     }
 
     @Test

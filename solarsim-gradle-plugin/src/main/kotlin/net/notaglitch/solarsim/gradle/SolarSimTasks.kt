@@ -4,6 +4,7 @@ import com.android.tools.r8.D8
 import com.android.tools.r8.D8Command
 import com.android.tools.r8.OutputMode
 import net.notaglitch.solarsim.api.ModManifest
+import net.notaglitch.solarsim.api.ModPlatform
 import net.notaglitch.solarsim.api.ModSide
 import net.notaglitch.solarsim.sandbox.DexBytecodeVerifier
 import net.notaglitch.solarsim.sandbox.Ed25519Signer
@@ -22,7 +23,10 @@ import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -31,12 +35,15 @@ import java.util.LinkedHashMap
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+@DisableCachingByDefault(because = "Mod manifest generation is fast and always kept in sync with DSL inputs")
 abstract class GenerateModJsonTask : DefaultTask() {
     @get:Input abstract val modId: Property<String>
     @get:Input abstract val modName: Property<String>
     @get:Input abstract val modVersion: Property<String>
     @get:Input abstract val apiVersion: Property<String>
+    @get:Input abstract val minGameVersion: Property<String>
     @get:Input abstract val side: Property<String>
+    @get:Input @get:Optional abstract val platforms: ListProperty<String>
     @get:Input @get:Optional abstract val modDescription: Property<String>
     @get:Input @get:Optional abstract val authors: ListProperty<String>
     @get:Input @get:Optional abstract val entrypoint: Property<String>
@@ -50,12 +57,19 @@ abstract class GenerateModJsonTask : DefaultTask() {
     fun generate() {
         val out = outputFile.get().asFile
         out.parentFile.mkdirs()
+        val parsedSide = ModSide.parse(side.get())
+        val rawPlatforms = platforms.orNull?.filter { it.isNotBlank() } ?: emptyList()
+        val parsedPlatforms = if (rawPlatforms.isEmpty()) {
+            ModPlatform.defaultForSide(parsedSide)
+        } else {
+            rawPlatforms.map { ModPlatform.parse(it) }
+        }
         val manifest = ModManifest(
             modId.get(),
             modName.get(),
             modVersion.get(),
             apiVersion.get(),
-            ModSide.parse(side.get()),
+            parsedSide,
             modDescription.orNull ?: "",
             authors.orNull ?: emptyList(),
             entrypoint.orNull,
@@ -64,14 +78,17 @@ abstract class GenerateModJsonTask : DefaultTask() {
             allowedPackages.orNull ?: emptyList(),
             emptyList(),
             downloadUrl.orNull,
-            emptyList()
+            emptyList(),
+            parsedPlatforms,
+            minGameVersion.get()
         )
         out.writeText(manifest.toJson(), StandardCharsets.UTF_8)
     }
 }
 
+@DisableCachingByDefault(because = "Static sandbox verification must always inspect current compiled classes")
 abstract class VerifyModSandboxTask : DefaultTask() {
-    @get:InputDirectory abstract val classesDir: DirectoryProperty
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val classesDir: DirectoryProperty
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
 
     @TaskAction
@@ -97,8 +114,9 @@ abstract class VerifyModSandboxTask : DefaultTask() {
     }
 }
 
+@DisableCachingByDefault(because = "In-process D8 DEX compilation depends on bundled R8 runtime state")
 abstract class CompileModDexTask : DefaultTask() {
-    @get:InputDirectory abstract val classesDir: DirectoryProperty
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val classesDir: DirectoryProperty
     @get:Input abstract val minAndroidApi: Property<Int>
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
     @get:OutputDirectory abstract val dexOutputDir: DirectoryProperty
@@ -140,9 +158,10 @@ abstract class CompileModDexTask : DefaultTask() {
     }
 }
 
+@DisableCachingByDefault(because = "Packages archive with optional Ed25519 signature")
 abstract class PackageModTask : DefaultTask() {
-    @get:InputDirectory abstract val classesDir: DirectoryProperty
-    @get:InputFiles abstract val resourceDirs: ConfigurableFileCollection
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val classesDir: DirectoryProperty
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resourceDirs: ConfigurableFileCollection
     @get:Input @get:Optional abstract val dexDirPath: Property<String>
     @get:Input @get:Optional abstract val generatedModJsonPath: Property<String>
     @get:Input @get:Optional abstract val signingKeyFile: Property<String>
@@ -219,6 +238,7 @@ abstract class PackageModTask : DefaultTask() {
     }
 }
 
+@DisableCachingByDefault(because = "Generates a fresh random Ed25519 signing keypair")
 abstract class GenerateSigningKeyTask : DefaultTask() {
     @get:Input abstract val keyOutputPath: Property<String>
 
@@ -237,10 +257,11 @@ abstract class GenerateSigningKeyTask : DefaultTask() {
     }
 }
 
+@DisableCachingByDefault(because = "Launches an interactive local dedicated server process")
 abstract class RunDevServerTask : DefaultTask() {
     @get:Input @get:Optional abstract val serverJar: Property<String>
     @get:Input abstract val serverDataDir: Property<String>
-    @get:InputDirectory abstract val modOutputDir: DirectoryProperty
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val modOutputDir: DirectoryProperty
 
     @TaskAction
     fun runServer() {
@@ -261,9 +282,10 @@ abstract class RunDevServerTask : DefaultTask() {
     }
 }
 
+@DisableCachingByDefault(because = "Launches an interactive local desktop game process")
 abstract class RunDevDesktopTask : DefaultTask() {
     @get:Input @get:Optional abstract val desktopCommand: Property<String>
-    @get:InputDirectory abstract val modOutputDir: DirectoryProperty
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val modOutputDir: DirectoryProperty
 
     @TaskAction
     fun runDesktop() {
@@ -281,10 +303,11 @@ abstract class RunDevDesktopTask : DefaultTask() {
     }
 }
 
+@DisableCachingByDefault(because = "Deploys mod archive to an external Android device via ADB")
 abstract class DeployDevAndroidTask : DefaultTask() {
     @get:Input abstract val adbPath: Property<String>
     @get:Input abstract val androidPackage: Property<String>
-    @get:InputFileCompat abstract val modArchive: RegularFileProperty
+    @get:InputFileCompat @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val modArchive: RegularFileProperty
 
     @TaskAction
     fun deploy() {

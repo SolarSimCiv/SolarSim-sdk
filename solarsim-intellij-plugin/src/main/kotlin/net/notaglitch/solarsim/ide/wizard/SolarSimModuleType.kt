@@ -34,7 +34,11 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
     var modId: String = "my_solarsim_mod"
     var groupId: String = "com.example.mysolarsimmod"
     var modVersion: String = "0.1.0"
+    var minGameVersion: String = "0.8.8c8.6"
     var modSide: String = "universal"
+    var targetAndroid: Boolean = true
+    var targetDesktop: Boolean = true
+    var targetServer: Boolean = true
     var alsoBuildJar: Boolean = false
     var includeExampleContent: Boolean = true
 
@@ -46,21 +50,59 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
             private val idField = JBTextField(modId)
             private val groupField = JBTextField(groupId)
             private val versionField = JBTextField(modVersion)
+            private val minGameField = JBTextField(minGameVersion)
             private val sideCombo = ComboBox(arrayOf("universal", "server", "client"))
+            private val androidCheck = JBCheckBox("Android (.dex)", targetAndroid)
+            private val desktopCheck = JBCheckBox("Desktop (.class)", targetDesktop)
+            private val serverCheck = JBCheckBox("Dedicated Server (.class)", targetServer)
             private val jarCheck = JBCheckBox("Also emit .jar alongside .ssmod", alsoBuildJar)
             private val contentCheck = JBCheckBox("Include sample custom content JSON (tech/resource)", includeExampleContent)
 
             override fun getComponent(): JComponent {
                 sideCombo.selectedItem = modSide
+                sideCombo.addActionListener {
+                    when (sideCombo.selectedItem as? String) {
+                        "server" -> {
+                            androidCheck.isSelected = false
+                            desktopCheck.isSelected = false
+                            serverCheck.isSelected = true
+                        }
+                        "client" -> {
+                            androidCheck.isSelected = true
+                            desktopCheck.isSelected = true
+                            serverCheck.isSelected = false
+                        }
+                        else -> {
+                            androidCheck.isSelected = true
+                            desktopCheck.isSelected = true
+                            serverCheck.isSelected = true
+                        }
+                    }
+                }
+                val platformsPanel = javax.swing.JPanel().apply {
+                    layout = javax.swing.BoxLayout(this, javax.swing.BoxLayout.X_AXIS)
+                    add(androidCheck)
+                    add(desktopCheck)
+                    add(serverCheck)
+                }
                 return FormBuilder.createFormBuilder()
                     .addLabeledComponent("Mod name:", nameField)
                     .addLabeledComponent("Mod ID (lowercase):", idField)
                     .addLabeledComponent("Maven group / package:", groupField)
                     .addLabeledComponent("Version:", versionField)
+                    .addLabeledComponent("Min game version:", minGameField)
                     .addLabeledComponent("Target side:", sideCombo)
+                    .addLabeledComponent("Compatible platforms:", platformsPanel)
                     .addComponent(jarCheck)
                     .addComponent(contentCheck)
                     .panel
+            }
+
+            override fun validate(): Boolean {
+                if (!androidCheck.isSelected && !desktopCheck.isSelected && !serverCheck.isSelected) {
+                    throw com.intellij.openapi.options.ConfigurationException("Select at least one compatible platform (Android, Desktop, or Dedicated Server).")
+                }
+                return true
             }
 
             override fun updateDataModel() {
@@ -68,7 +110,11 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                 modId = idField.text.trim().lowercase().replace(Regex("[^a-z0-9_.-]"), "_").ifEmpty { "my_mod" }
                 groupId = groupField.text.trim().ifEmpty { "com.example.$modId" }
                 modVersion = versionField.text.trim().ifEmpty { "0.1.0" }
+                minGameVersion = minGameField.text.trim().ifEmpty { "0.8.8c8.6" }
                 modSide = (sideCombo.selectedItem as? String) ?: "universal"
+                targetAndroid = androidCheck.isSelected
+                targetDesktop = desktopCheck.isSelected
+                targetServer = serverCheck.isSelected
                 alsoBuildJar = jarCheck.isSelected
                 includeExampleContent = contentCheck.isSelected
             }
@@ -78,7 +124,12 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
     override fun setupRootModel(modifiableRootModel: ModifiableRootModel) {
         val contentEntry = doAddContentEntry(modifiableRootModel) ?: return
         val baseDir = contentEntry.file?.let { File(it.path) } ?: return
-        scaffoldProject(baseDir, modName, modId, groupId, modVersion, modSide, alsoBuildJar, includeExampleContent)
+        val platforms = buildList {
+            if (targetAndroid) add("android")
+            if (targetDesktop) add("desktop")
+            if (targetServer) add("server")
+        }.ifEmpty { listOf("android", "desktop", "server") }
+        scaffoldProject(baseDir, modName, modId, groupId, modVersion, modSide, alsoBuildJar, includeExampleContent, platforms, minGameVersion)
     }
 
     companion object {
@@ -90,8 +141,16 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
             modVersion: String,
             modSide: String,
             alsoBuildJar: Boolean,
-            includeExampleContent: Boolean
+            includeExampleContent: Boolean,
+            platforms: List<String> = when (modSide.lowercase()) {
+                "server" -> listOf("server")
+                "client" -> listOf("android", "desktop")
+                else -> listOf("android", "desktop", "server")
+            },
+            minGameVersion: String = "0.8.8c8.6"
         ) {
+            val platformKotlinList = platforms.joinToString(", ") { "\"$it\"" }
+            val platformJsonList = platforms.joinToString(", ") { "\"$it\"" }
             val pkgPath = groupId.replace('.', '/')
             val className = modId.split('_', '-', '.').filter { it.isNotEmpty() }
                 .joinToString("") { it.replaceFirstChar(Char::uppercase) } + "Mod"
@@ -130,7 +189,9 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                     modId.set("$modId")
                     modName.set("$modName")
                     modVersion.set("$modVersion")
+                    minGameVersion.set("$minGameVersion")
                     side.set("$modSide")
+                    platforms.set(listOf($platformKotlinList))
                     entrypoint.set("$groupId.$className")
                     allowedPackages.set(listOf("$groupId"))
                     alsoBuildJar.set($alsoBuildJar)
@@ -151,7 +212,9 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                   "name": "$modName",
                   "version": "$modVersion",
                   "apiVersion": "0.1.0",
+                  "minGameVersion": "$minGameVersion",
                   "side": "$modSide",
+                  "platforms": [$platformJsonList],
                   "description": "Created with SolarSim Modding SDK",
                   "authors": ["Author"],
                   "entrypoint": "$groupId.$className",

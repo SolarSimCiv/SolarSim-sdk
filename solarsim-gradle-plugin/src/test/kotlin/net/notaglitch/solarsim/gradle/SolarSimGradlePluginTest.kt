@@ -87,7 +87,68 @@ class SolarSimGradlePluginTest {
         assertTrue("Violations: ${inspection.violations()}", inspection.passed())
         assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
         assertTrue("Must contain Android classes.dex", inspection.hasDexBytecode())
+        assertEquals("0.8.8c8.6", inspection.manifest().minGameVersion())
+        assertTrue(inspection.manifest().supportsAndroid() && inspection.manifest().supportsDesktop() && inspection.manifest().supportsServer())
         assertEquals(ModArchiveInspector.SignatureStatus.VALID_SIGNED, inspection.signatureStatus())
         assertEquals(kp.fingerprint(), inspection.signerFingerprint())
+    }
+
+    @Test
+    fun desktopOnlyModSkipsDexCompilation() {
+        val projectDir = tmp.newFolder("desktop-only-mod")
+        val apiJar = File(System.getProperty("user.dir")).parentFile
+            .resolve("solarsim-api/build/libs/solarsim-api-0.1.0.jar")
+        assertTrue("Expected built solarsim-api jar at $apiJar", apiJar.isFile)
+
+        File(projectDir, "settings.gradle.kts").writeText("rootProject.name = \"desktop-only-mod\"\n")
+        File(projectDir, "build.gradle.kts").writeText(
+            """
+            plugins {
+                id("net.notaglitch.solarsim.mod")
+            }
+            solarsim {
+                modId.set("desk_only")
+                modName.set("Desktop Only")
+                modVersion.set("1.0.0")
+                side.set("client")
+                platforms.set(listOf("desktop"))
+                entrypoint.set("com.example.DeskMod")
+                allowedPackages.set(listOf("com.example"))
+                addApiDependency.set(false)
+            }
+            dependencies {
+                compileOnly(files("${apiJar.absolutePath.replace("\\", "\\\\")}"))
+            }
+            """.trimIndent()
+        )
+        val src = File(projectDir, "src/main/java/com/example/DeskMod.java")
+        src.parentFile.mkdirs()
+        src.writeText(
+            """
+            package com.example;
+            import net.notaglitch.solarsim.api.ModContext;
+            import net.notaglitch.solarsim.api.SolarSimMod;
+            public class DeskMod implements SolarSimMod {
+                @Override public void onLoad(ModContext ctx) {}
+            }
+            """.trimIndent()
+        )
+
+        GradleRunner.create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments("buildMod", "--stacktrace")
+            .build()
+
+        val ssmod = File(projectDir, "build/libs/desk_only-1.0.0.ssmod")
+        assertTrue(ssmod.isFile)
+        val inspection = ModArchiveInspector.inspect(ssmod.readBytes(), true, true)
+        assertTrue("Violations: ${inspection.violations()}", inspection.passed())
+        assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
+        assertFalse("Desktop-only mod must skip Android classes.dex", inspection.hasDexBytecode())
+        assertTrue(inspection.manifest().supportsDesktop())
+        assertFalse(inspection.manifest().supportsAndroid())
+        assertFalse(inspection.manifest().supportsServer())
+        assertEquals("0.8.8c8.6", inspection.manifest().minGameVersion())
     }
 }

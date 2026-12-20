@@ -1,6 +1,7 @@
 const grid = document.getElementById("grid");
 const qEl = document.getElementById("q");
 const sideEl = document.getElementById("side");
+const platformEl = document.getElementById("platform");
 const sortEl = document.getElementById("sort");
 const modal = document.getElementById("modal");
 const modalBody = document.getElementById("modal-body");
@@ -13,6 +14,7 @@ async function load() {
   const p = new URLSearchParams();
   if (qEl.value.trim()) p.set("q", qEl.value.trim());
   if (sideEl.value) p.set("side", sideEl.value);
+  if (platformEl && platformEl.value) p.set("platform", platformEl.value);
   p.set("sort", sortEl.value);
   const res = await fetch(`/v1/search?${p}`);
   const data = await res.json();
@@ -26,11 +28,13 @@ async function load() {
     card.className = "card";
     const ver = m.latestVersion ? `v${m.latestVersion.version}` : "no release";
     const sig = m.latestVersion?.signed ? `<span class="tag signed">Signed</span>` : "";
+    const platTags = (m.platforms || []).map((p) => `<span class="tag">${escapeHtml(p)}</span>`).join("");
     card.innerHTML = `
       <h3>${escapeHtml(m.name)}</h3>
       <p style="color:var(--muted);margin:6px 0">${escapeHtml(m.summary || "")}</p>
       <div class="meta">
         <span class="tag">${escapeHtml(m.side)}</span>
+        ${platTags}
         ${sig}
         <span>${ver}</span>
         <span>${m.downloads} downloads</span>
@@ -45,9 +49,10 @@ async function openDetail(slug) {
   const m = await mRes.json();
   const vData = await vRes.json();
   const latest = vData.versions?.[0];
+  const platLabel = (m.platforms || ["android", "desktop", "server"]).join(", ");
   modalBody.innerHTML = `
     <h2>${escapeHtml(m.name)}</h2>
-    <p style="color:var(--muted)">${escapeHtml(m.summary)} · by <strong>${escapeHtml(m.author)}</strong> · <code>${escapeHtml(m.side)}</code></p>
+    <p style="color:var(--muted)">${escapeHtml(m.summary)} · by <strong>${escapeHtml(m.author)}</strong> · <code>${escapeHtml(m.side)}</code> · Platforms: <code>${escapeHtml(platLabel)}</code> · Min game: <code>0.8.8c8.6+</code></p>
     ${latest ? `<a href="${latest.downloadUrl}"><button>Download ${escapeHtml(latest.fileName)}</button></a>` : ""}
     <h3>Server Panel / AMP Console Command</h3>
     <pre><code>mods install ${escapeHtml(m.slug)}</code></pre>

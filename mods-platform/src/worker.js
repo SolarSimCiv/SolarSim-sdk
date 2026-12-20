@@ -11,14 +11,39 @@
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024; // 64 MB max .ssmod / .jar
 const SLUG_RE = /^[a-z][a-z0-9_.-]{1,47}$/;
 const VALID_SIDES = new Set(["universal", "server", "client"]);
+const VALID_PLATFORMS = new Set(["android", "desktop", "server"]);
+const DEFAULT_GAME_VERSION = "0.8.8c8.6";
 
 const BASE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label",
+  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Game-Version,X-SolarSim-Platforms,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label",
 };
+
+function defaultPlatformsForSide(side) {
+  if (side === "server") return ["server"];
+  if (side === "client") return ["android", "desktop"];
+  return ["android", "desktop", "server"];
+}
+
+function normalizePlatforms(input, side = "universal") {
+  let raw = input;
+  if (typeof raw === "string") {
+    raw = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return defaultPlatformsForSide(side);
+  }
+  const seen = new Set();
+  for (const item of raw) {
+    const p = String(item || "").trim().toLowerCase();
+    if (!VALID_PLATFORMS.has(p)) return null;
+    seen.add(p);
+  }
+  return [...seen];
+}
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -65,6 +90,7 @@ function formatModV1(row, latestVersion = null) {
     summary: row.summary,
     description: row.description_md,
     side: row.side,
+    platforms: parseJsonSafe(row.platforms_json, defaultPlatformsForSide(row.side)),
     categories: parseJsonSafe(row.categories_json, []),
     authorId: row.author_id,
     author: row.author_name,
@@ -85,7 +111,8 @@ function formatVersionV1(v, slug) {
     slug,
     version: v.version,
     apiVersion: v.api_version,
-    gameVersions: parseJsonSafe(v.game_versions_json, ["0.8.8"]),
+    gameVersions: parseJsonSafe(v.game_versions_json, [DEFAULT_GAME_VERSION]),
+    platforms: parseJsonSafe(v.platforms_json, ["android", "desktop", "server"]),
     changelog: v.changelog_md,
     fileName: v.file_name,
     fileSize: Number(v.file_size || 0),
@@ -118,8 +145,9 @@ function formatModV2(row, versions = [], baseUrl = "https://mods.solarsim.fun") 
     categories,
     display_categories: categories,
     loaders: ["solarsim"],
+    platforms: parseJsonSafe(row.platforms_json, defaultPlatformsForSide(row.side)),
     versions: versions.map((v) => v.id),
-    game_versions: latest ? parseJsonSafe(latest.game_versions_json, ["0.8.8"]) : ["0.8.8"],
+    game_versions: latest ? parseJsonSafe(latest.game_versions_json, [DEFAULT_GAME_VERSION]) : [DEFAULT_GAME_VERSION],
     downloads: Number(row.downloads || 0),
     followers: 0,
     status: row.status || "approved",
@@ -145,7 +173,8 @@ function formatVersionV2(v, baseUrl = "https://mods.solarsim.fun") {
     version_number: v.version,
     changelog: v.changelog_md || "",
     dependencies: parseJsonSafe(v.dependencies_json, []),
-    game_versions: parseJsonSafe(v.game_versions_json, ["0.8.8"]),
+    game_versions: parseJsonSafe(v.game_versions_json, [DEFAULT_GAME_VERSION]),
+    platforms: parseJsonSafe(v.platforms_json, ["android", "desktop", "server"]),
     version_type: "release",
     loaders: ["solarsim"],
     featured: false,
@@ -193,7 +222,7 @@ async function authenticate(request, env) {
   return null;
 }
 
-async function searchMods(env, { q, side, category, sort, limit, offset }) {
+async function searchMods(env, { q, side, platform, category, sort, limit, offset }) {
   const conditions = ["m.status = 'published'"];
   const params = [];
   if (q) {
@@ -204,6 +233,10 @@ async function searchMods(env, { q, side, category, sort, limit, offset }) {
   if (side && VALID_SIDES.has(side)) {
     conditions.push("m.side = ?");
     params.push(side);
+  }
+  if (platform && VALID_PLATFORMS.has(platform)) {
+    conditions.push("LOWER(m.platforms_json) LIKE ?");
+    params.push(`%"${platform}"%`);
   }
   if (category) {
     conditions.push("LOWER(m.categories_json) LIKE ?");
@@ -256,11 +289,12 @@ export default {
       if (path === "/v1/search" && request.method === "GET") {
         const q = (url.searchParams.get("q") || "").trim();
         const side = (url.searchParams.get("side") || "").trim().toLowerCase();
+        const platform = (url.searchParams.get("platform") || "").trim().toLowerCase();
         const category = (url.searchParams.get("category") || "").trim();
         const sort = (url.searchParams.get("sort") || "downloads").trim().toLowerCase();
         const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
         const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
-        const { total, items, latestMap } = await searchMods(env, { q, side, category, sort, limit, offset });
+        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, sort, limit, offset });
         return json({
           hits: items.map((m) => formatModV1(m, latestMap.get(m.id) || null)),
           total,
@@ -301,6 +335,8 @@ export default {
             summary: m.summary,
             author: m.author_name,
             side: m.side,
+            platforms: parseJsonSafe(m.platforms_json, defaultPlatformsForSide(m.side)),
+            gameVersions: parseJsonSafe(lv.game_versions_json, [DEFAULT_GAME_VERSION]),
             version: lv.version,
             apiVersion: lv.api_version,
             fileName: lv.file_name,
@@ -395,20 +431,22 @@ export default {
         if (!SLUG_RE.test(slug)) return err("Invalid slug (use 2-48 lowercase chars: a-z, 0-9, _, ., -)");
         if (!name || name.length > 80) return err("Mod name must be 1-80 characters");
         if (!VALID_SIDES.has(side)) return err("side must be universal, server, or client");
+        const platforms = normalizePlatforms(body.platforms, side);
+        if (!platforms) return err("platforms entries must be android, desktop, or server");
         const existing = await env.DB.prepare("SELECT id FROM mods WHERE slug = ?").bind(slug).first();
         if (existing) return err("A mod with that slug already exists", 409);
         const now = Date.now();
         const id = crypto.randomUUID();
         const categories = Array.isArray(body.categories) ? body.categories.map(String).slice(0, 6) : [];
         await env.DB.prepare(
-          `INSERT INTO mods (id, slug, name, summary, description_md, side, categories_json, author_id, author_name, license, source_url, downloads, featured, status, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 'published', ?, ?)`
+          `INSERT INTO mods (id, slug, name, summary, description_md, side, platforms_json, categories_json, author_id, author_name, license, source_url, downloads, featured, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 'published', ?, ?)`
         )
           .bind(
             id, slug, name,
             String(body.summary || "").slice(0, 240),
             String(body.description || "").slice(0, 16000),
-            side, JSON.stringify(categories),
+            side, JSON.stringify(platforms), JSON.stringify(categories),
             user.userId, user.username,
             String(body.license || "MIT").slice(0, 40),
             body.sourceUrl ? String(body.sourceUrl).slice(0, 300) : null,
@@ -455,12 +493,21 @@ export default {
           });
           const now = Date.now();
           const signed = request.headers.get("X-SolarSim-Signed") === "true" ? 1 : 0;
+          const gameVersionHeader = (request.headers.get("X-SolarSim-Game-Version") || DEFAULT_GAME_VERSION).trim();
+          const verPlatformsHeader = request.headers.get("X-SolarSim-Platforms");
+          const verPlatforms = verPlatformsHeader
+            ? normalizePlatforms(verPlatformsHeader, mod.side)
+            : parseJsonSafe(mod.platforms_json, defaultPlatformsForSide(mod.side));
+          if (!verPlatforms) return err("X-SolarSim-Platforms must only contain android, desktop, or server");
           await env.DB.prepare(
-            `INSERT INTO mod_versions (id, mod_id, version, api_version, game_versions_json, changelog_md, file_name, r2_key, file_size, sha256, sha512, signed, signer_fingerprint, signer_label, sandbox_verified, dependencies_json, downloads, created_at)
-             VALUES (?, ?, ?, ?, '["0.8.8"]', '', ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', 0, ?)`
+            `INSERT INTO mod_versions (id, mod_id, version, api_version, game_versions_json, platforms_json, changelog_md, file_name, r2_key, file_size, sha256, sha512, signed, signer_fingerprint, signer_label, sandbox_verified, dependencies_json, downloads, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', 0, ?)`
           )
             .bind(
-              verId, mod.id, version, apiVersion, rawFile, r2Key, bytes.byteLength,
+              verId, mod.id, version, apiVersion,
+              JSON.stringify([gameVersionHeader]),
+              JSON.stringify(verPlatforms),
+              rawFile, r2Key, bytes.byteLength,
               sha256, sha512, signed,
               request.headers.get("X-SolarSim-Signer-Fingerprint") || null,
               request.headers.get("X-SolarSim-Signer-Label") || null,

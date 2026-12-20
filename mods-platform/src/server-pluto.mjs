@@ -78,6 +78,13 @@ export function createModsPlutoApp({
   const sqlite = new DatabaseSync(path.join(dataDir, "mods.db"));
   sqlite.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   sqlite.exec(fs.readFileSync(SCHEMA_FILE, "utf8"));
+  // Safe migration for pre-v2 SQLite files lacking platforms_json
+  for (const tbl of ["mods", "mod_versions"]) {
+    const cols = sqlite.prepare(`PRAGMA table_info(${tbl})`).all();
+    if (!cols.some((c) => c.name === "platforms_json")) {
+      sqlite.exec(`ALTER TABLE ${tbl} ADD COLUMN platforms_json TEXT NOT NULL DEFAULT '["android","desktop","server"]'`);
+    }
+  }
 
   const env = {
     DB: createD1Shim(sqlite),

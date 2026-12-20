@@ -18,6 +18,8 @@ import java.util.Optional;
  */
 public interface ModContext {
     String API_VERSION = "0.1.0";
+    String MIN_GAME_VERSION = "0.8.8c8.6";
+    int MIN_PROTOCOL_VERSION = 78;
 
     ModManifest manifest();
 

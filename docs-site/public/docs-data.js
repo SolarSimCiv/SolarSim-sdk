@@ -10,7 +10,7 @@ export const DOC_SECTIONS = [
 <ol>
   <li>Install the SolarSim Modding SDK plugin (<code>solarsim-intellij-plugin-0.1.0.zip</code>) in IntelliJ IDEA 2024.2+ or Android Studio.</li>
   <li>Select <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
-  <li>Choose your Mod Name, lowercase Mod ID, reverse-domain package group, and target side (<code>universal</code>, <code>server</code>, or <code>client</code>).</li>
+  <li>Choose your Mod Name, lowercase Mod ID, reverse-domain package group, minimum game version (<code>0.8.8c8.6</code> / proto <code>78</code>), target side (<code>universal</code>, <code>server</code>, or <code>client</code>), and compatible platforms (<code>android</code>, <code>desktop</code>, <code>server</code>).</li>
   <li>Use the built-in <strong>SolarSim Mods</strong> tool window to build <code>.ssmod</code> / <code>.jar</code>, run a dev server, launch Desktop, or push to Android via ADB.</li>
 </ol>
 <h3>Option 2: Gradle Plugin DSL</h3>
@@ -22,7 +22,9 @@ solarsim {
     modId.set("antimatter_frontier")
     modName.set("Antimatter Frontier")
     modVersion.set("1.0.0")
+    minGameVersion.set("0.8.8c8.6")
     side.set("universal") // universal | server | client
+    platforms.set(listOf("android", "desktop", "server")) // skip "android" to omit classes.dex
     entrypoint.set("com.example.antimatter.AntimatterMod")
     allowedPackages.set(listOf("com.example.antimatter"))
     alsoBuildJar.set(true) // optional .jar alongside .ssmod
@@ -37,7 +39,7 @@ solarsim {
     body: `
 <p>A <code>.ssmod</code> file is a standard ZIP archive containing:</p>
 <ul>
-  <li><code>mod.json</code> — metadata, target side, entrypoints, dependencies, allowed packages.</li>
+  <li><code>mod.json</code> — metadata, <code>minGameVersion</code> (<code>0.8.8c8.6+</code>), target side, explicit compatible <code>platforms</code> (<code>["android", "desktop", "server"]</code>), entrypoints, dependencies, allowed packages.</li>
   <li>JVM <code>*.class</code> bytecode (Java 17) for Desktop &amp; Dedicated Server.</li>
   <li>Android <code>classes.dex</code> (compiled by bundled R8/D8, <code>minApi = 21</code>) for Android ART.</li>
   <li><code>data/{resources,techs,craft,species,events,lore}/*.json</code> — declarative game content.</li>
@@ -116,7 +118,7 @@ solarsim {
     summary: "Vanilla compatibility for server-only mods, temporary consent-based server push, and Hytale-style world mods.",
     body: `
 <ul>
-  <li><strong>Server-Only Mods:</strong> Vanilla clients (including Console/iOS/unmodded Android &amp; Desktop) join immediately with zero downloads. <code>Net.PROTO = 77</code> and <code>civ25</code> saves remain fully compatible.</li>
+  <li><strong>Server-Only Mods:</strong> Vanilla clients (including Console/iOS/unmodded Android &amp; Desktop) join immediately with zero downloads. Modding begins in <strong>SolarSim Civ <code>0.8.8c8.6</code></strong> (<code>Net.PROTO = 78</code>); <code>civ25</code> saves remain fully compatible.</li>
   <li><strong>Temporary Server-to-Client Push:</strong> Universal mods trigger <code>MOD_OFFER</code> on join &rarr; players see a <strong>Consent Dialog</strong> with size, Ed25519 signature status, and sandbox badge &rarr; chunked <code>MOD_CHUNK</code> transfer &rarr; SHA-256 + Ed25519 + static bytecode sandbox verification &rarr; ephemeral session cache automatically wiped on disconnect.</li>
   <li><strong>Per-Save Mod Picker:</strong> Each galaxy save slot stores its own selected mods in <code>mods.slot.&lt;id&gt;</code> and extension state in <code>civ.mods.&lt;id&gt;</code>, keeping vanilla slots clean.</li>
 </ul>`,

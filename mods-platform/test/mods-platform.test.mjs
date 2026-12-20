@@ -24,14 +24,28 @@ function createMockEnv() {
             return { results: [{ id: tok.id, user_id: tok.user_id, token_hash: tok.token_hash, scopes_json: tok.scopes_json, username: u.username, avatar_url: u.avatar_url }] };
           }
           if (sql.startsWith("SELECT COUNT(*) AS n FROM mods")) {
-            return { results: [{ n: tables.mods.length }] };
+            let list = [...tables.mods];
+            for (const a of args) {
+              if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
+                const needle = a.slice(1, -1).toLowerCase();
+                list = list.filter((m) => (m.platforms_json || "").toLowerCase().includes(needle) || (m.categories_json || "").toLowerCase().includes(needle));
+              } else if (typeof a === "string" && a.startsWith("%") && a.endsWith("%")) {
+                const needle = a.slice(1, -1);
+                list = list.filter((m) => m.name.toLowerCase().includes(needle) || m.slug.toLowerCase().includes(needle) || m.summary.toLowerCase().includes(needle));
+              }
+            }
+            return { results: [{ n: list.length }] };
           }
           if (sql.includes("FROM mods m WHERE")) {
             let list = [...tables.mods];
-            const qArg = args.find((a) => typeof a === "string" && a.startsWith("%") && a.endsWith("%"));
-            if (qArg) {
-              const needle = qArg.slice(1, -1);
-              list = list.filter((m) => m.name.toLowerCase().includes(needle) || m.slug.toLowerCase().includes(needle) || m.summary.toLowerCase().includes(needle));
+            for (const a of args) {
+              if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
+                const needle = a.slice(1, -1).toLowerCase();
+                list = list.filter((m) => (m.platforms_json || "").toLowerCase().includes(needle) || (m.categories_json || "").toLowerCase().includes(needle));
+              } else if (typeof a === "string" && a.startsWith("%") && a.endsWith("%")) {
+                const needle = a.slice(1, -1);
+                list = list.filter((m) => m.name.toLowerCase().includes(needle) || m.slug.toLowerCase().includes(needle) || m.summary.toLowerCase().includes(needle));
+              }
             }
             return { results: list };
           }
@@ -68,16 +82,16 @@ function createMockEnv() {
           if (sql.startsWith("INSERT INTO mods")) {
             tables.mods.push({
               id: args[0], slug: args[1], name: args[2], summary: args[3], description_md: args[4],
-              side: args[5], categories_json: args[6], author_id: args[7], author_name: args[8],
-              license: args[9], source_url: args[10], downloads: 0, featured: 0, status: "published",
-              created_at: args[11], updated_at: args[12],
+              side: args[5], platforms_json: args[6], categories_json: args[7], author_id: args[8], author_name: args[9],
+              license: args[10], source_url: args[11], downloads: 0, featured: 0, status: "published",
+              created_at: args[12], updated_at: args[13],
             });
           } else if (sql.startsWith("INSERT INTO mod_versions")) {
             tables.mod_versions.push({
-              id: args[0], mod_id: args[1], version: args[2], api_version: args[3], game_versions_json: '["0.8.8"]',
-              changelog_md: "", file_name: args[4], r2_key: args[5], file_size: args[6], sha256: args[7], sha512: args[8],
-              signed: args[9], signer_fingerprint: args[10], signer_label: args[11], sandbox_verified: 1,
-              dependencies_json: "[]", downloads: 0, created_at: args[12],
+              id: args[0], mod_id: args[1], version: args[2], api_version: args[3], game_versions_json: args[4],
+              platforms_json: args[5], changelog_md: "", file_name: args[6], r2_key: args[7], file_size: args[8],
+              sha256: args[9], sha512: args[10], signed: args[11], signer_fingerprint: args[12], signer_label: args[13],
+              sandbox_verified: 1, dependencies_json: "[]", downloads: 0, created_at: args[14],
             });
           } else if (sql.startsWith("UPDATE mod_versions SET downloads = downloads + 1")) {
             const v = tables.mod_versions.find((x) => x.id === args[0]);
@@ -147,10 +161,28 @@ test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup
   const ver = await upRes.json();
   assert.equal(ver.sha256, expectedSha256);
 
-  // Native v1 search
+  // Native v1 search & platform filter
   const s1 = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?q=antimatter"), env)).json();
   assert.equal(s1.hits.length, 1);
   assert.equal(s1.hits[0].slug, "antimatter");
+  assert.deepEqual(s1.hits[0].platforms, ["android", "desktop", "server"]);
+  assert.deepEqual(ver.gameVersions, ["0.8.8c8.6"]);
+
+  // Create desktop-only mod & verify platform filtering
+  const deskRes = await worker.fetch(
+    new Request("https://mods.solarsim.fun/v1/mods", {
+      method: "POST",
+      headers: { ...authHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: "desk_hud", name: "Desktop HUD", summary: "Desktop only", side: "client", platforms: ["desktop"] }),
+    }),
+    env
+  );
+  assert.equal(deskRes.status, 201);
+  const sDesk = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?platform=desktop"), env)).json();
+  assert.equal(sDesk.hits.length, 2);
+  const sAnd = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?platform=android"), env)).json();
+  assert.equal(sAnd.hits.length, 1);
+  assert.equal(sAnd.hits[0].slug, "antimatter");
 
   // Modrinth v2 search & hash lookup (for AMP Store Beta)
   const s2 = await (await worker.fetch(new Request("https://mods.solarsim.fun/v2/search?query=antimatter"), env)).json();

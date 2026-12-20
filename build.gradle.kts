@@ -1,4 +1,37 @@
+val resolvedSdkVersion = providers.gradleProperty("sdkVersion")
+    .orNull
+    ?.trim()
+    ?.removePrefix("v")
+    ?.takeIf { it.isNotEmpty() }
+    ?: "0.1.0"
+
 allprojects {
     group = "net.notaglitch.solarsim"
-    version = "0.1.0"
+    version = resolvedSdkVersion
+}
+
+subprojects {
+    pluginManager.withPlugin("maven-publish") {
+        extensions.configure<org.gradle.api.publish.PublishingExtension> {
+            val ghRepo = (findProperty("githubRepo") as String?)
+                ?: System.getenv("GITHUB_REPOSITORY")
+            val ghUser = (findProperty("gpr.user") as String?)
+                ?: System.getenv("GITHUB_ACTOR")
+            val ghToken = (findProperty("gpr.key") as String?)
+                ?: System.getenv("GITHUB_TOKEN")
+
+            if (!ghRepo.isNullOrBlank() && !ghUser.isNullOrBlank() && !ghToken.isNullOrBlank()) {
+                repositories {
+                    maven {
+                        name = "GitHubPackages"
+                        url = uri("https://maven.pkg.github.com/$ghRepo")
+                        credentials {
+                            username = ghUser
+                            password = ghToken
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -1,5 +1,7 @@
 package net.notaglitch.solarsim.gradle
 
+import net.notaglitch.solarsim.api.ModPlatform
+import net.notaglitch.solarsim.api.ModSide
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPlugin
@@ -41,6 +43,15 @@ class SolarSimModPlugin : Plugin<Project> {
         val dexDir = project.layout.buildDirectory.dir("solarsim/dex")
         val libsDir = project.layout.buildDirectory.dir("libs")
 
+        fun resolvedPlatforms(ext: SolarSimModExtension): List<ModPlatform> {
+            val raw = ext.platforms.orNull?.filter { it.isNotBlank() } ?: emptyList()
+            return if (raw.isEmpty()) {
+                ModPlatform.defaultForSide(ModSide.parse(ext.side.get()))
+            } else {
+                raw.map { ModPlatform.parse(it) }
+            }
+        }
+
         val generateModJson = project.tasks.register("generateModJson", GenerateModJsonTask::class.java) {
             group = "solarsim"
             description = "Generates mod.json from the solarsim { ... } DSL."
@@ -48,7 +59,9 @@ class SolarSimModPlugin : Plugin<Project> {
             modName.set(ext.modName)
             modVersion.set(ext.modVersion)
             apiVersion.set(ext.apiVersion)
+            minGameVersion.set(ext.minGameVersion)
             side.set(ext.side)
+            platforms.set(ext.platforms)
             modDescription.set(ext.description)
             authors.set(ext.authors)
             entrypoint.set(ext.entrypoint)
@@ -71,7 +84,7 @@ class SolarSimModPlugin : Plugin<Project> {
             group = "solarsim"
             description = "Compiles JVM classes into Android classes.dex using in-process D8 (no Android SDK needed) and verifies DEX bytecode."
             dependsOn(verifyModSandbox)
-            onlyIf { ext.dexEnabled.get() && !ext.side.get().equals("server", ignoreCase = true) }
+            onlyIf { ext.dexEnabled.get() && resolvedPlatforms(ext).contains(ModPlatform.ANDROID) }
             classesDir.set(classesDirProvider)
             minAndroidApi.set(ext.minAndroidApi)
             allowedPackages.set(ext.allowedPackages)
@@ -87,7 +100,7 @@ class SolarSimModPlugin : Plugin<Project> {
                 resourceDirs.from(mainSourceSet.resources.srcDirs)
                 generatedModJsonPath.set(genModJsonFile.map { it.asFile.absolutePath })
                 dexDirPath.set(project.provider {
-                    if (ext.dexEnabled.get() && !ext.side.get().equals("server", ignoreCase = true)) {
+                    if (ext.dexEnabled.get() && resolvedPlatforms(ext).contains(ModPlatform.ANDROID)) {
                         dexDir.get().asFile.absolutePath
                     } else null
                 })
