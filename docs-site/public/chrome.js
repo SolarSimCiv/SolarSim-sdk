@@ -29,11 +29,12 @@
         '</a>' +
         '<div class="nav-links">' +
           '<a href="https://solarsim.fun">SolarSim Civ</a>' +
+          '<a href="/downloads">SDK Downloads</a>' +
           '<a href="https://mods.solarsim.fun">Mods</a>' +
           '<a href="https://solarsim.fun/server-panel">Server Panel</a>' +
           '<div class="nav-dropdown">' +
-            '<a href="https://www.notaglitch.net" class="nav-dropdown-trigger" target="_blank" rel="noopener">Sites ▾</a>' +
-            '<div class="nav-dropdown-menu">' +
+            '<button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-controls="sites-menu">Sites ▾</button>' +
+            '<div class="nav-dropdown-menu" id="sites-menu">' +
               '<a href="https://www.notaglitch.net" target="_blank" rel="noopener">Not a Glitch Studios</a>' +
               '<a href="https://games.notaglitch.net" target="_blank" rel="noopener">Not a Glitch Games</a>' +
               '<a href="https://solarsim.fun" target="_blank" rel="noopener">SolarSim Civ</a>' +
@@ -70,6 +71,7 @@
         '<div class="footer-links">' +
           '<a href="https://solarsim.fun">SolarSim Civ</a>' +
           '<a href="/">SDK Docs</a>' +
+          '<a href="/downloads">SDK Downloads</a>' +
           '<a href="https://mods.solarsim.fun">Mods</a>' +
           '<a href="https://solarsim.fun/server-panel">Server Panel</a>' +
           '<a href="https://www.notaglitch.net" target="_blank" rel="noopener">Not a Glitch Studios</a>' +

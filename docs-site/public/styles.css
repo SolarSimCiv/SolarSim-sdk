@@ -1907,3 +1907,11 @@ body > .custom-footer { margin-top:auto; flex-shrink:0; }
 
 /* Official Not a Glitch Games wordmark in the SolarSim footer */
 .custom-footer .footer-logo-games { width: min(200px, 82vw); height: auto; max-width: min(200px, 100%); max-height: none; object-fit: contain; }
+
+/* Sites disclosure: explicit activation, including touch and keyboard. */
+.nav-links button.nav-dropdown-trigger {font:inherit;font-size:.95rem;font-weight:600;letter-spacing:.4px;color:var(--text-secondary);background:transparent;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-align:left;}
+.nav-links button.nav-dropdown-trigger:hover,.nav-links button.nav-dropdown-trigger[aria-expanded="true"] {color:var(--accent-color);background:rgba(255,255,255,.06);}
+@media(max-width:1180px){.nav-dropdown:not(.is-open) > .nav-dropdown-menu {display:none;}}
+.nav-dropdown.is-open > .nav-dropdown-menu {display:flex;opacity:1;visibility:visible;transform:none;}
+@media(max-width:1180px){.nav-links button.nav-dropdown-trigger{display:block;width:100%;font-size:1.1rem;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);}.nav-dropdown-menu{box-sizing:border-box;}.nav-dropdown-menu a{white-space:normal;overflow-wrap:anywhere;}}
+@media(min-width:1181px) and (max-width:1440px){.nav-links button.nav-dropdown-trigger{font-size:.9rem;padding:8px 9px;letter-spacing:.2px;}}

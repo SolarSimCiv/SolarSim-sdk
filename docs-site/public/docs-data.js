@@ -5,7 +5,7 @@ export const DOC_SECTIONS = [
     title: "Multiplatform Support & Compatibility",
     summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
     body: `
-<div class="callout"><strong>Release status:</strong> Alpha 0.8.8c8.5 (protocol 77) is the published baseline. The modding and native-port work described here targets Alpha 0.8.8c8.6 (protocol 78), which is in development. A platform identifier or successful compilation does not mean a public release or full gameplay certification.</div>
+<div class="callout callout-info"><strong>[CURRENTLY BROKEN] Release status:</strong> SolarSim Civ Alpha 0.8.8c8.6 (protocol 78) introduces official mod support and the SolarSim SDK. Platform compatibility and mod capabilities may vary by runtime.</div>
 <h3>Platform families</h3>
 <table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
 <tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
@@ -24,8 +24,8 @@ export const DOC_SECTIONS = [
 <p>Clients and servers must use compatible network protocols. A c8.5 client cannot be assumed compatible with a protocol-78 server. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
 <h3>Input, rendering and resource budgets</h3>
 <p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
-<h3>Development validation</h3>
-<p>Android and desktop/server compile checks and desktop/server tests have passed locally. Wii, Vita and Xbox have compiled; the Wii title screen has been observed in Dolphin and the Xbox UWP app has launched on Windows. Full gameplay and mod testing remain outstanding. Apple source compilation exposed an audio declaration issue; its fix awaits retesting, and Metal compilation requires the missing Xcode Metal toolchain. These are development results, not a hardware support guarantee.</p>
+<h3>Platform validation</h3>
+<p>Alpha 0.8.8c8.6 builds are available through the official downloads page. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
 <p>Use <a href="https://solarsim.fun/downloads">official downloads</a> for released builds and <a href="https://mods.solarsim.fun">the mod hub</a> for published mod compatibility. No retail console store availability is implied.</p>`,
   },
   {
@@ -830,7 +830,7 @@ mods reload</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p>The development target <strong>SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>)</strong> introduces planned support across <strong>8 platform IDs</strong> for <code>.ssmod</code> modding using a unified manifest and hub catalog.</p>
+<p><strong>SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>)</strong> introduces mod support across <strong>8 platform IDs</strong> for <code>.ssmod</code> modding using a unified manifest and hub catalog.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>) and <code>assets/*</code> — zero dynamic code execution.</div>
 <h3>Granular 8-Platform Matrix</h3>
 <table>

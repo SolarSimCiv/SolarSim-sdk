@@ -116,11 +116,16 @@ export function createModsPlutoApp({
       sqlite.exec(`ALTER TABLE ${tbl} ADD COLUMN platforms_json TEXT NOT NULL DEFAULT '["android","desktop","server"]'`);
     }
   }
+  const modCols = sqlite.prepare("PRAGMA table_info(mods)").all();
+  if (!modCols.some(c => c.name === "project_meta_json")) {
+    sqlite.exec("ALTER TABLE mods ADD COLUMN project_meta_json TEXT NOT NULL DEFAULT '{}'");
+  }
   const sessionCols = sqlite.prepare("PRAGMA table_info(sessions)").all();
   if (!sessionCols.some((c) => c.name === "profile_json")) {
     sqlite.exec("ALTER TABLE sessions ADD COLUMN profile_json TEXT");
   }
 
+  sqlite.exec(fs.readFileSync(path.join(ROOT_DIR, "migrations", "0005_mod_gallery.sql"), "utf8"));
   const env = {
     DB: createD1Shim(sqlite),
     MODS_BUCKET: createR2DiskShim(resolvedArtifactsDir),
@@ -160,7 +165,13 @@ export function createModsPlutoApp({
       const hasBody = req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS";
       const chunks = [];
       if (hasBody) {
-        for await (const chunk of req) chunks.push(chunk);
+        let length=0;
+        const galleryUpload=req.method==="POST" && /^\/v1\/mods\/[^/]+\/gallery(?:\?|$)/.test(req.url);
+        for await (const chunk of req) {
+          length+=chunk.length;
+          if(galleryUpload && length>8388608){res.writeHead(413,{"Content-Type":"application/json"});res.end(JSON.stringify({error:"Screenshot exceeds 8 MB"}));return}
+          chunks.push(chunk);
+        }
       }
       const webReq = new Request(fullUrl, {
         method: req.method,

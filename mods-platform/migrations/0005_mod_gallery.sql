@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS mod_gallery (
+ id TEXT PRIMARY KEY, mod_id TEXT NOT NULL REFERENCES mods(id) ON DELETE CASCADE,
+ r2_key TEXT NOT NULL UNIQUE, caption TEXT NOT NULL DEFAULT '',
+ width INTEGER NOT NULL, height INTEGER NOT NULL, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mod_gallery ON mod_gallery(mod_id,created_at);
