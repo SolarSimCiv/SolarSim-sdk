@@ -29,6 +29,7 @@ abstract class SolarSimModExtension @Inject constructor(objects: ObjectFactory) 
     abstract val modId: Property<String>
     abstract val modName: Property<String>
     abstract val modVersion: Property<String>
+    abstract val sdkVersion: Property<String>
     abstract val apiVersion: Property<String>
     abstract val minGameVersion: Property<String>
     abstract val side: Property<String>
@@ -50,6 +51,7 @@ abstract class SolarSimModExtension @Inject constructor(objects: ObjectFactory) 
     val dev: SolarSimDevExtension = objects.newInstance(SolarSimDevExtension::class.java)
 
     init {
+        sdkVersion.convention("0.1.0-0.8.8c8.6")
         apiVersion.convention("0.1.0")
         minGameVersion.convention("0.8.8c8.6")
         side.convention("universal")

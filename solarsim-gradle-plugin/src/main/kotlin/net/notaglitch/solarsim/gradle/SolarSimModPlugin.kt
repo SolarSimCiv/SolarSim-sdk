@@ -31,7 +31,7 @@ class SolarSimModPlugin : Plugin<Project> {
 
         project.afterEvaluate {
             if (ext.addApiDependency.get()) {
-                val apiDep = project.dependencies.create("net.notaglitch.solarsim:solarsim-api:${ext.apiVersion.get()}")
+                val apiDep = project.dependencies.create("net.notaglitch.solarsim:solarsim-api:${ext.sdkVersion.get()}")
                 if (project.configurations.getByName("compileOnly").dependencies.none { it.name == "solarsim-api" }) {
                     project.dependencies.add("compileOnly", apiDep)
                 }

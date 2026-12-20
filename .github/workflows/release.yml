@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version without or with leading 'v' (e.g. 0.1.0)"
+        description: "Release version without or with leading 'v' (e.g. 0.1.0-0.8.8c8.6)"
         required: true
         type: string
 

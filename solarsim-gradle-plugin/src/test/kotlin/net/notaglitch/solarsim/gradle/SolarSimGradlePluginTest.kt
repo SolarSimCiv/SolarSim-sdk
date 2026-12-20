@@ -19,9 +19,9 @@ class SolarSimGradlePluginTest {
     fun buildsUniversalSsmodAndOptionalJarWithoutAndroidSdk() {
         val projectDir = tmp.newFolder("sample-mod")
         val apiJar = File(System.getProperty("user.dir")).parentFile
-            .resolve("solarsim-api/build/libs/solarsim-api-0.1.0.jar")
+            .resolve("solarsim-api/build/libs/solarsim-api-${System.getProperty("solarsim.sdk.version")}.jar")
         val sandboxJar = File(System.getProperty("user.dir")).parentFile
-            .resolve("solarsim-sandbox/build/libs/solarsim-sandbox-0.1.0.jar")
+            .resolve("solarsim-sandbox/build/libs/solarsim-sandbox-${System.getProperty("solarsim.sdk.version")}.jar")
         assertTrue("Expected built solarsim-api jar at $apiJar", apiJar.isFile)
         assertTrue("Expected built solarsim-sandbox jar at $sandboxJar", sandboxJar.isFile)
 
@@ -97,7 +97,7 @@ class SolarSimGradlePluginTest {
     fun desktopOnlyModSkipsDexCompilation() {
         val projectDir = tmp.newFolder("desktop-only-mod")
         val apiJar = File(System.getProperty("user.dir")).parentFile
-            .resolve("solarsim-api/build/libs/solarsim-api-0.1.0.jar")
+            .resolve("solarsim-api/build/libs/solarsim-api-${System.getProperty("solarsim.sdk.version")}.jar")
         assertTrue("Expected built solarsim-api jar at $apiJar", apiJar.isFile)
 
         File(projectDir, "settings.gradle.kts").writeText("rootProject.name = \"desktop-only-mod\"\n")

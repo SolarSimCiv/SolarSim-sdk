@@ -211,7 +211,7 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
             File(baseDir, "build.gradle.kts").writeText(
                 """
                 plugins {
-                    id("net.notaglitch.solarsim.mod") version "0.1.0"
+                    id("net.notaglitch.solarsim.mod") version "0.1.0-0.8.8c8.6"
                 }
 
                 group = "$groupId"

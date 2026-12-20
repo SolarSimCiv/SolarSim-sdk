@@ -45,7 +45,7 @@ export const DOC_SECTIONS = [
 </ul>
 <h3>Option 1: IntelliJ IDEA / Android Studio Plugin</h3>
 <ol>
-  <li>Download <code>solarsim-intellij-plugin-0.1.0.zip</code> and install via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
+  <li>Download <code>solarsim-intellij-plugin-0.1.0-0.8.8c8.6.zip</code> and install via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
   <li>Open <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
   <li>Enter Mod Name, lowercase Mod ID, package group, version, <code>minGameVersion</code> (<code>0.8.8c8.6</code>), target side (<code>universal</code>, <code>server</code>, or <code>client</code>), and check compatible platforms (see <a href="#multiplatform">all eight platform IDs</a>; check your installed SDK plugin version for available selections).</li>
   <li>Run <code>buildMod</code> or use the <strong>SolarSim Mods</strong> tool window to launch a Dev Server, launch Desktop, or push to Android via ADB.</li>
@@ -68,7 +68,7 @@ dependencyResolutionManagement {
 rootProject.name = "my_mod"</code></pre>
 <pre><code>// build.gradle.kts
 plugins {
-    id("net.notaglitch.solarsim.mod") version "0.1.0"
+    id("net.notaglitch.solarsim.mod") version "0.1.0-0.8.8c8.6"
 }
 
 group = "com.example.mymod"

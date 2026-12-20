@@ -27,6 +27,10 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
+tasks.withType<Test>().configureEach {
+    systemProperty("solarsim.sdk.version", project.version.toString())
+}
+
 gradlePlugin {
     plugins {
         create("solarSimMod") {
