@@ -99,6 +99,18 @@ jobs:
           -PsdkVersion="${{ steps.ver.outputs.version }}"
           --no-daemon
 
+      - name: Stage public Maven repository
+        run: >
+          ./gradlew
+          :solarsim-api:publishAllPublicationsToSolarSimCdnStagingRepository
+          :solarsim-sandbox:publishAllPublicationsToSolarSimCdnStagingRepository
+          :solarsim-gradle-plugin:publishAllPublicationsToSolarSimCdnStagingRepository
+          -PskipIntellijPlugin=true
+          -PsdkVersion="${{ steps.ver.outputs.version }}"
+          --no-daemon
+      - name: Archive public Maven repository
+        run: tar -czf "solarsim-maven-${{ steps.ver.outputs.version }}.tar.gz" -C build/maven-repository .
+
       # Optional future JetBrains Marketplace publishing:
       # - name: Publish IntelliJ plugin to JetBrains Marketplace
       #   env:
@@ -120,3 +132,4 @@ jobs:
             solarsim-sandbox/build/libs/*.jar
             solarsim-gradle-plugin/build/libs/*.jar
             solarsim-amp-template-${{ steps.ver.outputs.version }}.zip
+            solarsim-maven-${{ steps.ver.outputs.version }}.tar.gz

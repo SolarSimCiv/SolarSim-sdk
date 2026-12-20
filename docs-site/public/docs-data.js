@@ -55,6 +55,7 @@ export const DOC_SECTIONS = [
 pluginManagement {
     repositories {
         mavenLocal()
+        maven("https://solarsim.fun/cdn/maven/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -62,6 +63,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         mavenLocal()
+        maven("https://solarsim.fun/cdn/maven/")
         mavenCentral()
     }
 }

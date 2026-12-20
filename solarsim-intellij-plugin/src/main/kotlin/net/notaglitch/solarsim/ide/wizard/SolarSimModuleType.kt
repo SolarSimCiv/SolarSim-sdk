@@ -192,6 +192,7 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                 pluginManagement {
                     repositories {
                         mavenLocal()
+                        maven("https://solarsim.fun/cdn/maven/")
                         google()
                         mavenCentral()
                         gradlePluginPortal()
@@ -200,6 +201,7 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
                 dependencyResolutionManagement {
                     repositories {
                         mavenLocal()
+                        maven("https://solarsim.fun/cdn/maven/")
                         google()
                         mavenCentral()
                     }

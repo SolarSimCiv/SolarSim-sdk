@@ -13,6 +13,12 @@ allprojects {
 subprojects {
     pluginManager.withPlugin("maven-publish") {
         extensions.configure<org.gradle.api.publish.PublishingExtension> {
+            repositories {
+                maven {
+                    name = "SolarSimCdnStaging"
+                    url = rootProject.layout.buildDirectory.dir("maven-repository").get().asFile.toURI()
+                }
+            }
             val ghRepo = (findProperty("githubRepo") as String?)
                 ?: System.getenv("GITHUB_REPOSITORY")
             val ghUser = (findProperty("gpr.user") as String?)

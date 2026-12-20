@@ -86,7 +86,7 @@ class SolarSimModPlugin : Plugin<Project> {
             group = "solarsim"
             description = "Compiles JVM classes into Android classes.dex using in-process D8 (no Android SDK needed) and verifies DEX bytecode."
             dependsOn(verifyModSandbox)
-            onlyIf { ext.dexEnabled.get() && resolvedPlatforms(ext).contains(ModPlatform.ANDROID) }
+            onlyIf { ext.dexEnabled.get() && resolvedPlatforms(ext).contains(ModPlatform.ANDROID) && classesDirProvider.get().asFile.isDirectory }
             classesDir.set(classesDirProvider)
             minAndroidApi.set(ext.minAndroidApi)
             allowedPackages.set(ext.allowedPackages)
