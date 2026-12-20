@@ -88,6 +88,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Sites menu is a disclosure, not a navigation link.
+  const sitesTrigger = document.querySelector('button.nav-dropdown-trigger');
+  if (sitesTrigger) {
+    const dropdown = sitesTrigger.closest('.nav-dropdown');
+    const setOpen = open => {
+      dropdown.classList.toggle('is-open', open);
+      sitesTrigger.setAttribute('aria-expanded', String(open));
+    };
+    sitesTrigger.addEventListener('click', () => setOpen(!dropdown.classList.contains('is-open')));
+    document.addEventListener('click', e => { if (!dropdown.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && dropdown.classList.contains('is-open')) { setOpen(false); sitesTrigger.focus(); }
+    });
+    if (navToggle) navToggle.addEventListener('click', () => setOpen(false));
+  }
+
   // 2. Theme Switcher Engine
   const themeBtn = document.getElementById('themeBtn');
   const themeMenu = document.getElementById('themeMenu');

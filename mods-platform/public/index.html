@@ -11,7 +11,7 @@
   <meta name="theme-color" content="#0a0c28">
   <link rel="stylesheet" href="/styles.css?v=mobile-sites-20261220">
   <link rel="stylesheet" href="/mods-hub.css?v=4">
-  <link rel="stylesheet" href="/catalog.css?v=20261220b">
+  <link rel="stylesheet" href="/catalog.css?v=20261220gallery">
   <script src="/nav.js?v=mobile-sites-20261220"></script>
 </head>
 <body data-page="mods">
@@ -24,7 +24,7 @@
     <p>Discover, download and publish community mods for SolarSim Civ.</p>
     <div class="hero-actions">
       
-      <button id="hero-creator-btn" type="button" class="u-btn u-btn-secondary" hidden>Creator Dashboard</button>
+      <button id="hero-creator-btn" type="button" class="u-btn u-btn-secondary" hidden>Project Manager</button>
       <a href="https://docs.solarsim.fun" class="u-btn u-btn-secondary">SDK Docs</a>
       <a href="https://solarsim.fun/server-panel" class="u-btn u-btn-secondary">Server Panel</a>
     </div>
@@ -36,7 +36,7 @@
     <section id="creator-panel" class="creator-panel" hidden>
       <div class="panel-header">
         <div>
-          <h2>Creator Dashboard</h2>
+          <h2>Project Manager</h2>
           <p class="muted">Create projects, upload sandbox-verified <code>.ssmod</code> / <code>.jar</code> releases, and manage CLI / CI API tokens.</p>
         </div>
         <button id="creator-close" class="u-btn u-btn-secondary nav-action-btn" type="button">Close</button>
@@ -114,7 +114,7 @@
       </div>
 
       <div class="panel-card">
-        <h3>My Mods &amp; Releases</h3>
+        <h3>My projects</h3>
         <div id="my-mods-list"><p class="muted">Loading your mods...</p></div>
       </div>
 
@@ -173,6 +173,6 @@
       <div id="modal-body"></div>
     </div>
   </div>
-  <script type="module" src="/app.js?v=20261220"></script>
+  <script type="module" src="/app.js?v=20261220gallery"></script>
 </body>
 </html>

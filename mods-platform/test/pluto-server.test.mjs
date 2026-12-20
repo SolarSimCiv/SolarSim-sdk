@@ -28,6 +28,50 @@ test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.
       body: JSON.stringify({ slug: "pluto_mod", name: "Pluto Mod", summary: "SQLite test", side: "universal" }),
     });
     assert.equal(mkRes.status, 201);
+    // Project icons use authenticated owner-only writes and a PNG-only public endpoint.
+    const icon = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAaSURBVFhH7cEBAQAAAIIg/69uSEABAAAA7wYQIAABwWAsnwAAAABJRU5ErkJggg==","base64");
+    const iconPath = base+"/v1/mods/pluto_mod/icon";
+    assert.equal((await fetch(iconPath)).status,404);
+    assert.equal((await fetch(iconPath,{method:"POST",body:icon})).status,401);
+    assert.equal((await fetch(iconPath,{method:"POST",headers:auth,body:Buffer.from("not PNG")})).status,400);
+    const otherToken = "icon-test-other-user";
+    sqlite.prepare("INSERT INTO users (id,username,avatar_url,created_at) VALUES (?,?, '',?)").run("u2","Other",Date.now());
+    sqlite.prepare("INSERT INTO api_tokens (id,user_id,name,token_hash,scopes_json,created_at) VALUES (?,?, 'test',?, '[\"publish\"]',?)").run("t2","u2",crypto.createHash("sha256").update(otherToken).digest("hex"),Date.now());
+    assert.equal((await fetch(iconPath,{method:"POST",headers:{Authorization:"Bearer "+otherToken},body:icon})).status,403);
+    assert.equal((await fetch(iconPath,{method:"POST",headers:auth,body:icon})).status,200);
+    const iconRes = await fetch(iconPath);
+    assert.equal(iconRes.headers.get("content-type"),"image/png");
+    assert.deepEqual(Buffer.from(await iconRes.arrayBuffer()),icon);
+    const iconProject = await (await fetch(base+"/v1/mods/pluto_mod")).json();
+    assert.match(iconProject.iconUrl,/^\/v1\/mods\/pluto_mod\/icon/);
+    const galleryPath=base+"/v1/mods/pluto_mod/gallery";
+    assert.deepEqual((await (await fetch(galleryPath)).json()).images,[]);
+    assert.equal((await fetch(galleryPath,{method:"POST",body:icon})).status,401);
+    assert.equal((await fetch(galleryPath,{method:"POST",headers:{Authorization:"Bearer "+otherToken},body:icon})).status,403);
+    assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:Buffer.from("<svg/>")})).status,400);
+    assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:Buffer.alloc(8388609)})).status,413);
+    const added=await fetch(galleryPath,{method:"POST",headers:{...auth,"X-SolarSim-Caption":encodeURIComponent("Screenshot <one>")},body:icon});
+    assert.equal(added.status,201);
+    const img=await added.json();
+    assert.equal(img.caption,"Screenshot <one>");
+    assert.match(img.url,/^\/cdn\/gallery\/pluto_mod\/[a-f0-9-]+\.png$/);
+    const cdn=await fetch(base+img.url);
+    assert.equal(cdn.status,200);
+    assert.equal(cdn.headers.get("content-type"),"image/png");
+    assert.match(cdn.headers.get("cache-control"),/public/);
+    assert.deepEqual(Buffer.from(await cdn.arrayBuffer()),icon);
+    assert.equal((await fetch(base+img.url,{method:"HEAD"})).status,200);
+    const imgPath=galleryPath+"/"+img.id;
+    assert.equal((await fetch(imgPath,{method:"PATCH",headers:{Authorization:"Bearer "+otherToken,"Content-Type":"application/json"},body:JSON.stringify({caption:"bad"})})).status,403);
+    assert.equal((await fetch(imgPath,{method:"PATCH",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify({caption:"New caption"})})).status,200);
+    assert.equal((await (await fetch(galleryPath)).json()).images[0].caption,"New caption");
+    for(let k=1;k<12;k++)assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:icon})).status,201);
+    assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:icon})).status,409);
+    assert.equal((await fetch(imgPath,{method:"DELETE",headers:{Authorization:"Bearer "+otherToken}})).status,403);
+    assert.equal((await fetch(imgPath,{method:"DELETE",headers:auth})).status,200);
+    assert.equal((await fetch(base+img.url)).status,404);
+    assert.equal((await (await fetch(galleryPath)).json()).images.length,11);
+
 
     const fakeZip = Buffer.from([0x50, 0x4b, 0x03, 0x04, 9, 8, 7, 6]);
     const expectedSha = crypto.createHash("sha256").update(fakeZip).digest("hex");
@@ -228,7 +272,31 @@ test("Not a Glitch OAuth 2 PKCE flow, CSRF protection, cookie creator API, custo
     const mine = await (await fetch(`${base}/v1/my/mods`, { headers: { Cookie: sessCookie } })).json();
     assert.equal(mine.mods.length, 1);
     assert.equal(mine.mods[0].versions.length, 1);
-    assert.deepEqual(mine.mods[0].platforms, ["android", "desktop"]);
+    assert.deepEqual(mine.mods[0].platforms, ["android", "desktop"]); 
+    const patchHeaders = { Cookie: sessCookie, "Content-Type": "application/json" };
+    const meta = { featuredTags: ["technology","economy","gameplay"], disclosures: { telemetry: true }, links: { documentation: "https://example.org/docs" } };
+    const forbiddenPatch = await fetch(`${base}/v1/mods/dash_mod`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ projectMeta: meta }),
+    });
+    assert.equal(forbiddenPatch.status, 401);
+    const patchRes = await fetch(`${base}/v1/mods/dash_mod`, {
+      method: "PATCH", headers: patchHeaders, body: JSON.stringify({ projectMeta: meta }),
+    });
+    assert.equal(patchRes.status, 200);
+    const published = await (await fetch(`${base}/v1/mods/dash_mod`)).json();
+    assert.deepEqual(published.projectMeta.featuredTags, meta.featuredTags);
+    assert.equal(published.projectMeta.disclosures.telemetry, true);
+    assert.equal(published.projectMeta.links.documentation, "https://example.org/docs");
+    const badLink = await fetch(`${base}/v1/mods/dash_mod`, {
+      method: "PATCH", headers: patchHeaders, body: JSON.stringify({ projectMeta: { links: { documentation: "javascript:alert(1)" } } }),
+    });
+    assert.equal(badLink.status, 400);
+    const versionId = mine.mods[0].versions[0].id;
+    const releasePatch = await fetch(`${base}/v1/mods/dash_mod/versions/${versionId}`, {
+      method: "PATCH", headers: patchHeaders, body: JSON.stringify({ changelog: "Fixed bugs" }),
+    });
+    assert.equal(releasePatch.status, 200);
+    assert.equal((await releasePatch.json()).changelog, "Fixed bugs");
 
     const tokRes = await fetch(`${base}/v1/tokens`, {
       method: "POST",

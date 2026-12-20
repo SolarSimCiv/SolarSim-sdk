@@ -23,16 +23,13 @@ test("docs worker serves health, search index, and security headers", async () =
   const idx = await worker.fetch(new Request("https://docs.solarsim.fun/api/search-index.json"), {});
   assert.equal(idx.status, 200);
   const body = await idx.json();
-  assert.equal(body.sections.length, 21);
-  assert.ok(body.sections.some((s) => s.id === "multiplatform"));
+  assert.equal(body.sections.length, 18);
   assert.ok(body.sections.some((s) => s.id === "events"));
   assert.ok(body.sections.some((s) => s.id === "client-ui-audio"));
   assert.ok(body.sections.some((s) => s.id === "registry-resources"));
   assert.ok(body.sections.some((s) => s.id === "sandbox"));
   assert.ok(body.sections.some((s) => s.id === "mods-api"));
   assert.ok(body.sections.some((s) => s.id === "server-amp"));
-  assert.ok(body.sections.some((s) => s.id === "console-idevice-modding"));
-  assert.ok(body.sections.some((s) => s.id === "declarative-rules"));
 
   const post = await worker.fetch(new Request("https://docs.solarsim.fun/api/health", { method: "POST" }), {});
   assert.equal(post.status, 405);

@@ -43,3 +43,100 @@ body[data-page="mods"] .mods-shell{max-width:1320px;width:calc(100% - 32px);marg
 .creator-edit{margin:12px 0}.creator-edit summary{cursor:pointer;font-weight:600}.creator-edit form{margin:12px 0}.creator-panel fieldset{min-width:0;border:1px solid var(--input-border);border-radius:10px;padding:12px}.creator-panel fieldset legend{padding:0 6px}.creator-panel .upload-row textarea{flex:1;min-width:150px}
 /* Keep game-version spelling and shorten the space above the catalog. */
 body[data-page="mods"] .hero-kicker{text-transform:none;letter-spacing:.035em}body[data-page="mods"] .mods-hero{margin-bottom:0}body[data-page="mods"] #catalog-layout{margin-top:0}body[data-page="mods"] .mods-shell{margin-top:0}body[data-page="mods"] .mods-hero .hero-kicker{max-width:100%;box-sizing:border-box;white-space:normal}body[data-page="mods"] .mods-hero p{text-align:left}
+
+.project-icon.project-icon-image{object-fit:contain;background:transparent}
+/* Individual project: independent layout, unaffected by shared landing-page section spacing. */
+body[data-page="mods"].viewing-project .mods-hero{display:none!important}
+body[data-page="mods"].viewing-project .mods-shell{margin:24px auto 40px}
+#project-page{margin:0;scroll-margin-top:84px}
+#project-page .catalog-back{display:inline-flex;align-items:center;color:var(--text-secondary);font-size:.92rem;font-weight:600;text-decoration:none;margin:0 0 16px}
+#project-page .catalog-back:hover{color:var(--accent-color);text-decoration:underline}
+#project-page .project-heading{margin:0 0 16px;padding:22px;align-items:center}
+#project-page .project-heading h1{line-height:1.2;margin:0 0 7px}
+#project-page .project-heading p{line-height:1.5;margin:0 0 6px}
+#project-page .project-tabs{margin:0 0 14px;gap:8px}
+#project-page .project-tabs button{padding:10px 16px}
+#project-page .project-layout{align-items:start;grid-template-columns:minmax(0,1fr) minmax(240px,285px);gap:16px}
+#project-page .project-aside{gap:16px;align-self:start}
+#project-page .project-aside section,#project-page .project-content{margin:0;padding:22px}
+#project-page .project-aside h3{font-size:1.08rem;margin:0 0 14px;line-height:1.3}
+#project-page .project-aside h4{margin:16px 0 7px;font-size:.85rem;color:var(--text-secondary)}
+#project-page .project-aside dl{margin:0;gap:12px;font-size:.88rem;line-height:1.4}
+#project-page .project-aside dt,#project-page .project-aside dd{margin:0}
+#project-page .catalog-tags .tag{text-transform:none;letter-spacing:normal}
+#project-page .project-content{line-height:1.65;overflow-wrap:anywhere}
+#project-page .project-content h2{font-size:1.45rem;line-height:1.25;margin:0 0 18px}
+#project-page .project-description h2,#project-page .project-description h3,#project-page .project-description h4,#project-page .project-description h5{font-size:1.16rem;line-height:1.35;margin:24px 0 10px}
+#project-page .project-description p{margin:0 0 14px;max-width:88ch}
+#project-page .project-description ul,#project-page .release-detail ul{margin:0 0 18px;padding-left:24px;list-style:disc}
+#project-page .project-description li,#project-page .release-detail li{margin:5px 0;padding-left:2px}
+#project-page .project-install{border-top:1px solid var(--input-border);margin-top:24px;padding-top:18px}
+#project-page .project-install h3{font-size:1.1rem;margin:0 0 10px}
+#project-page .project-install pre{margin:0;padding:12px 14px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:8px}
+#project-page .version-filter{margin:0 0 16px;align-items:center}
+#project-page .version-filter h2{margin:0}
+#project-page .version-card{margin:0 0 12px}
+#project-page .version-card:last-child{margin-bottom:0}
+#project-page .version-top>div{min-width:0}
+#project-page .version-card .muted{margin:10px 0}
+#project-page .changelog-entry{padding:18px 0;border-top:1px solid var(--input-border)}
+#project-page .changelog-entry h3{font-size:1.15rem;margin:0 0 5px}
+#project-page .changelog-entry p{margin:8px 0}
+@media(max-width:860px){#project-page .project-layout{grid-template-columns:1fr}#project-page .project-aside{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:560px){body[data-page="mods"].viewing-project .mods-shell{margin:14px auto 28px}#project-page .project-heading{padding:16px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px}#project-page .project-heading>div{min-width:0}#project-page .project-heading .catalog-download{grid-column:1/-1;text-align:center;width:100%;box-sizing:border-box}#project-page .project-tabs{gap:6px}#project-page .project-tabs button{flex:1;padding:9px 8px;white-space:nowrap;font-size:.9rem}#project-page .project-content,#project-page .project-aside section{padding:16px}#project-page .project-aside{grid-template-columns:1fr}#project-page .version-filter{align-items:stretch}#project-page .version-filter select{width:100%}#project-page .version-top .catalog-download{width:100%;text-align:center;box-sizing:border-box}}
+/* Project manager is a separate route, not a dashboard above the catalog. */
+body[data-page="mods"].viewing-manager .mods-hero{display:none!important}
+body[data-page="mods"].viewing-manager .mods-shell{margin:24px auto 40px}
+#project-page .catalog-back,.manager-back{display:inline-flex;align-items:center;gap:6px;background:var(--input-bg);border:1px solid var(--input-border);border-radius:9px;color:var(--text-primary);padding:9px 13px;text-decoration:none;font-weight:600;font-size:.9rem;line-height:1.35}
+#project-page .catalog-back:hover,.manager-back:hover{border-color:var(--accent-color);color:var(--accent-color);text-decoration:none}
+#creator-panel{background:transparent;border:0;padding:0;margin:0}
+#creator-panel .panel-header{margin:0 0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#creator-panel .panel-header h2{font-size:1.9rem;margin:0;line-height:1.25}
+.manager-main-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.manager-main-nav a,.manager-sidebar a{display:block;border-radius:8px;padding:10px 14px;color:var(--text-secondary);text-decoration:none;font-weight:600;font-size:.92rem;border:1px solid transparent}
+.manager-main-nav a{border-color:var(--input-border);background:var(--input-bg)}
+.manager-main-nav a[aria-current="page"],.manager-sidebar a[aria-current="page"]{color:var(--text-primary);border-color:var(--accent-color);background:var(--input-bg);box-shadow:inset 0 -2px 0 var(--accent-color)}
+.manager-main-nav a:hover,.manager-sidebar a:hover{color:var(--accent-color)}
+#creator-panel .panel-card{margin:0;padding:22px;min-width:0}
+#creator-panel .panel-card:has(#my-mods-list){border:0;background:transparent;padding:0;box-shadow:none}
+.manager-list-head,.manager-project-head,.manager-project-row,.manager-release-head{display:flex;align-items:center;gap:14px;justify-content:space-between;min-width:0}
+.manager-list-head{margin:0 0 16px}.manager-list-head h3{margin:0;font-size:1.25rem}
+.manager-project-row,.manager-project-head,.manager-content,.manager-sidebar{border:1px solid var(--input-border);background:var(--input-bg);border-radius:12px;padding:18px}
+.manager-project-row{margin:0 0 12px}.manager-project-row>div,.manager-project-head>div{flex:1;min-width:0}
+.manager-project-row h3,.manager-project-head h3{margin:0 0 6px;font-size:1.25rem;overflow-wrap:anywhere}
+.manager-project-row h3 a{color:var(--text-primary);text-decoration:none}.manager-project-row h3 a:hover{color:var(--accent-color)}
+.manager-project-row p,.manager-project-head p{margin:0 0 5px;color:var(--text-secondary);overflow-wrap:anywhere}.manager-project-row small{color:var(--text-secondary)}
+.manager-project-head{margin:14px 0 18px}
+.manager-layout{display:grid;grid-template-columns:216px minmax(0,1fr);gap:16px;align-items:start}
+.manager-sidebar{display:grid;gap:5px;padding:10px;align-content:start}
+.manager-content{margin:0!important;padding:24px;min-width:0;line-height:1.5}.manager-content h2{font-size:1.45rem;margin:0 0 20px}.manager-content h3{font-size:1.06rem;margin:0 0 12px}
+.manager-form{display:grid;gap:15px;max-width:760px;align-items:start}
+.manager-form label{display:grid;gap:6px;min-width:0;font-weight:600;font-size:.9rem}
+.manager-form input,.manager-form textarea,.manager-form select{width:100%;box-sizing:border-box;min-width:0}
+.manager-form textarea{resize:vertical;line-height:1.5}
+.manager-form .u-btn{justify-self:start}.manager-form p{margin:0}
+.manager-form fieldset{min-width:0;border:1px solid var(--input-border);border-radius:8px;padding:12px}
+.manager-form fieldset legend{padding:0 6px}
+.manager-checks{display:flex;flex-wrap:wrap;gap:12px 18px}.manager-checks label{display:flex;align-items:center;gap:7px;font-size:.88rem;font-weight:400}.manager-checks input{width:auto;accent-color:var(--accent-color)}
+.manager-separator{border-top:1px solid var(--input-border);margin:24px 0 0;padding:20px 0 0}.manager-separator p{margin:0 0 14px}
+.manager-editor-toolbar{display:flex;gap:6px;flex-wrap:wrap}.manager-editor-toolbar button{font:inherit;color:var(--text-primary);background:var(--input-bg);border:1px solid var(--input-border);padding:8px 12px;border-radius:7px;cursor:pointer}.manager-editor-toolbar button:hover{border-color:var(--accent-color)}
+.manager-preview{border:1px solid var(--input-border);padding:16px;border-radius:8px;overflow-wrap:anywhere}
+.manager-release{border:1px solid var(--input-border);margin:12px 0;padding:16px;border-radius:9px}.manager-release-head{margin-bottom:12px}.manager-release-head p{font-size:.85rem;color:var(--text-secondary);margin:4px 0;overflow-wrap:anywhere}.manager-release textarea{min-height:70px}
+.manager-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}.manager-metrics>div{border:1px solid var(--input-border);border-radius:9px;padding:16px;display:grid;gap:7px}.manager-metrics span{color:var(--text-secondary);font-size:.88rem}.manager-metrics strong{font-size:1.65rem}.manager-table{border-collapse:collapse;width:100%;margin:0 0 16px}.manager-table th,.manager-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--input-border)}.manager-table th:last-child,.manager-table td:last-child{text-align:right}.project-external-links{display:grid;gap:8px}.project-external-links a{color:var(--text-primary);text-decoration:none}.project-external-links a:hover{color:var(--accent-color)}
+@media(max-width:720px){.manager-layout{grid-template-columns:1fr}.manager-sidebar{display:flex;overflow-x:auto;gap:4px}.manager-sidebar a{white-space:nowrap}.manager-content{padding:16px}.manager-project-head,.manager-project-row{flex-wrap:wrap}.manager-project-head>div,.manager-project-row>div{min-width:calc(100% - 65px)}.manager-project-head>a,.manager-project-row>a{margin-left:auto}#creator-panel .panel-header h2{font-size:1.5rem}#creator-panel .panel-card{padding:16px}}
+@media(max-width:480px){body[data-page="mods"].viewing-manager .mods-shell{margin:14px auto 28px}.manager-main-nav a{flex:1;text-align:center;padding:9px 6px;font-size:.84rem}.manager-list-head{flex-wrap:wrap}.manager-content{padding:14px}.manager-metrics>div{padding:12px}.manager-form .u-btn{width:100%}.manager-form fieldset{padding:10px}.manager-project-head>a,.manager-project-row>a{width:100%;text-align:center;box-sizing:border-box}}
+
+#creator-panel{box-shadow:none!important}
+#my-mods-list:has(>a[href^="/auth/nag/start"]){padding:22px;border:1px solid var(--input-border);border-radius:12px;background:var(--input-bg)}
+#my-mods-list:has(>a[href^="/auth/nag/start"]) h3{margin:0 0 10px}
+#my-mods-list:has(>a[href^="/auth/nag/start"]) p{margin:0 0 16px}
+
+.project-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.project-gallery figure{margin:0;border:1px solid var(--input-border);border-radius:10px;overflow:hidden;background:var(--input-bg)}
+.project-gallery a,.gallery-manager-card>a{display:block;background:var(--input-bg)}
+.project-gallery img,.gallery-manager-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.project-gallery figcaption{padding:12px;overflow-wrap:anywhere;color:var(--text-secondary);font-size:.9rem}
+.gallery-manager-card{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,1fr);align-items:start;gap:16px;margin:12px 0;padding:14px;border:1px solid var(--input-border);border-radius:10px}
+.gallery-manager-card>a{overflow:hidden;border-radius:7px}
+.gallery-manager-card .manager-form{gap:10px}
+@media(max-width:600px){.gallery-manager-card{grid-template-columns:1fr}}

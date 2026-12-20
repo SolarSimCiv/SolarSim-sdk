@@ -332,3 +332,4 @@
   .sdk-table-scroll td { min-width: 90px; }
   .sdk-content pre { max-width: 100%; }
 }
+.callout.callout-info { border-left-color: var(--border-color); background: rgba(128, 144, 180, 0.09); }

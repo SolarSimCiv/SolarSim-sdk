@@ -101,7 +101,7 @@ const BASE_HEADERS = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Game-Version,X-SolarSim-Platforms,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label,X-SolarSim-Changelog",
+  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Game-Version,X-SolarSim-Platforms,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label,X-SolarSim-Changelog,X-SolarSim-Caption",
 };
 
 function defaultPlatformsForSide(side) {
@@ -174,6 +174,8 @@ function formatModV1(row, latestVersion = null) {
     side: row.side,
     platforms: parseJsonSafe(row.platforms_json, defaultPlatformsForSide(row.side)),
     categories: parseJsonSafe(row.categories_json, []),
+    projectMeta: parseJsonSafe(row.project_meta_json, {}),
+    iconUrl: row.icon_key ? `/v1/mods/${encodeURIComponent(row.slug)}/icon?v=${row.updated_at}` : null,
     authorId: row.author_id,
     author: row.author_name,
     license: row.license,
@@ -235,7 +237,7 @@ function formatModV2(row, versions = [], baseUrl = "https://mods.solarsim.fun") 
     status: row.status || "approved",
     client_side,
     server_side,
-    icon_url: null,
+    icon_url: row.icon_key ? `${baseUrl}/v1/mods/${encodeURIComponent(row.slug)}/icon?v=${row.updated_at}` : null,
     source_url: row.source_url || null,
     license: { id: row.license || "MIT", name: row.license || "MIT", url: null },
     published: new Date(row.created_at).toISOString(),
@@ -732,6 +734,88 @@ export default {
         return json(formatVersionV2(v, baseUrl));
       }
 
+      // Project icon: only the owner can upload, and only bounded PNG images are accepted.
+      const iconMatch = path.match(/^\/v1\/mods\/([^/]+)\/icon$/);
+      if (iconMatch && ["GET", "POST"].includes(request.method)) {
+        const key = decodeURIComponent(iconMatch[1]);
+        const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!row || row.status !== "published") return err("Mod not found", 404);
+        if (request.method === "GET") {
+          if (!row.icon_key) return err("No project icon", 404);
+          const image = await env.MODS_BUCKET.get(row.icon_key);
+          if (!image) return err("Icon missing", 404);
+          return new Response(image.body, {headers: {...BASE_HEADERS, "Content-Type":"image/png","Cache-Control":"no-cache","Content-Security-Policy":"default-src 'none'"}});
+        }
+        const user = await authenticate(request, env, baseUrl);
+        if (!user) return err("Authentication required", 401);
+        if (row.author_id !== user.userId) return err("Forbidden", 403);
+        if (Number(request.headers.get("Content-Length") || 0) > 1048576) return err("Icon exceeds 1 MB", 413);
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (bytes.length > 1048576 || bytes.length < 33 || ![137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82].every((b,i)=>bytes[i]===b)) return err("Upload a PNG icon under 1 MB", 400);
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const w = view.getUint32(16), h = view.getUint32(20);
+        if (w !== h || w < 32 || w > 512) return err("Icon must be square, 32 to 512 pixels", 400);
+        const imageKey = "mod-icons/" + row.id + ".png";
+        await env.MODS_BUCKET.put(imageKey, bytes, {httpMetadata:{contentType:"image/png"}});
+        await env.DB.prepare("UPDATE mods SET icon_key = ?, updated_at = ? WHERE id = ?").bind(imageKey, Date.now(), row.id).run();
+        return json({iconUrl:"/v1/mods/"+encodeURIComponent(row.slug)+"/icon"});
+      }
+      // Screenshot gallery: owner writes, public CDN image URLs, bounded PNG payloads.
+      const galleryImage = path.match(/^\/cdn\/gallery\/([a-z][a-z0-9_.-]{1,47})\/([a-f0-9-]{36})\.png$/);
+      if (galleryImage && ["GET","HEAD"].includes(request.method)) {
+        const mod = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(galleryImage[1],galleryImage[1]).first();
+        if (!mod || mod.status !== "published") return err("Mod not found",404);
+        const img = await env.DB.prepare("SELECT * FROM mod_gallery WHERE id = ? AND mod_id = ?").bind(galleryImage[2],mod.id).first();
+        if (!img) return err("Screenshot not found",404);
+        const object = await env.MODS_BUCKET.get(img.r2_key);
+        if (!object) return err("Screenshot missing",404);
+        return new Response(request.method==="HEAD"?null:object.body,{headers:{...BASE_HEADERS,"Content-Type":"image/png","Cache-Control":"public, max-age=300, s-maxage=300","Content-Security-Policy":"default-src 'none'"}});
+      }
+      const gallery = path.match(/^\/v1\/mods\/([^/]+)\/gallery(?:\/([a-f0-9-]{36}))?$/);
+      if (gallery) {
+        const key=decodeURIComponent(gallery[1]), imageId=gallery[2];
+        const mod=await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key,key).first();
+        if (!mod || mod.status !== "published") return err("Mod not found",404);
+        const format=i=>({id:i.id,caption:i.caption,width:i.width,height:i.height,createdAt:i.created_at,url:"/cdn/gallery/"+encodeURIComponent(mod.slug)+"/"+i.id+".png"});
+        if (request.method==="GET" && !imageId) {
+          const rows=await env.DB.prepare("SELECT * FROM mod_gallery WHERE mod_id = ? ORDER BY created_at, id").bind(mod.id).all();
+          return json({images:(rows.results||[]).map(format)},200,{"Cache-Control":"no-store"});
+        }
+        const user=await authenticate(request,env,baseUrl);
+        if(!user)return err("Authentication required",401);
+        if(mod.author_id!==user.userId)return err("Forbidden",403);
+        if(request.method==="POST" && !imageId){
+          if(Number(request.headers.get("Content-Length")||0)>8388608)return err("Screenshot exceeds 8 MB",413);
+          const bytes=new Uint8Array(await request.arrayBuffer());
+          if(bytes.length>8388608)return err("Screenshot exceeds 8 MB",413);
+          if(bytes.length<33||![137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82].every((b,i)=>bytes[i]===b))return err("PNG screenshot required",400);
+          const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),width=view.getUint32(16),height=view.getUint32(20);
+          if(width<1||height<1||width>4096||height>4096)return err("Screenshot dimensions must be at most 4096 x 4096",400);
+          let caption;try{caption=decodeURIComponent(request.headers.get("X-SolarSim-Caption")||"").trim()}catch{return err("Invalid caption",400)}
+          if(caption.length>300)return err("Caption must be 300 characters or fewer",400);
+          const id=crypto.randomUUID(),r2_key="mod-gallery/"+mod.id+"/"+id+".png",created_at=Date.now();
+          await env.MODS_BUCKET.put(r2_key,bytes,{httpMetadata:{contentType:"image/png"}});
+          try {
+            const result=await env.DB.prepare("INSERT INTO mod_gallery (id,mod_id,r2_key,caption,width,height,created_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM mods WHERE id = ?) AND (SELECT COUNT(*) FROM mod_gallery WHERE mod_id = ?) < 12").bind(id,mod.id,r2_key,caption,width,height,created_at,mod.id,mod.id).run();
+            if(!result.meta?.changes){await env.MODS_BUCKET.delete(r2_key);return err("Gallery limit is 12 screenshots",409)}
+          }catch(e){await env.MODS_BUCKET.delete(r2_key);throw e}
+          return json(format({id,caption,width,height,created_at}),201);
+        }
+        if(imageId && ["PATCH","DELETE"].includes(request.method)){
+          const img=await env.DB.prepare("SELECT * FROM mod_gallery WHERE id = ? AND mod_id = ?").bind(imageId,mod.id).first();
+          if(!img)return err("Screenshot not found",404);
+          if(request.method==="PATCH"){
+            const body=await request.json().catch(()=>null);
+            if(typeof body?.caption!=="string"||body.caption.length>300)return err("Invalid caption",400);
+            await env.DB.prepare("UPDATE mod_gallery SET caption = ? WHERE id = ? AND mod_id = ?").bind(body.caption.trim(),imageId,mod.id).run();
+            return json(format({...img,caption:body.caption.trim()}));
+          }
+          await env.DB.prepare("DELETE FROM mod_gallery WHERE id = ? AND mod_id = ?").bind(imageId,mod.id).run();
+          await env.MODS_BUCKET.delete(img.r2_key);
+          return json({ok:true});
+        }
+        return err("Method not allowed",405);
+      }
       // --- Native v1 Project Detail / Delete ---
       const modMatch = path.match(/^\/v1\/mods\/([^/]+)$/);
       if (modMatch) {
@@ -757,6 +841,26 @@ export default {
           const license = String(body.license ?? row.license ?? "").slice(0, 40);
           const sourceUrl = body.sourceUrl === undefined ? row.source_url : (body.sourceUrl ? String(body.sourceUrl).slice(0, 300) : null);
           const categories = Array.isArray(body.categories) ? JSON.stringify(body.categories.map(c => String(c).slice(0, 60)).slice(0, 6)) : row.categories_json;
+          if (body.projectMeta !== undefined) {
+            const incoming = body.projectMeta;
+            if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return err("Invalid project metadata");
+            const meta = parseJsonSafe(row.project_meta_json, {});
+            if (Array.isArray(incoming.featuredTags)) meta.featuredTags = [...new Set(incoming.featuredTags.map(v=>String(v).trim().slice(0,60)).filter(Boolean))].slice(0,3);
+            if (incoming.disclosures && typeof incoming.disclosures === "object") {
+              meta.disclosures = Object.fromEntries(["aiGenerated","telemetry","advertising","paidFeatures"].map(key=>[key,incoming.disclosures[key]===true]));
+            }
+            if (typeof incoming.disclosureNotes === "string") meta.disclosureNotes = incoming.disclosureNotes.slice(0,1000);
+            if (incoming.links && typeof incoming.links === "object") {
+              const links = {};
+              for (const k of ["documentation","issues","discord","donations"]) {
+                const raw = String(incoming.links[k]||"").trim().slice(0,300);
+                if (!raw) continue;
+                try { const u = new URL(raw); if(!["http:","https:"].includes(u.protocol)) return err("Links must use HTTP or HTTPS");links[k]=u.href; } catch { return err("Invalid project link"); }
+              }
+              meta.links=links;
+            }
+            await env.DB.prepare("UPDATE mods SET project_meta_json = ?, updated_at = ? WHERE id = ?").bind(JSON.stringify(meta), Date.now(), row.id).run();
+          }
           await env.DB.prepare("UPDATE mods SET name = ?, summary = ?, description_md = ?, license = ?, source_url = ?, categories_json = ?, updated_at = ? WHERE id = ?").bind(name, summary, description, license, sourceUrl, categories, Date.now(), row.id).run();
           const saved = await env.DB.prepare("SELECT * FROM mods WHERE id = ?").bind(row.id).first();
           return json(formatModV1(saved, null));
@@ -767,6 +871,10 @@ export default {
           const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
           if (!row) return err("Mod not found", 404);
           if (row.author_id !== user.userId) return err("Forbidden: only the mod author can delete this project", 403);
+          if (row.icon_key) await env.MODS_BUCKET.delete(row.icon_key);
+          const galleryRows=await env.DB.prepare("SELECT r2_key FROM mod_gallery WHERE mod_id = ?").bind(row.id).all();
+          for(const img of galleryRows.results||[])await env.MODS_BUCKET.delete(img.r2_key);
+          await env.DB.prepare("DELETE FROM mod_gallery WHERE mod_id = ?").bind(row.id).run();
           const vers = await env.DB.prepare("SELECT r2_key FROM mod_versions WHERE mod_id = ?").bind(row.id).all();
           for (const v of vers.results || []) {
             await env.MODS_BUCKET.delete(v.r2_key);
@@ -882,7 +990,7 @@ export default {
 
       // --- Delete single version ---
       const delVerMatch = path.match(/^\/v1\/mods\/([^/]+)\/versions\/([^/]+)$/);
-      if (delVerMatch && request.method === "DELETE") {
+      if (delVerMatch && ["DELETE","PATCH"].includes(request.method)) {
         const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Authentication required", 401);
         const key = decodeURIComponent(delVerMatch[1]);
@@ -892,6 +1000,14 @@ export default {
         if (mod.author_id !== user.userId) return err("Forbidden", 403);
         const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ? AND mod_id = ?").bind(verId, mod.id).first();
         if (!v) return err("Version not found", 404);
+        if (request.method === "PATCH") {
+          const body = await request.json().catch(()=>null);
+          if (!body || typeof body.changelog !== "string" || body.changelog.length > 1000) return err("Changelog must be text of at most 1000 characters");
+          await env.DB.prepare("UPDATE mod_versions SET changelog_md = ? WHERE id = ?").bind(body.changelog,v.id).run();
+          await env.DB.prepare("UPDATE mods SET updated_at = ? WHERE id = ?").bind(Date.now(),mod.id).run();
+          const saved = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(v.id).first();
+          return json(formatVersionV1(saved,mod.slug));
+        }
         await env.MODS_BUCKET.delete(v.r2_key);
         await env.DB.prepare("DELETE FROM mod_versions WHERE id = ?").bind(v.id).run();
         return json({ ok: true, deletedVersionId: v.id });
