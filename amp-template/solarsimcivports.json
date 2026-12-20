@@ -1,0 +1,16 @@
+[
+  {
+    "Protocol": "Both",
+    "Port": 47620,
+    "Name": "Relay / Game Port",
+    "Description": "SolarSim Civ relay and multiplayer game port.",
+    "IsRequired": true
+  },
+  {
+    "Protocol": "TCP",
+    "Port": 47619,
+    "Name": "Galaxy Map Web Port",
+    "Description": "Read-only galaxy web map server (port - 1).",
+    "IsRequired": false
+  }
+]

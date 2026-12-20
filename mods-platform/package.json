@@ -1,0 +1,8 @@
+{
+  "name": "solarsim-mods-platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/mods-platform.test.mjs"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "example_client_hud",
+  "name": "Telemetry HUD",
+  "version": "1.0.0",
+  "apiVersion": "0.1.0",
+  "side": "client",
+  "description": "Adds a clean client-side telemetry widget showing current day and system count.",
+  "authors": ["SolarSim Team"],
+  "clientEntrypoint": "com.example.hud.TelemetryHudMod",
+  "packages": ["com.example.hud"]
+}

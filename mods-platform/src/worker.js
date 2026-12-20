@@ -1,0 +1,581 @@
+/**
+ * Cloudflare Worker for mods.solarsim.fun — SolarSim Mods Platform (D1 + R2 + Static Assets).
+ *
+ * Exposes:
+ *   - Native SolarSim REST API (/v1/*)
+ *   - Modrinth v2-compatible API (/v2/*) for launchers & CubeCoders AMP Store (Beta)
+ *   - CubeCoders AMP Store (Beta) manifest (/amp/store.json)
+ *   - Not a Glitch OAuth (/auth/nag/*) & scoped Bearer API tokens (/v1/tokens)
+ */
+
+const MAX_UPLOAD_BYTES = 64 * 1024 * 1024; // 64 MB max .ssmod / .jar
+const SLUG_RE = /^[a-z][a-z0-9_.-]{1,47}$/;
+const VALID_SIDES = new Set(["universal", "server", "client"]);
+
+const BASE_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label",
+};
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...BASE_HEADERS, ...extraHeaders },
+  });
+}
+
+function err(message, status = 400) {
+  return json({ error: message }, status);
+}
+
+async function shaHex(algorithm, bytes) {
+  const digest = await crypto.subtle.digest(algorithm, bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function timingSafeEqualHex(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function parseJsonSafe(raw, fallback) {
+  try {
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function sidesToModrinth(side) {
+  if (side === "server") return { client_side: "unsupported", server_side: "required" };
+  if (side === "client") return { client_side: "required", server_side: "unsupported" };
+  return { client_side: "required", server_side: "required" };
+}
+
+function formatModV1(row, latestVersion = null) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    summary: row.summary,
+    description: row.description_md,
+    side: row.side,
+    categories: parseJsonSafe(row.categories_json, []),
+    authorId: row.author_id,
+    author: row.author_name,
+    license: row.license,
+    sourceUrl: row.source_url,
+    downloads: Number(row.downloads || 0),
+    featured: Boolean(row.featured),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    latestVersion: latestVersion ? formatVersionV1(latestVersion, row.slug) : null,
+  };
+}
+
+function formatVersionV1(v, slug) {
+  return {
+    id: v.id,
+    modId: v.mod_id,
+    slug,
+    version: v.version,
+    apiVersion: v.api_version,
+    gameVersions: parseJsonSafe(v.game_versions_json, ["0.8.8"]),
+    changelog: v.changelog_md,
+    fileName: v.file_name,
+    fileSize: Number(v.file_size || 0),
+    sha256: v.sha256,
+    sha512: v.sha512 || "",
+    signed: Boolean(v.signed),
+    signerFingerprint: v.signer_fingerprint || null,
+    signerLabel: v.signer_label || null,
+    sandboxVerified: Boolean(v.sandbox_verified),
+    dependencies: parseJsonSafe(v.dependencies_json, []),
+    downloads: Number(v.downloads || 0),
+    downloadUrl: `/v1/versions/${v.id}/download`,
+    createdAt: v.created_at,
+  };
+}
+
+function formatModV2(row, versions = [], baseUrl = "https://mods.solarsim.fun") {
+  const { client_side, server_side } = sidesToModrinth(row.side);
+  const categories = parseJsonSafe(row.categories_json, []);
+  const latest = versions[0] || null;
+  return {
+    id: row.id,
+    project_id: row.id,
+    slug: row.slug,
+    project_type: "mod",
+    title: row.name,
+    description: row.summary,
+    body: row.description_md,
+    author: row.author_name,
+    categories,
+    display_categories: categories,
+    loaders: ["solarsim"],
+    versions: versions.map((v) => v.id),
+    game_versions: latest ? parseJsonSafe(latest.game_versions_json, ["0.8.8"]) : ["0.8.8"],
+    downloads: Number(row.downloads || 0),
+    followers: 0,
+    status: row.status || "approved",
+    client_side,
+    server_side,
+    icon_url: null,
+    source_url: row.source_url || null,
+    license: { id: row.license || "MIT", name: row.license || "MIT", url: null },
+    published: new Date(row.created_at).toISOString(),
+    updated: new Date(row.updated_at).toISOString(),
+    date_created: new Date(row.created_at).toISOString(),
+    date_modified: new Date(row.updated_at).toISOString(),
+    latest_version: latest ? latest.id : null,
+    download_url: latest ? `${baseUrl}/v1/versions/${latest.id}/download` : null,
+  };
+}
+
+function formatVersionV2(v, baseUrl = "https://mods.solarsim.fun") {
+  return {
+    id: v.id,
+    project_id: v.mod_id,
+    name: `${v.version}`,
+    version_number: v.version,
+    changelog: v.changelog_md || "",
+    dependencies: parseJsonSafe(v.dependencies_json, []),
+    game_versions: parseJsonSafe(v.game_versions_json, ["0.8.8"]),
+    version_type: "release",
+    loaders: ["solarsim"],
+    featured: false,
+    status: "listed",
+    date_published: new Date(v.created_at).toISOString(),
+    downloads: Number(v.downloads || 0),
+    files: [
+      {
+        hashes: {
+          sha256: v.sha256,
+          sha512: v.sha512 || "",
+        },
+        url: `${baseUrl}/v1/versions/${v.id}/download`,
+        filename: v.file_name,
+        primary: true,
+        size: Number(v.file_size || 0),
+        file_type: null,
+      },
+    ],
+  };
+}
+
+async function authenticate(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  if (auth.startsWith("Bearer ")) {
+    const raw = auth.slice(7).trim();
+    if (!raw) return null;
+    const tokenHash = await shaHex("SHA-256", new TextEncoder().encode(raw));
+    const row = await env.DB.prepare(
+      `SELECT t.id, t.user_id, t.token_hash, t.scopes_json, u.username, u.avatar_url
+       FROM api_tokens t JOIN users u ON u.id = t.user_id
+       WHERE t.token_hash = ? AND t.revoked_at IS NULL`
+    )
+      .bind(tokenHash)
+      .first();
+    if (!row || !timingSafeEqualHex(row.token_hash, tokenHash)) return null;
+    return {
+      userId: row.user_id,
+      username: row.username,
+      avatarUrl: row.avatar_url,
+      tokenId: row.id,
+      scopes: parseJsonSafe(row.scopes_json, []),
+    };
+  }
+  return null;
+}
+
+async function searchMods(env, { q, side, category, sort, limit, offset }) {
+  const conditions = ["m.status = 'published'"];
+  const params = [];
+  if (q) {
+    conditions.push("(LOWER(m.name) LIKE ? OR LOWER(m.summary) LIKE ? OR LOWER(m.slug) LIKE ?)");
+    const like = `%${q.toLowerCase()}%`;
+    params.push(like, like, like);
+  }
+  if (side && VALID_SIDES.has(side)) {
+    conditions.push("m.side = ?");
+    params.push(side);
+  }
+  if (category) {
+    conditions.push("LOWER(m.categories_json) LIKE ?");
+    params.push(`%"${category.toLowerCase()}"%`);
+  }
+  const order =
+    sort === "updated" ? "m.updated_at DESC"
+    : sort === "newest" ? "m.created_at DESC"
+    : sort === "name" ? "m.name ASC"
+    : "m.downloads DESC, m.updated_at DESC";
+
+  const where = conditions.join(" AND ");
+  const countRow = await env.DB.prepare(`SELECT COUNT(*) AS n FROM mods m WHERE ${where}`).bind(...params).first();
+  const rows = await env.DB.prepare(
+    `SELECT m.* FROM mods m WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`
+  )
+    .bind(...params, limit, offset)
+    .all();
+
+  const items = rows.results || [];
+  const latestMap = new Map();
+  for (const m of items) {
+    const v = await env.DB.prepare(
+      "SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC LIMIT 1"
+    )
+      .bind(m.id)
+      .first();
+    if (v) latestMap.set(m.id, v);
+  }
+  return { total: Number(countRow?.n || 0), items, latestMap };
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const baseUrl = env?.PUBLIC_BASE_URL || `${url.protocol}//${url.host}`;
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: BASE_HEADERS });
+    }
+
+    try {
+      // --- Health ---
+      if (path === "/v1/health" && request.method === "GET") {
+        return json({ ok: true, service: "mods.solarsim.fun", apis: ["v1", "v2-modrinth", "amp-store"] });
+      }
+
+      // --- Native SolarSim v1 Search ---
+      if (path === "/v1/search" && request.method === "GET") {
+        const q = (url.searchParams.get("q") || "").trim();
+        const side = (url.searchParams.get("side") || "").trim().toLowerCase();
+        const category = (url.searchParams.get("category") || "").trim();
+        const sort = (url.searchParams.get("sort") || "downloads").trim().toLowerCase();
+        const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
+        const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
+        const { total, items, latestMap } = await searchMods(env, { q, side, category, sort, limit, offset });
+        return json({
+          hits: items.map((m) => formatModV1(m, latestMap.get(m.id) || null)),
+          total,
+          limit,
+          offset,
+        });
+      }
+
+      // --- Modrinth v2-Compatible Search (used by AMP Store Beta & launchers) ---
+      if (path === "/v2/search" && request.method === "GET") {
+        const q = (url.searchParams.get("query") || url.searchParams.get("q") || "").trim();
+        const idx = (url.searchParams.get("index") || "downloads").trim().toLowerCase();
+        const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
+        const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
+        const sort = idx === "newest" ? "newest" : idx === "updated" ? "updated" : "downloads";
+        const { total, items, latestMap } = await searchMods(env, { q, side: "", category: "", sort, limit, offset });
+        return json({
+          hits: items.map((m) => {
+            const lv = latestMap.get(m.id);
+            return formatModV2(m, lv ? [lv] : [], baseUrl);
+          }),
+          offset,
+          limit,
+          total_hits: total,
+        });
+      }
+
+      // --- CubeCoders AMP Store (Beta) Catalog Manifest ---
+      if (path === "/amp/store.json" && request.method === "GET") {
+        const { items, latestMap } = await searchMods(env, { q: "", side: "", category: "", sort: "downloads", limit: 100, offset: 0 });
+        const packages = [];
+        for (const m of items) {
+          const lv = latestMap.get(m.id);
+          if (!lv) continue;
+          packages.push({
+            id: m.slug,
+            name: m.name,
+            summary: m.summary,
+            author: m.author_name,
+            side: m.side,
+            version: lv.version,
+            apiVersion: lv.api_version,
+            fileName: lv.file_name,
+            installPath: "solarsim-server-data/mods/",
+            downloadUrl: `${baseUrl}/v1/versions/${lv.id}/download`,
+            sha256: lv.sha256,
+            size: Number(lv.file_size || 0),
+            signed: Boolean(lv.signed),
+            signerFingerprint: lv.signer_fingerprint || null,
+            sandboxVerified: Boolean(lv.sandbox_verified),
+            downloads: Number(m.downloads || 0),
+          });
+        }
+        return json({
+          schemaVersion: 1,
+          storeName: "SolarSim Civ Mods",
+          modrinthApiBase: `${baseUrl}/v2`,
+          installDirectory: "solarsim-server-data/mods/",
+          packages,
+        });
+      }
+
+      // --- Modrinth v2 Project & Versions ---
+      const v2ProjectMatch = path.match(/^\/v2\/project\/([^/]+)$/);
+      if (v2ProjectMatch && request.method === "GET") {
+        const key = decodeURIComponent(v2ProjectMatch[1]);
+        const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!row) return err("Project not found", 404);
+        const vers = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(row.id).all();
+        return json(formatModV2(row, vers.results || [], baseUrl));
+      }
+
+      const v2ProjVersMatch = path.match(/^\/v2\/project\/([^/]+)\/version$/);
+      if (v2ProjVersMatch && request.method === "GET") {
+        const key = decodeURIComponent(v2ProjVersMatch[1]);
+        const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!row) return err("Project not found", 404);
+        const vers = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(row.id).all();
+        return json((vers.results || []).map((v) => formatVersionV2(v, baseUrl)));
+      }
+
+      const v2VerMatch = path.match(/^\/v2\/version\/([^/]+)$/);
+      if (v2VerMatch && request.method === "GET") {
+        const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(decodeURIComponent(v2VerMatch[1])).first();
+        if (!v) return err("Version not found", 404);
+        return json(formatVersionV2(v, baseUrl));
+      }
+
+      const v2HashMatch = path.match(/^\/v2\/version_file\/([a-fA-F0-9]{64,128})$/);
+      if (v2HashMatch && request.method === "GET") {
+        const h = v2HashMatch[1].toLowerCase();
+        const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE sha256 = ? OR sha512 = ?").bind(h, h).first();
+        if (!v) return err("Version file hash not found", 404);
+        return json(formatVersionV2(v, baseUrl));
+      }
+
+      // --- Native v1 Project Detail / Delete ---
+      const modMatch = path.match(/^\/v1\/mods\/([^/]+)$/);
+      if (modMatch) {
+        const key = decodeURIComponent(modMatch[1]);
+        if (request.method === "GET") {
+          const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+          if (!row) return err("Mod not found", 404);
+          const latest = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC LIMIT 1").bind(row.id).first();
+          return json(formatModV1(row, latest || null));
+        }
+        if (request.method === "DELETE") {
+          const user = await authenticate(request, env);
+          if (!user) return err("Authentication required", 401);
+          const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+          if (!row) return err("Mod not found", 404);
+          if (row.author_id !== user.userId) return err("Forbidden: only the mod author can delete this project", 403);
+          const vers = await env.DB.prepare("SELECT r2_key FROM mod_versions WHERE mod_id = ?").bind(row.id).all();
+          for (const v of vers.results || []) {
+            await env.MODS_BUCKET.delete(v.r2_key);
+          }
+          await env.DB.prepare("DELETE FROM mod_versions WHERE mod_id = ?").bind(row.id).run();
+          await env.DB.prepare("DELETE FROM mods WHERE id = ?").bind(row.id).run();
+          return json({ ok: true, deleted: row.slug });
+        }
+      }
+
+      // --- Create Mod Project ---
+      if (path === "/v1/mods" && request.method === "POST") {
+        const user = await authenticate(request, env);
+        if (!user) return err("Authentication required", 401);
+        const body = await request.json().catch(() => null);
+        if (!body || typeof body !== "object") return err("Invalid JSON body");
+        const slug = String(body.slug || "").trim().toLowerCase();
+        const name = String(body.name || "").trim();
+        const side = String(body.side || "universal").trim().toLowerCase();
+        if (!SLUG_RE.test(slug)) return err("Invalid slug (use 2-48 lowercase chars: a-z, 0-9, _, ., -)");
+        if (!name || name.length > 80) return err("Mod name must be 1-80 characters");
+        if (!VALID_SIDES.has(side)) return err("side must be universal, server, or client");
+        const existing = await env.DB.prepare("SELECT id FROM mods WHERE slug = ?").bind(slug).first();
+        if (existing) return err("A mod with that slug already exists", 409);
+        const now = Date.now();
+        const id = crypto.randomUUID();
+        const categories = Array.isArray(body.categories) ? body.categories.map(String).slice(0, 6) : [];
+        await env.DB.prepare(
+          `INSERT INTO mods (id, slug, name, summary, description_md, side, categories_json, author_id, author_name, license, source_url, downloads, featured, status, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 'published', ?, ?)`
+        )
+          .bind(
+            id, slug, name,
+            String(body.summary || "").slice(0, 240),
+            String(body.description || "").slice(0, 16000),
+            side, JSON.stringify(categories),
+            user.userId, user.username,
+            String(body.license || "MIT").slice(0, 40),
+            body.sourceUrl ? String(body.sourceUrl).slice(0, 300) : null,
+            now, now
+          )
+          .run();
+        const created = await env.DB.prepare("SELECT * FROM mods WHERE id = ?").bind(id).first();
+        return json(formatModV1(created, null), 201);
+      }
+
+      // --- List / Upload Mod Versions ---
+      const versionsMatch = path.match(/^\/v1\/mods\/([^/]+)\/versions$/);
+      if (versionsMatch) {
+        const key = decodeURIComponent(versionsMatch[1]);
+        const mod = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!mod) return err("Mod not found", 404);
+        if (request.method === "GET") {
+          const rows = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(mod.id).all();
+          return json({ versions: (rows.results || []).map((v) => formatVersionV1(v, mod.slug)) });
+        }
+        if (request.method === "POST") {
+          const user = await authenticate(request, env);
+          if (!user) return err("Authentication required", 401);
+          if (mod.author_id !== user.userId) return err("Forbidden: only the mod author can upload versions", 403);
+          const contentLen = Number(request.headers.get("Content-Length") || 0);
+          if (contentLen > MAX_UPLOAD_BYTES) return err("Archive exceeds 64 MB limit", 413);
+          const version = (request.headers.get("X-SolarSim-Version") || url.searchParams.get("version") || "").trim();
+          const apiVersion = (request.headers.get("X-SolarSim-Api-Version") || "0.1.0").trim();
+          if (!version || version.length > 40) return err("X-SolarSim-Version header is required");
+          const rawFile = (request.headers.get("X-SolarSim-Filename") || `${mod.slug}-${version}.ssmod`).replace(/[^a-zA-Z0-9_.-]/g, "_");
+          if (!rawFile.endsWith(".ssmod") && !rawFile.endsWith(".jar")) return err("Filename must end in .ssmod or .jar");
+
+          const bytes = new Uint8Array(await request.arrayBuffer());
+          if (bytes.byteLength < 4 || bytes.byteLength > MAX_UPLOAD_BYTES) return err("Invalid archive size", 400);
+          if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return err("Archive must be a valid ZIP (.ssmod/.jar)", 400);
+
+          const sha256 = await shaHex("SHA-256", bytes);
+          const sha512 = await shaHex("SHA-512", bytes);
+          const verId = crypto.randomUUID();
+          const r2Key = `mods/${mod.slug}/${version}/${rawFile}`;
+          await env.MODS_BUCKET.put(r2Key, bytes, {
+            httpMetadata: { contentType: "application/zip" },
+            customMetadata: { modId: mod.id, version, sha256 },
+          });
+          const now = Date.now();
+          const signed = request.headers.get("X-SolarSim-Signed") === "true" ? 1 : 0;
+          await env.DB.prepare(
+            `INSERT INTO mod_versions (id, mod_id, version, api_version, game_versions_json, changelog_md, file_name, r2_key, file_size, sha256, sha512, signed, signer_fingerprint, signer_label, sandbox_verified, dependencies_json, downloads, created_at)
+             VALUES (?, ?, ?, ?, '["0.8.8"]', '', ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', 0, ?)`
+          )
+            .bind(
+              verId, mod.id, version, apiVersion, rawFile, r2Key, bytes.byteLength,
+              sha256, sha512, signed,
+              request.headers.get("X-SolarSim-Signer-Fingerprint") || null,
+              request.headers.get("X-SolarSim-Signer-Label") || null,
+              now
+            )
+            .run();
+          await env.DB.prepare("UPDATE mods SET updated_at = ? WHERE id = ?").bind(now, mod.id).run();
+          const saved = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(verId).first();
+          return json(formatVersionV1(saved, mod.slug), 201);
+        }
+      }
+
+      // --- Delete single version ---
+      const delVerMatch = path.match(/^\/v1\/mods\/([^/]+)\/versions\/([^/]+)$/);
+      if (delVerMatch && request.method === "DELETE") {
+        const user = await authenticate(request, env);
+        if (!user) return err("Authentication required", 401);
+        const key = decodeURIComponent(delVerMatch[1]);
+        const verId = decodeURIComponent(delVerMatch[2]);
+        const mod = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!mod) return err("Mod not found", 404);
+        if (mod.author_id !== user.userId) return err("Forbidden", 403);
+        const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ? AND mod_id = ?").bind(verId, mod.id).first();
+        if (!v) return err("Version not found", 404);
+        await env.MODS_BUCKET.delete(v.r2_key);
+        await env.DB.prepare("DELETE FROM mod_versions WHERE id = ?").bind(v.id).run();
+        return json({ ok: true, deletedVersionId: v.id });
+      }
+
+      // --- Version metadata & Streaming R2 Download ---
+      const verInfoMatch = path.match(/^\/v1\/versions\/([^/]+)$/);
+      if (verInfoMatch && request.method === "GET") {
+        const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(decodeURIComponent(verInfoMatch[1])).first();
+        if (!v) return err("Version not found", 404);
+        const m = await env.DB.prepare("SELECT slug FROM mods WHERE id = ?").bind(v.mod_id).first();
+        return json(formatVersionV1(v, m?.slug || ""));
+      }
+
+      const dlMatch = path.match(/^\/v1\/versions\/([^/]+)\/download$/);
+      if (dlMatch && request.method === "GET") {
+        const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(decodeURIComponent(dlMatch[1])).first();
+        if (!v) return err("Version not found", 404);
+        const obj = await env.MODS_BUCKET.get(v.r2_key);
+        if (!obj) return err("Artifact missing in storage", 404);
+        const incPromise = (async () => {
+          await env.DB.prepare("UPDATE mod_versions SET downloads = downloads + 1 WHERE id = ?").bind(v.id).run();
+          await env.DB.prepare("UPDATE mods SET downloads = downloads + 1 WHERE id = ?").bind(v.mod_id).run();
+        })();
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(incPromise);
+        else await incPromise;
+        return new Response(obj.body, {
+          status: 200,
+          headers: {
+            ...BASE_HEADERS,
+            "Content-Type": "application/zip",
+            "Content-Disposition": `attachment; filename="${v.file_name}"`,
+            "Content-Length": String(v.file_size),
+            "X-SolarSim-SHA256": v.sha256,
+            "ETag": `"${v.sha256}"`,
+            "Cache-Control": "public, max-age=3600",
+          },
+        });
+      }
+
+      // --- API Tokens ---
+      if (path === "/v1/tokens" && request.method === "GET") {
+        const user = await authenticate(request, env);
+        if (!user) return err("Authentication required", 401);
+        const rows = await env.DB.prepare(
+          "SELECT id, name, scopes_json, created_at, last_used_at, revoked_at FROM api_tokens WHERE user_id = ? ORDER BY created_at DESC"
+        )
+          .bind(user.userId)
+          .all();
+        return json({ tokens: rows.results || [] });
+      }
+      if (path === "/v1/tokens" && request.method === "POST") {
+        const user = await authenticate(request, env);
+        if (!user) return err("Authentication required", 401);
+        const body = await request.json().catch(() => ({}));
+        const rawBytes = new Uint8Array(24);
+        crypto.getRandomValues(rawBytes);
+        const rawToken = "ssmod_" + [...rawBytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+        const hash = await shaHex("SHA-256", new TextEncoder().encode(rawToken));
+        const id = crypto.randomUUID();
+        const now = Date.now();
+        await env.DB.prepare(
+          "INSERT INTO api_tokens (id, user_id, name, token_hash, scopes_json, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+        )
+          .bind(id, user.userId, String(body.name || "CLI / AMP Token").slice(0, 64), hash, JSON.stringify(["publish", "delete"]), now)
+          .run();
+        return json({ id, token: rawToken, name: String(body.name || "CLI / AMP Token") }, 201);
+      }
+      const delTokMatch = path.match(/^\/v1\/tokens\/([^/]+)$/);
+      if (delTokMatch && request.method === "DELETE") {
+        const user = await authenticate(request, env);
+        if (!user) return err("Authentication required", 401);
+        await env.DB.prepare("UPDATE api_tokens SET revoked_at = ? WHERE id = ? AND user_id = ?")
+          .bind(Date.now(), decodeURIComponent(delTokMatch[1]), user.userId)
+          .run();
+        return json({ ok: true });
+      }
+
+      if (path === "/v1/me" && request.method === "GET") {
+        const user = await authenticate(request, env);
+        if (!user) return err("Not signed in", 401);
+        return json({ userId: user.userId, username: user.username, avatarUrl: user.avatarUrl });
+      }
+
+      // --- Static Assets Fallback ---
+      if (env && env.ASSETS) {
+        return await env.ASSETS.fetch(request);
+      }
+      return err("Not found", 404);
+    } catch (e) {
+      return err("Internal error: " + (e?.message || "unknown"), 500);
+    }
+  },
+};

@@ -1,0 +1,80 @@
+[
+  {
+    "DisplayName": "Enable Mods",
+    "Category": "SolarSim Civ:settings",
+    "Subcategory": "Mods:extension:5",
+    "Description": "Enable the SolarSim sandboxed Java mod loader.",
+    "Keywords": "mods,enable,sdk",
+    "FieldName": "mods_enabled",
+    "InputType": "checkbox",
+    "ParamFieldName": "mods_enabled",
+    "IncludeInCommandLine": false,
+    "DefaultValue": "true",
+    "EnumValues": { "False": "false", "True": "true" }
+  },
+  {
+    "DisplayName": "Push Universal Mods To Clients",
+    "Category": "SolarSim Civ:settings",
+    "Subcategory": "Mods:extension:5",
+    "Description": "Offer temporary sandbox-verified .ssmod downloads to joining players after consent.",
+    "Keywords": "mods,push,download",
+    "FieldName": "mods_push_client_mods",
+    "InputType": "checkbox",
+    "ParamFieldName": "mods_push_client_mods",
+    "IncludeInCommandLine": false,
+    "DefaultValue": "true",
+    "EnumValues": { "False": "false", "True": "true" }
+  },
+  {
+    "DisplayName": "Max Push Size (MB)",
+    "Category": "SolarSim Civ:settings",
+    "Subcategory": "Mods:extension:5",
+    "Description": "Maximum total size of temporary mods streamed to a joining client.",
+    "Keywords": "mods,size,limit",
+    "FieldName": "mods_max_push_mb",
+    "InputType": "number",
+    "ParamFieldName": "mods_max_push_mb",
+    "IncludeInCommandLine": false,
+    "DefaultValue": "32",
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Allowed Mod HTTP Hosts",
+    "Category": "SolarSim Civ:settings",
+    "Subcategory": "Mods:extension:5",
+    "Description": "Comma-separated HTTPS hostnames allowed for server.http() (admin opt-in only).",
+    "Keywords": "mods,http,security",
+    "FieldName": "mods_allowed_http_hosts",
+    "InputType": "text",
+    "ParamFieldName": "mods_allowed_http_hosts",
+    "IncludeInCommandLine": false,
+    "DefaultValue": "",
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Trusted Local Server Mods (id=sha256)",
+    "Category": "SolarSim Civ:settings",
+    "Subcategory": "Mods:extension:5",
+    "Description": "Optional comma-separated id=sha256 pins for locally installed server-only mods.",
+    "Keywords": "mods,trusted,sha256",
+    "FieldName": "mods_trusted_mods",
+    "InputType": "text",
+    "ParamFieldName": "mods_trusted_mods",
+    "IncludeInCommandLine": false,
+    "DefaultValue": "",
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Auto-Sync Mod Slugs (mods.solarsim.fun)",
+    "Category": "SolarSim Civ:settings",
+    "Subcategory": "Mods:extension:5",
+    "Description": "Comma-separated mod slugs to sync from mods.solarsim.fun via `mods sync <slugs>`.",
+    "Keywords": "mods,sync,store,modrinth",
+    "FieldName": "mods_install_slugs",
+    "InputType": "text",
+    "ParamFieldName": "mods_install_slugs",
+    "IncludeInCommandLine": false,
+    "DefaultValue": "",
+    "EnumValues": {}
+  }
+]

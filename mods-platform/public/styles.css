@@ -1,0 +1,30 @@
+:root {
+  --bg: #070d1a; --surface: #0f1b30; --surface-2: #162846; --border: #243c64;
+  --text: #eaf3ff; --muted: #8fb1d9; --accent: #39a0ff; --ok: #26d07c; --warn: #ffb74d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); background: rgba(7,13,26,.92); position: sticky; top: 0; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+.badge { font-size: 11px; color: var(--accent); border: 1px solid rgba(57,160,255,.35); padding: 2px 8px; border-radius: 999px; }
+.nav { display: flex; gap: 16px; }
+.nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+.container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; }
+.hero p { color: var(--muted); margin: 0 0 18px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+input, select, button { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px; }
+input { flex: 1; min-width: 240px; }
+button { background: var(--accent); color: #041020; font-weight: 700; cursor: pointer; border: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: border-color .15s; }
+.card:hover { border-color: var(--accent); }
+.card h3 { margin: 0 0 4px; }
+.meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; margin-top: 10px; }
+.tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--accent); text-transform: uppercase; }
+.tag.signed { color: var(--ok); }
+.modal { position: fixed; inset: 0; background: rgba(4,8,16,.8); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal-card { background: var(--surface); border: 1px solid var(--accent); border-radius: 14px; padding: 24px; max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; }
+.close { position: absolute; right: 16px; top: 16px; background: var(--surface-2); color: var(--text); }
+pre { background: #050a14; border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }

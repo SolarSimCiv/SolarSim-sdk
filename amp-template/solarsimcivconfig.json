@@ -1,0 +1,58 @@
+[
+  {
+    "DisplayName": "Memory Limit (MB)",
+    "Category": "SolarSim Civ",
+    "Description": "Maximum JVM heap size allocated to SolarSimServer.jar.",
+    "Keywords": "memory,ram,heap",
+    "FieldName": "$MemoryLimit",
+    "InputType": "number",
+    "ParamFieldName": "memory",
+    "DefaultValue": "1024",
+    "Placeholder": "1024",
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Enable Mods",
+    "Category": "Mods (mods.solarsim.fun)",
+    "Description": "Enable the SolarSim sandboxed Java mod loader.",
+    "Keywords": "mods,enable",
+    "FieldName": "mods.enabled",
+    "InputType": "checkbox",
+    "ParamFieldName": "mods.enabled",
+    "DefaultValue": "true",
+    "EnumValues": { "True": "true", "False": "false" }
+  },
+  {
+    "DisplayName": "Push Universal Mods To Clients",
+    "Category": "Mods (mods.solarsim.fun)",
+    "Description": "Offer temporary sandbox-verified .ssmod downloads to joining players after consent.",
+    "Keywords": "mods,push,download",
+    "FieldName": "mods.push_client_mods",
+    "InputType": "checkbox",
+    "ParamFieldName": "mods.push_client_mods",
+    "DefaultValue": "true",
+    "EnumValues": { "True": "true", "False": "false" }
+  },
+  {
+    "DisplayName": "Max Push Size (MB)",
+    "Category": "Mods (mods.solarsim.fun)",
+    "Description": "Maximum total size of temporary mods streamed to a joining client.",
+    "Keywords": "mods,size,limit",
+    "FieldName": "mods.max_push_mb",
+    "InputType": "number",
+    "ParamFieldName": "mods.max_push_mb",
+    "DefaultValue": "32",
+    "EnumValues": {}
+  },
+  {
+    "DisplayName": "Allowed Mod HTTP Hosts",
+    "Category": "Mods (mods.solarsim.fun)",
+    "Description": "Comma-separated HTTPS hostnames allowed for server.http() (admin opt-in only).",
+    "Keywords": "mods,http,security",
+    "FieldName": "mods.allowed_http_hosts",
+    "InputType": "text",
+    "ParamFieldName": "mods.allowed_http_hosts",
+    "DefaultValue": "",
+    "EnumValues": {}
+  }
+]

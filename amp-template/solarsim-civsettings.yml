@@ -1,0 +1,42 @@
+# SolarSim Civ AMP-managed configuration. Change settings in AMP > Configuration.
+# Drop-in update for E:\Projects\Gate\github\AMPTemplates\solarsim-civsettings.yml
+server:
+  mode: {{server_mode}}
+  game_mode: {{game_mode}}
+  account_mode: {{account_mode}}
+  offline_registration: {{offline_registration}}
+  relay_address: "{{relay_address}}"
+  name: "{{server_name}}"
+  password: "{{server_password}}"
+  visibility: {{visibility}}
+  data_dir: "solarsim-server-data"
+  port: 47620
+  max_players: {{max_players}}
+  pause_when_empty: {{pause_when_empty}}
+  autosave_seconds: {{autosave_seconds}}
+  speed_index: {{speed_index}}
+  log_retention_days: {{log_retention_days}}
+galaxy:
+  seed: {{galaxy_seed}}
+  shape: {{galaxy_shape}}
+  stars: {{galaxy_stars}}
+  habitable_percentage: {{galaxy_habitable}}
+  hyperlanes: {{galaxy_hyperlanes}}
+  hazard_percentage: {{galaxy_hazards}}
+  reveal_map: {{reveal_map}}
+  fog_of_war: {{fog_of_war}}
+  computer_civilizations: {{computer_civilizations}}
+map:
+  enabled: {{map_enabled}}
+  public: {{map_public}}
+relay:
+  public: {{relay_public}}
+  connections_per_ip: {{relay_connections_per_ip}}
+  no_browser: {{relay_no_browser}}
+  no_upnp: {{relay_no_upnp}}
+mods:
+  enabled: {{mods_enabled}}
+  push_client_mods: {{mods_push_client_mods}}
+  max_push_mb: {{mods_max_push_mb}}
+  allowed_http_hosts: "{{mods_allowed_http_hosts}}"
+  trusted_mods: "{{mods_trusted_mods}}"

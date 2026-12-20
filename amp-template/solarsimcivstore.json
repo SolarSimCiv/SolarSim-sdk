@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "storeName": "SolarSim Civ Mods",
+  "providerType": "modrinth-v2",
+  "apiBaseUrl": "https://mods.solarsim.fun/v2",
+  "storeManifestUrl": "https://mods.solarsim.fun/amp/store.json",
+  "loaderFilter": "solarsim",
+  "projectTypes": ["mod"],
+  "installDirectory": "solarsim-server-data/mods",
+  "supportedExtensions": [".ssmod", ".jar"],
+  "verifyHashes": true,
+  "commands": {
+    "list": "mods list",
+    "search": "mods search {query}",
+    "install": "mods install {slug}",
+    "remove": "mods remove {id}",
+    "reload": "mods reload"
+  }
+}

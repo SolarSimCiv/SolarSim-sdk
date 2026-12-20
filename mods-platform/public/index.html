@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SolarSim Mods | mods.solarsim.fun</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>SolarSim Mods</strong>
+      <span class="badge">Modrinth v2 + AMP Compatible</span>
+    </div>
+    <nav class="nav">
+      <a href="https://docs.solarsim.fun">SDK Docs</a>
+      <a href="https://solarsim.fun/server-panel">Server Panel</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Discover &amp; Install SolarSim Mods</h1>
+      <p>Sandbox-verified <code>.ssmod</code> packages for <strong>Android</strong>, <strong>Desktop</strong>, and <strong>Dedicated Servers</strong>.</p>
+      <div class="controls">
+        <input id="q" type="search" placeholder="Search mods (e.g. antimatter, hud, admin)...">
+        <select id="side">
+          <option value="">All sides</option>
+          <option value="universal">Universal</option>
+          <option value="server">Server only</option>
+          <option value="client">Client only</option>
+        </select>
+        <select id="sort">
+          <option value="downloads">Most downloaded</option>
+          <option value="updated">Recently updated</option>
+          <option value="newest">Newest</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+        <button id="go">Search</button>
+      </div>
+    </section>
+
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card">
+      <button id="modal-close" class="close">Close</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

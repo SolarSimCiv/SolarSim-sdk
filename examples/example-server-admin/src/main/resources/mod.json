@@ -1,0 +1,11 @@
+{
+  "id": "example_server_admin",
+  "name": "Example Server Admin",
+  "version": "1.0.0",
+  "apiVersion": "0.1.0",
+  "side": "server",
+  "description": "Reference server-only mod adding /motd, /gift, and welcome broadcasts. Vanilla clients can join without installing this mod.",
+  "authors": ["SolarSim Team"],
+  "serverEntrypoint": "com.example.serveradmin.ServerAdminMod",
+  "packages": ["com.example.serveradmin"]
+}

@@ -1,0 +1,22 @@
+Meta.DisplayName=SolarSim Civ Dedicated Server
+Meta.Description=Official SolarSim Civ dedicated server template with mods.solarsim.fun Modrinth v2 & AMP Store (Beta) support.
+Meta.OS=Linux,Windows
+Meta.Arch=x86_64,arm64
+Meta.Author=Not a Glitch Games
+Meta.URL=https://solarsim.fun
+Meta.ConfigManifest=solarsimcivconfig.json
+Meta.ConfigRoot=SolarSimCiv.kvp
+App.DisplayName=SolarSim Civ
+App.ExecutableLinux=java
+App.ExecutableWin=java.exe
+App.CommandLineArgs=-Djava.awt.headless=true -Xmx{{$MemoryLimit}}M -jar SolarSimServer.jar --config settings.yml --game
+App.AdminMethod=STDIO
+App.WorkingDir=
+App.HasReadableConsole=True
+App.HasWritableConsole=True
+App.StopCommand=stop
+App.SaveCommand=save
+App.SupportsUpdates=True
+App.StoreEndpoint=https://mods.solarsim.fun/v2
+App.StoreCatalog=https://mods.solarsim.fun/amp/store.json
+App.ModsDirectory=solarsim-server-data/mods

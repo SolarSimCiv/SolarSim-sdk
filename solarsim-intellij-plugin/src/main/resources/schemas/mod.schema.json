@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Mod Manifest (mod.json)",
+  "type": "object",
+  "required": ["id", "name", "version"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,47}$", "description": "Unique lowercase mod identifier" },
+    "name": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "minLength": 1 },
+    "apiVersion": { "type": "string", "default": "0.1.0" },
+    "side": { "type": "string", "enum": ["universal", "server", "client"] },
+    "description": { "type": "string" },
+    "authors": { "type": "array", "items": { "type": "string" } },
+    "entrypoint": { "type": "string", "description": "Common SolarSimMod implementation class" },
+    "clientEntrypoint": { "type": "string" },
+    "serverEntrypoint": { "type": "string" },
+    "packages": { "type": "array", "items": { "type": "string" } },
+    "downloadUrl": { "type": "string", "format": "uri" },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "version": { "type": "string" },
+          "optional": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

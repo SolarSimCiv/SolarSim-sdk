@@ -1,0 +1,11 @@
+{
+  "id": "example_content",
+  "name": "Antimatter Frontier",
+  "version": "1.0.0",
+  "apiVersion": "0.1.0",
+  "side": "universal",
+  "description": "Adds Antimatter resource, Antimatter Drives tech, Antimatter Cruiser craft, Crystalline species, and custom network ping.",
+  "authors": ["SolarSim Team"],
+  "entrypoint": "com.example.content.AntimatterMod",
+  "packages": ["com.example.content"]
+}

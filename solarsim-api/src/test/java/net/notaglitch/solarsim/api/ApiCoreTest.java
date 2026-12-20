@@ -1,0 +1,110 @@
+package net.notaglitch.solarsim.api;
+
+import net.notaglitch.solarsim.api.json.ModJson;
+import net.notaglitch.solarsim.api.registry.CraftDef;
+import net.notaglitch.solarsim.api.registry.RegistryJsonLoader;
+import net.notaglitch.solarsim.api.registry.ResourceTypeDef;
+import net.notaglitch.solarsim.api.registry.SpeciesDef;
+import net.notaglitch.solarsim.api.registry.TechDef;
+import net.notaglitch.solarsim.api.registry.VanillaIds;
+import net.notaglitch.solarsim.api.sim.ModifierKey;
+import org.junit.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.Assert.*;
+
+public class ApiCoreTest {
+
+    @Test
+    public void modIdValidation() {
+        ModId id = ModId.of("example:antimatter_drive");
+        assertEquals("example", id.namespace());
+        assertEquals("antimatter_drive", id.path());
+        assertEquals("example:antimatter_drive", id.toString());
+        assertTrue(ModId.isValid("solarsim:credits"));
+        assertFalse(ModId.isValid("BadCaps:test"));
+        assertFalse(ModId.isValid("ns:../escape"));
+        assertFalse(ModId.isValid("missing_colon"));
+    }
+
+    @Test
+    public void manifestRoundTrip() {
+        ModManifest m = new ModManifest(
+                "example_mod", "Example Mod", "1.2.0", "0.1.0", ModSide.UNIVERSAL,
+                "Test mod", List.of("NotAGlitch"), "com.example.Main",
+                null, null, List.of("com.example"),
+                List.of(new ModDependency("other_mod", ">=1.0.0 <2.0.0", false)),
+                "https://example.com/mod.ssmod", List.of()
+        );
+        ModManifest parsed = ModManifest.fromJson(m.toJson());
+        assertEquals("example_mod", parsed.id());
+        assertEquals(ModSide.UNIVERSAL, parsed.side());
+        assertEquals("com.example.Main", parsed.entrypointFor(true));
+        assertTrue(parsed.dependencies().get(0).matches("1.5.2"));
+        assertFalse(parsed.dependencies().get(0).matches("2.0.0"));
+    }
+
+    @Test
+    public void registryJsonParsing() {
+        ResourceTypeDef res = RegistryJsonLoader.parseResource("""
+                {
+                  "id": "antimatter",
+                  "name": "Antimatter",
+                  "shortCode": "AM",
+                  "color": "#FFE040FB",
+                  "startingAmount": 5.0,
+                  "hudVisible": true
+                }
+                """, "example");
+        assertEquals(ModId.of("example:antimatter"), res.id());
+        assertEquals(0xFFE040FB, res.argbColor());
+
+        TechDef tech = RegistryJsonLoader.parseTech("""
+                {
+                  "id": "am_drives",
+                  "name": "Antimatter Drives",
+                  "era": 2,
+                  "scienceCost": 120,
+                  "prerequisites": ["solarsim:credits"],
+                  "modifiers": {"CRAFT_SPEED_MULT": 1.35},
+                  "unlocksCraft": ["am_cruiser"]
+                }
+                """, "example");
+        assertEquals(1.35, tech.modifiers().get(ModifierKey.CRAFT_SPEED_MULT), 0.001);
+        assertEquals(List.of(ModId.of("example:am_cruiser")), tech.unlocksCraft());
+
+        CraftDef craft = RegistryJsonLoader.parseCraft("""
+                {
+                  "id": "am_cruiser",
+                  "name": "Antimatter Cruiser",
+                  "costs": {"solarsim:structurals": 50, "antimatter": 10},
+                  "requiredTech": "am_drives",
+                  "hull": 250,
+                  "speed": 2.4
+                }
+                """, "example");
+        assertEquals(10.0, craft.buildCosts().get(ModId.of("example:antimatter")), 0.001);
+
+        SpeciesDef sp = RegistryJsonLoader.parseSpecies("""
+                {
+                  "id": "crystalline",
+                  "name": "Crystalline",
+                  "zoneFit": {"ocean": 0.1, "land": 0.6, "rock": 1.0},
+                  "accentColor": "#FF00E5FF"
+                }
+                """, "example");
+        assertEquals(1.0, sp.rockFit(), 0.001);
+        assertEquals(VanillaIds.RES_CREDITS, VanillaIds.resourceByIndex(0));
+    }
+
+    @Test
+    public void jsonRoundTrip() {
+        Map<String, Object> obj = ModJson.parseObject("{\"a\":1,\"b\":[true,\"hi\\n\",null]}");
+        String out = ModJson.stringify(obj);
+        Map<String, Object> back = ModJson.parseObject(out);
+        assertEquals(1, ModJson.getInt(back, "a", 0));
+        assertEquals(3, ModJson.getArray(back, "b").size());
+    }
+}

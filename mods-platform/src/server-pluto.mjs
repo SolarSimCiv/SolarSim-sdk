@@ -1,0 +1,140 @@
+/**
+ * Pluto self-hosted Node 22+ HTTP server for mods.solarsim.fun.
+ * Uses built-in node:sqlite (DatabaseSync) as a drop-in D1 shim and disk storage as a drop-in R2 shim,
+ * delegating 100% of API logic directly to src/worker.js (zero duplicated code!).
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
+import worker from "./worker.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.join(__dirname, "..");
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
+const SCHEMA_FILE = path.join(ROOT_DIR, "migrations", "0001_initial.sql");
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+};
+
+function createD1Shim(sqlite) {
+  return {
+    prepare(sql) {
+      let params = [];
+      return {
+        bind(...args) { params = args; return this; },
+        async first() { return sqlite.prepare(sql).get(...params) ?? null; },
+        async all() { return { results: sqlite.prepare(sql).all(...params) }; },
+        async run() {
+          const info = sqlite.prepare(sql).run(...params);
+          return { success: true, meta: { changes: info.changes } };
+        },
+      };
+    },
+  };
+}
+
+function createR2DiskShim(artifactsDir) {
+  fs.mkdirSync(artifactsDir, { recursive: true });
+  const resolveSafe = (key) => {
+    const clean = String(key).replace(/\\/g, "/");
+    if (clean.includes("..") || clean.startsWith("/")) throw new Error("Invalid storage key");
+    const full = path.resolve(artifactsDir, clean);
+    if (!full.startsWith(path.resolve(artifactsDir))) throw new Error("Path escape blocked");
+    return full;
+  };
+  return {
+    async put(key, bytes) {
+      const full = resolveSafe(key);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, Buffer.from(bytes));
+    },
+    async get(key) {
+      const full = resolveSafe(key);
+      if (!fs.existsSync(full)) return null;
+      return { body: fs.readFileSync(full) };
+    },
+    async delete(key) {
+      const full = resolveSafe(key);
+      if (fs.existsSync(full)) fs.unlinkSync(full);
+    },
+  };
+}
+
+export function createModsPlutoApp({
+  dataDir = process.env.DATA_DIR || path.join(ROOT_DIR, "data"),
+  publicBaseUrl = process.env.PUBLIC_BASE_URL || "https://mods.solarsim.fun",
+  accountsUrl = process.env.ACCOUNTS_URL || "https://accounts.notaglitch.net",
+} = {}) {
+  fs.mkdirSync(dataDir, { recursive: true });
+  const sqlite = new DatabaseSync(path.join(dataDir, "mods.db"));
+  sqlite.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  sqlite.exec(fs.readFileSync(SCHEMA_FILE, "utf8"));
+
+  const env = {
+    DB: createD1Shim(sqlite),
+    MODS_BUCKET: createR2DiskShim(path.join(dataDir, "artifacts")),
+    PUBLIC_BASE_URL: publicBaseUrl,
+    ACCOUNTS_URL: accountsUrl,
+    ASSETS: {
+      async fetch(req) {
+        const u = new URL(req.url);
+        let rel = decodeURIComponent(u.pathname);
+        if (rel === "/") rel = "/index.html";
+        const filePath = path.resolve(PUBLIC_DIR, "." + rel);
+        if (!filePath.startsWith(PUBLIC_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+          const index = path.join(PUBLIC_DIR, "index.html");
+          return new Response(fs.readFileSync(index), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+        }
+        const ext = path.extname(filePath).toLowerCase();
+        return new Response(fs.readFileSync(filePath), {
+          headers: { "Content-Type": MIME[ext] || "application/octet-stream" },
+        });
+      },
+    },
+  };
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const proto = req.headers["x-forwarded-proto"] || "http";
+      const host = req.headers.host || "127.0.0.1";
+      const fullUrl = `${proto}://${host}${req.url}`;
+      const hasBody = req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS";
+      const chunks = [];
+      if (hasBody) {
+        for await (const chunk of req) chunks.push(chunk);
+      }
+      const webReq = new Request(fullUrl, {
+        method: req.method,
+        headers: req.headers,
+        body: hasBody ? Buffer.concat(chunks) : undefined,
+      });
+      const pending = [];
+      const ctx = { waitUntil: (p) => pending.push(p) };
+      const webRes = await worker.fetch(webReq, env, ctx);
+      if (pending.length) await Promise.allSettled(pending);
+      res.writeHead(webRes.status, Object.fromEntries(webRes.headers.entries()));
+      if (req.method === "HEAD") return res.end();
+      res.end(Buffer.from(await webRes.arrayBuffer()));
+    } catch (e) {
+      res.writeHead(500, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: e?.message || "Internal error" }));
+    }
+  });
+
+  return { server, sqlite, env };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT || 3009);
+  const { server } = createModsPlutoApp();
+  server.listen(port, "127.0.0.1", () => console.log(`[solarsim-mods] listening on http://127.0.0.1:${port}`));
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Craft Definition",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "requiredTech": { "type": "string" },
+    "hull": { "type": "number", "minimum": 1 },
+    "speed": { "type": "number", "minimum": 0.1 },
+    "orbitalStation": { "type": "boolean" },
+    "costs": { "type": "object", "additionalProperties": { "type": "number" } },
+    "upkeep": { "type": "object", "additionalProperties": { "type": "number" } },
+    "dailyProduction": { "type": "object", "additionalProperties": { "type": "number" } },
+    "icon": { "type": "string" }
+  }
+}

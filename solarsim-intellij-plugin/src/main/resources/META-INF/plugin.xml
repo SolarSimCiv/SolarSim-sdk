@@ -1,0 +1,56 @@
+<idea-plugin>
+    <id>net.notaglitch.solarsim.intellij</id>
+    <name>SolarSim Modding SDK</name>
+    <vendor url="https://github.com/SolarSimCiv">Not a Glitch Games</vendor>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+    <depends>org.jetbrains.plugins.gradle</depends>
+    <depends optional="true" config-file="solarsim-json.xml">com.intellij.modules.json</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- New Project Wizard -->
+        <moduleType id="SOLARSIM_MOD_MODULE"
+                    implementationClass="net.notaglitch.solarsim.ide.wizard.SolarSimModuleType"/>
+
+        <!-- Live Sandbox Violation Inspector -->
+        <localInspection language="JAVA"
+                         groupName="SolarSim Modding"
+                         shortName="SolarSimSandbox"
+                         displayName="SolarSim sandbox violation"
+                         enabledByDefault="true"
+                         level="ERROR"
+                         implementationClass="net.notaglitch.solarsim.ide.inspection.SolarSimSandboxInspection"/>
+
+        <!-- Autocomplete for solarsim:* IDs -->
+        <completion.contributor language="JAVA"
+                                implementationClass="net.notaglitch.solarsim.ide.lang.SolarSimIdCompletionContributor"/>
+
+        <!-- Gutter Icons for @SubscribeEvent & @Command -->
+        <codeInsight.lineMarkerProvider language="JAVA"
+                                        implementationClass="net.notaglitch.solarsim.ide.lang.SolarSimLineMarkerProvider"/>
+
+        <!-- Live Templates -->
+        <defaultLiveTemplates file="/liveTemplates/SolarSimLiveTemplates.xml"/>
+
+        <!-- Settings -->
+        <applicationService serviceImplementation="net.notaglitch.solarsim.ide.settings.SolarSimSettingsState"/>
+        <applicationConfigurable parentId="tools"
+                                 id="net.notaglitch.solarsim.settings"
+                                 displayName="SolarSim Modding SDK"
+                                 instance="net.notaglitch.solarsim.ide.settings.SolarSimSettingsConfigurable"/>
+
+        <!-- Run Configurations -->
+        <configurationType implementation="net.notaglitch.solarsim.ide.run.SolarSimServerRunConfigurationType"/>
+        <configurationType implementation="net.notaglitch.solarsim.ide.run.SolarSimDesktopRunConfigurationType"/>
+        <configurationType implementation="net.notaglitch.solarsim.ide.run.SolarSimAndroidRunConfigurationType"/>
+
+        <!-- Tool Window -->
+        <toolWindow id="SolarSim Mods"
+                    anchor="right"
+                    factoryClass="net.notaglitch.solarsim.ide.toolwindow.SolarSimToolWindowFactory"/>
+
+        <!-- Visual Content Designers (Tech Tree, Craft, Species, Resource, Random Events) -->
+        <fileEditorProvider implementation="net.notaglitch.solarsim.ide.designer.SolarSimContentEditorProvider"/>
+    </extensions>
+</idea-plugin>

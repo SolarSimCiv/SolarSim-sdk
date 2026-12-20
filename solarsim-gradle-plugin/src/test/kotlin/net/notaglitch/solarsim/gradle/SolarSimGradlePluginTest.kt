@@ -1,0 +1,93 @@
+package net.notaglitch.solarsim.gradle
+
+import net.notaglitch.solarsim.sandbox.Ed25519Signer
+import net.notaglitch.solarsim.sandbox.ModArchiveInspector
+import org.gradle.testkit.runner.GradleRunner
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.nio.charset.StandardCharsets
+
+class SolarSimGradlePluginTest {
+    @Rule
+    @JvmField
+    val tmp = TemporaryFolder()
+
+    @Test
+    fun buildsUniversalSsmodAndOptionalJarWithoutAndroidSdk() {
+        val projectDir = tmp.newFolder("sample-mod")
+        val apiJar = File(System.getProperty("user.dir")).parentFile
+            .resolve("solarsim-api/build/libs/solarsim-api-0.1.0.jar")
+        val sandboxJar = File(System.getProperty("user.dir")).parentFile
+            .resolve("solarsim-sandbox/build/libs/solarsim-sandbox-0.1.0.jar")
+        assertTrue("Expected built solarsim-api jar at $apiJar", apiJar.isFile)
+        assertTrue("Expected built solarsim-sandbox jar at $sandboxJar", sandboxJar.isFile)
+
+        val kp = Ed25519Signer.generateKeyPair()
+        val keyFile = File(projectDir, "author.key")
+        keyFile.writeText(kp.encodePrivate(), StandardCharsets.UTF_8)
+
+        File(projectDir, "settings.gradle.kts").writeText("rootProject.name = \"sample-mod\"\n")
+        File(projectDir, "build.gradle.kts").writeText(
+            """
+            plugins {
+                id("net.notaglitch.solarsim.mod")
+            }
+            solarsim {
+                modId.set("sample_mod")
+                modName.set("Sample Mod")
+                modVersion.set("1.0.0")
+                side.set("universal")
+                entrypoint.set("com.example.SampleMod")
+                authors.set(listOf("Tester"))
+                allowedPackages.set(listOf("com.example"))
+                alsoBuildJar.set(true)
+                addApiDependency.set(false)
+                signing {
+                    keyFile.set("${keyFile.absolutePath.replace("\\", "\\\\")}")
+                    signerLabel.set("Test Author")
+                }
+            }
+            dependencies {
+                compileOnly(files("${apiJar.absolutePath.replace("\\", "\\\\")}"))
+            }
+            """.trimIndent()
+        )
+        val src = File(projectDir, "src/main/java/com/example/SampleMod.java")
+        src.parentFile.mkdirs()
+        src.writeText(
+            """
+            package com.example;
+            import net.notaglitch.solarsim.api.ModContext;
+            import net.notaglitch.solarsim.api.SolarSimMod;
+            public class SampleMod implements SolarSimMod {
+                @Override
+                public void onLoad(ModContext ctx) {
+                    ctx.logger().info("Sample mod loaded on " + ctx.platform());
+                }
+            }
+            """.trimIndent()
+        )
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments("buildMod", "--stacktrace")
+            .build()
+        assertTrue(result.output.contains("Compiled & sandbox-verified"))
+
+        val ssmod = File(projectDir, "build/libs/sample_mod-1.0.0.ssmod")
+        val jar = File(projectDir, "build/libs/sample_mod-1.0.0.jar")
+        assertTrue("Expected .ssmod output", ssmod.isFile)
+        assertTrue("Expected optional .jar output", jar.isFile)
+
+        val inspection = ModArchiveInspector.inspect(ssmod.readBytes(), true, true)
+        assertTrue("Violations: ${inspection.violations()}", inspection.passed())
+        assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
+        assertTrue("Must contain Android classes.dex", inspection.hasDexBytecode())
+        assertEquals(ModArchiveInspector.SignatureStatus.VALID_SIGNED, inspection.signatureStatus())
+        assertEquals(kp.fingerprint(), inspection.signerFingerprint())
+    }
+}

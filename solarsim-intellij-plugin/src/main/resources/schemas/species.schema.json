@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Species Definition",
+  "type": "object",
+  "required": ["id", "name"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "accentColor": { "type": "string" },
+    "zoneFit": {
+      "type": "object",
+      "properties": {
+        "ocean": { "type": "number", "minimum": 0, "maximum": 1 },
+        "land": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rock": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "worldTypeFit": { "type": "object", "additionalProperties": { "type": "number" } },
+    "modifiers": { "type": "object", "additionalProperties": { "type": "number" } },
+    "resourceNameOverrides": { "type": "object", "additionalProperties": { "type": "string" } }
+  }
+}

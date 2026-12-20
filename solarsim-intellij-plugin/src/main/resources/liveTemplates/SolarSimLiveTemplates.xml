@@ -1,0 +1,19 @@
+<templateSet group="SolarSim">
+    <template name="ssevent" value="ctx.events().subscribe($EVENT$.class, event -&gt; {&#10;    $END$&#10;});"
+              description="Subscribe to a SolarSim mod event" toReformat="true" toShortenFQNames="true">
+        <variable name="EVENT" expression="" defaultValue="&quot;SimulationEvents.DayElapsedEvent&quot;" alwaysStopAt="true"/>
+        <context><option name="JAVA_STATEMENT" value="true"/></context>
+    </template>
+    <template name="sscmd" value="ctx.commands().register(&quot;$NAME$&quot;, &quot;$DESC$&quot;, cmd -&gt; {&#10;    cmd.reply(&quot;$END$&quot;);&#10;});"
+              description="Register a SolarSim slash command" toReformat="true" toShortenFQNames="true">
+        <variable name="NAME" expression="" defaultValue="&quot;hello&quot;" alwaysStopAt="true"/>
+        <variable name="DESC" expression="" defaultValue="&quot;My command&quot;" alwaysStopAt="true"/>
+        <context><option name="JAVA_STATEMENT" value="true"/></context>
+    </template>
+    <template name="sspkt" value="ctx.network().registerChannel(ModId.of(&quot;$MOD$&quot;, &quot;$CH$&quot;), (channel, sender, payload) -&gt; {&#10;    $END$&#10;});"
+              description="Register a SolarSim custom network channel" toReformat="true" toShortenFQNames="true">
+        <variable name="MOD" expression="" defaultValue="&quot;mymod&quot;" alwaysStopAt="true"/>
+        <variable name="CH" expression="" defaultValue="&quot;sync&quot;" alwaysStopAt="true"/>
+        <context><option name="JAVA_STATEMENT" value="true"/></context>
+    </template>
+</templateSet>
