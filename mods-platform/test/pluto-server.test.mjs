@@ -33,12 +33,19 @@ test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.
     const expectedSha = crypto.createHash("sha256").update(fakeZip).digest("hex");
     const upRes = await fetch(`${base}/v1/mods/pluto_mod/versions`, {
       method: "POST",
-      headers: { ...auth, "X-SolarSim-Version": "0.1.0", "X-SolarSim-Filename": "pluto_mod-0.1.0.ssmod" },
+      headers: { ...auth, "X-SolarSim-Version": "0.1.0", "X-SolarSim-Filename": "pluto_mod-0.1.0.ssmod", "X-SolarSim-Changelog": encodeURIComponent("Release notes: α") },
       body: fakeZip,
     });
     assert.equal(upRes.status, 201);
     const ver = await upRes.json();
     assert.equal(ver.sha256, expectedSha);
+    assert.equal(ver.changelog, "Release notes: α");
+    assert.equal((await (await fetch(`${base}/v1/search?gameVersion=0.8.8c8.6`)).json()).total, 1);
+    assert.equal((await (await fetch(`${base}/v1/search?gameVersion=0.9.0`)).json()).total, 0);
+    const edit = await fetch(`${base}/v1/mods/pluto_mod`, {method:"PATCH", headers:{...auth,"Content-Type":"application/json"}, body:JSON.stringify({description:"Updated via SQLite",categories:["gameplay"]})});
+    assert.equal(edit.status,200);
+    assert.equal((await edit.json()).description,"Updated via SQLite");
+    assert.equal((await (await fetch(`${base}/v1/search?category=gameplay`)).json()).total,1);
     assert.deepEqual(ver.gameVersions, ["0.8.8c8.6"]);
     assert.deepEqual(ver.platforms, ["android", "desktop", "server"]);
 

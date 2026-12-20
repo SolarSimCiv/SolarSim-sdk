@@ -1906,4 +1906,4 @@ body > .custom-footer { margin-top:auto; flex-shrink:0; }
 [data-theme="light-original"] .link-btn { color: #a21935; }
 
 /* Official Not a Glitch Games wordmark in the SolarSim footer */
-.custom-footer .footer-logo-games { width: min(320px, 82vw); height: auto; max-width: 100%; max-height: none; object-fit: contain; }
+.custom-footer .footer-logo-games { width: min(200px, 82vw); height: auto; max-width: min(200px, 100%); max-height: none; object-fit: contain; }

@@ -26,7 +26,7 @@ function createMockEnv() {
           if (sql.startsWith("SELECT COUNT(*) AS n FROM mods")) {
             let list = [...tables.mods];
             for (const a of args) {
-              if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
+              if (sql.includes("gv.value = ?") && /^0\./.test(a)) { list = list.filter(m => tables.mod_versions.some(v => v.mod_id === m.id && JSON.parse(v.game_versions_json).includes(a))); } else if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
                 const needle = a.slice(1, -1).toLowerCase();
                 list = list.filter((m) => (m.platforms_json || "").toLowerCase().includes(needle) || (m.categories_json || "").toLowerCase().includes(needle));
               } else if (typeof a === "string" && a.startsWith("%") && a.endsWith("%")) {
@@ -39,7 +39,7 @@ function createMockEnv() {
           if (sql.includes("FROM mods m WHERE")) {
             let list = [...tables.mods];
             for (const a of args) {
-              if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
+              if (sql.includes("gv.value = ?") && /^0\./.test(a)) { list = list.filter(m => tables.mod_versions.some(v => v.mod_id === m.id && JSON.parse(v.game_versions_json).includes(a))); } else if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
                 const needle = a.slice(1, -1).toLowerCase();
                 list = list.filter((m) => (m.platforms_json || "").toLowerCase().includes(needle) || (m.categories_json || "").toLowerCase().includes(needle));
               } else if (typeof a === "string" && a.startsWith("%") && a.endsWith("%")) {
@@ -89,10 +89,12 @@ function createMockEnv() {
           } else if (sql.startsWith("INSERT INTO mod_versions")) {
             tables.mod_versions.push({
               id: args[0], mod_id: args[1], version: args[2], api_version: args[3], game_versions_json: args[4],
-              platforms_json: args[5], changelog_md: "", file_name: args[6], r2_key: args[7], file_size: args[8],
-              sha256: args[9], sha512: args[10], signed: args[11], signer_fingerprint: args[12], signer_label: args[13],
-              sandbox_verified: 1, dependencies_json: "[]", downloads: 0, created_at: args[14],
+              platforms_json: args[5], changelog_md: args[6], file_name: args[7], r2_key: args[8], file_size: args[9],
+              sha256: args[10], sha512: args[11], signed: args[12], signer_fingerprint: args[13], signer_label: args[14],
+              sandbox_verified: 1, dependencies_json: "[]", downloads: 0, created_at: args[15],
             });
+          } else if (sql.startsWith("UPDATE mods SET name = ?")) {
+            const m = tables.mods.find(x => x.id === args[7]); if(m) Object.assign(m,{name:args[0],summary:args[1],description_md:args[2],license:args[3],source_url:args[4],categories_json:args[5],updated_at:args[6]});
           } else if (sql.startsWith("UPDATE mod_versions SET downloads = downloads + 1")) {
             const v = tables.mod_versions.find((x) => x.id === args[0]);
             if (v) v.downloads++;
@@ -152,7 +154,7 @@ test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup
   const upRes = await worker.fetch(
     new Request("https://mods.solarsim.fun/v1/mods/antimatter/versions", {
       method: "POST",
-      headers: { ...authHeaders, "X-SolarSim-Version": "1.0.0", "X-SolarSim-Filename": "antimatter-1.0.0.ssmod", "X-SolarSim-Signed": "true", "X-SolarSim-Signer-Fingerprint": "AB12-CD34" },
+      headers: { ...authHeaders, "X-SolarSim-Version": "1.0.0", "X-SolarSim-Filename": "antimatter-1.0.0.ssmod", "X-SolarSim-Signed": "true", "X-SolarSim-Signer-Fingerprint": "AB12-CD34", "X-SolarSim-Changelog": encodeURIComponent("New feature ✨") },
       body: fakeZip,
     }),
     env
@@ -160,6 +162,12 @@ test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup
   assert.equal(upRes.status, 201);
   const ver = await upRes.json();
   assert.equal(ver.sha256, expectedSha256);
+  assert.equal(ver.changelog, "New feature ✨");
+  const match = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?gameVersion=0.8.8c8.6"), env)).json(); assert.equal(match.total, 1);
+  const missing = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?gameVersion=0.9.0"), env)).json(); assert.equal(missing.total, 0);
+  const editUrl = "https://mods.solarsim.fun/v1/mods/antimatter";
+  assert.equal((await worker.fetch(new Request(editUrl,{method:"PATCH",body:"{}"}),env)).status,401);
+  const editRes = await worker.fetch(new Request(editUrl,{method:"PATCH",headers:{...authHeaders,"Content-Type":"application/json"},body:JSON.stringify({description:"Updated overview"})}),env); assert.equal(editRes.status,200); assert.equal((await editRes.json()).description,"Updated overview");
 
   // Native v1 search & platform filter
   const s1 = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?q=antimatter"), env)).json();

@@ -1,3 +1,4 @@
+import { initCatalog, loadCatalog } from "./catalog.js?v=20261220";
 const grid = document.getElementById("grid");
 const qEl = document.getElementById("q");
 const sideEl = document.getElementById("side");
@@ -141,7 +142,9 @@ document.getElementById("create-mod-form").addEventListener("submit", async (e) 
     summary: document.getElementById("cm-summary").value.trim(),
     sourceUrl: document.getElementById("cm-source").value.trim() || null,
     description: document.getElementById("cm-desc").value.trim(),
+    categories: [...document.querySelectorAll("#cm-categories input:checked")].map(el => el.value),
   };
+  if (payload.categories.length > 6) { showBanner(creatorMsg, "Choose up to 6 categories.", "warn"); return; }
   const res = await fetch("/v1/mods", {
     method: "POST",
     credentials: "same-origin",
@@ -154,6 +157,7 @@ document.getElementById("create-mod-form").addEventListener("submit", async (e) 
     return;
   }
   showBanner(creatorMsg, `Created project "${data.name}" (${data.slug}). Upload a .ssmod or .jar release below.`, "ok");
+  window.dispatchEvent(new Event("catalog-created"));
   e.target.reset();
   document.getElementById("cm-license").value = "MIT";
   document.getElementById("cm-plat-android").checked = true;
@@ -195,19 +199,48 @@ async function loadMyMods() {
           </div>
           <button type="button" class="btn-danger-sm" data-del-mod="${escapeHtml(m.slug)}">Delete Project</button>
         </div>
+        <details class="creator-edit"><summary>Edit project information</summary>
+          <form class="form-grid" data-edit-slug="${escapeHtml(m.slug)}">
+            <label><span>Display name</span><input name="name" type="text" required maxlength="80" value="${escapeHtml(m.name || "")}"></label>
+            <label><span>License</span><input name="license" type="text" maxlength="40" value="${escapeHtml(m.license || "")}"></label>
+            <label class="full"><span>Summary</span><input name="summary" type="text" maxlength="240" value="${escapeHtml(m.summary || "")}"></label>
+            <label class="full"><span>Source URL</span><input name="sourceUrl" type="url" maxlength="300" value="${escapeHtml(m.sourceUrl || "")}"></label>
+            <label class="full"><span>Categories (comma-separated, max 6)</span><input name="categories" type="text" value="${escapeHtml((m.categories || []).join(", "))}"></label>
+            <label class="full"><span>Description</span><textarea name="description" rows="5" maxlength="16000">${escapeHtml(m.description || "")}</textarea></label>
+            <button type="submit" class="u-btn nav-action-btn">Save changes</button>
+          </form>
+        </details>
         <form class="upload-row" data-upload-slug="${escapeHtml(m.slug)}">
           <input type="text" name="version" required placeholder="Version (1.0.0)">
-          <input type="text" name="gameVersion" value="0.8.8c8.6" placeholder="Min game">
+          <label>Game version <select name="gameVersion"><option value="0.8.8c8.6">Alpha 0.8.8c8.6</option></select></label>
           <input type="file" name="file" accept=".ssmod,.jar" required>
           <span class="checkbox-row">
             ${ALL_PLATFORMS.map((p) => `<label class="check" title="${p.title}"><input type="checkbox" name="plat" value="${p.id}" ${plats.includes(p.id) ? "checked" : ""}>${p.short}</label>`).join("")}
           </span>
+          <textarea name="changelog" rows="2" maxlength="1000" placeholder="Release notes (optional)" aria-label="Release notes"></textarea>
           <button type="submit" class="u-btn nav-action-btn">Upload</button>
         </form>
         <ul class="ver-list">${verRows}</ul>
       </div>`;
   }).join("");
 
+  myModsList.querySelectorAll("form[data-edit-slug]").forEach(form => {
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form));
+      data.categories = data.categories.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+      if(data.categories.length > 6) { showBanner(creatorMsg,"Choose up to 6 categories.","warn"); return; }
+      try {
+        const res = await fetch("/v1/mods/"+encodeURIComponent(form.dataset.editSlug), {
+          method:"PATCH", credentials:"same-origin", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
+        });
+        const result = await res.json();
+        if(!res.ok) throw Error(result.error || "Could not save project.");
+        showBanner(creatorMsg,"Project updated.","ok");
+        await Promise.all([loadMyMods(),load()]);
+      } catch(error) { showBanner(creatorMsg,error.message,"err"); }
+    });
+  });
   myModsList.querySelectorAll("form[data-upload-slug]").forEach((form) => {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -221,6 +254,8 @@ async function loadMyMods() {
         showBanner(creatorMsg, "Select at least one platform for this release.", "warn");
         return;
       }
+      const changelog = encodeURIComponent(form.elements.changelog.value.trim());
+      if(changelog.length > 4000) { showBanner(creatorMsg,"Release notes are too long after encoding.","warn"); return; }
       const bytes = await file.arrayBuffer();
       const res = await fetch(`/v1/mods/${encodeURIComponent(slug)}/versions`, {
         method: "POST",
@@ -230,6 +265,7 @@ async function loadMyMods() {
           "X-SolarSim-Game-Version": gameVersion,
           "X-SolarSim-Platforms": plats.join(","),
           "X-SolarSim-Filename": file.name,
+          "X-SolarSim-Changelog": changelog,
         },
         body: bytes,
       });
@@ -325,57 +361,7 @@ async function loadTokens() {
   });
 }
 
-async function load() {
-  const p = new URLSearchParams();
-  if (qEl.value.trim()) p.set("q", qEl.value.trim());
-  if (sideEl.value) p.set("side", sideEl.value);
-  if (platformEl && platformEl.value) p.set("platform", platformEl.value);
-  p.set("sort", sortEl.value);
-  const res = await fetch(`/v1/search?${p}`);
-  const data = await res.json();
-  grid.innerHTML = "";
-  if (!data.hits || !data.hits.length) {
-    grid.innerHTML = `<p style="color:var(--muted)">No mods match your search yet.</p>`;
-    return;
-  }
-  for (const m of data.hits) {
-    const card = document.createElement("article");
-    card.className = "mod-card";
-    const ver = m.latestVersion ? `v${m.latestVersion.version}` : "no release";
-    const sig = m.latestVersion?.signed ? `<span class="tag signed">Signed</span>` : "";
-    const platTags = (m.platforms || []).map((plat) => `<span class="tag">${escapeHtml(plat)}</span>`).join("");
-    card.innerHTML = `
-      <h3>${escapeHtml(m.name)}</h3>
-      <p class="mod-summary">${escapeHtml(m.summary || "")}</p>
-      <div class="meta">
-        <span class="tag">${escapeHtml(m.side)}</span>
-        ${platTags}
-        ${sig}
-        <span>${ver}</span>
-        <span>${m.downloads} downloads</span>
-      </div>`;
-    card.onclick = () => openDetail(m.slug);
-    grid.appendChild(card);
-  }
-}
-
-async function openDetail(slug) {
-  const [mRes, vRes] = await Promise.all([fetch(`/v1/mods/${slug}`), fetch(`/v1/mods/${slug}/versions`)]);
-  const m = await mRes.json();
-  const vData = await vRes.json();
-  const latest = vData.versions?.[0];
-  const platLabel = (m.platforms || ["android", "desktop", "server"]).join(", ");
-  modalBody.innerHTML = `
-    <h2>${escapeHtml(m.name)}</h2>
-    <p style="color:var(--muted)">${escapeHtml(m.summary)} · by <strong>${escapeHtml(m.author)}</strong> · <code>${escapeHtml(m.side)}</code> · Platforms: <code>${escapeHtml(platLabel)}</code> · Min game: <code>0.8.8c8.6+</code></p>
-    ${latest ? `<a class="u-btn u-btn-gold" href="${latest.downloadUrl}">Download ${escapeHtml(latest.fileName)}</a>` : ""}
-    <h3>Server Panel / AMP Console Command</h3>
-    <pre><code>mods install ${escapeHtml(m.slug)}</code></pre>
-    <h3>Versions</h3>
-    <ul>${(vData.versions || []).map((v) => `<li><strong>v${escapeHtml(v.version)}</strong> — <code>${v.sha256.slice(0, 16)}…</code> (${Math.max(1, Math.round(v.fileSize / 1024))} KB) · <a href="${v.downloadUrl}">Download</a></li>`).join("")}</ul>
-  `;
-  modal.hidden = false;
-}
+async function load() { return loadCatalog(); }
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -384,4 +370,5 @@ function escapeHtml(s) {
 handleSigninQuery();
 enhanceAccountDrawer();
 loadAuth();
+initCatalog();
 load();

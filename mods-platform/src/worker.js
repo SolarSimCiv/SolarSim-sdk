@@ -100,8 +100,8 @@ const BASE_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Game-Version,X-SolarSim-Platforms,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label",
+  "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization,Content-Type,X-SolarSim-Version,X-SolarSim-Api-Version,X-SolarSim-Game-Version,X-SolarSim-Platforms,X-SolarSim-Filename,X-SolarSim-Signed,X-SolarSim-Signer-Fingerprint,X-SolarSim-Signer-Label,X-SolarSim-Changelog",
 };
 
 function defaultPlatformsForSide(side) {
@@ -405,7 +405,7 @@ async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun",
   };
 }
 
-async function searchMods(env, { q, side, platform, category, sort, limit, offset }) {
+async function searchMods(env, { q, side, platform, category, gameVersion, sort, limit, offset }) {
   const conditions = ["m.status = 'published'"];
   const params = [];
   if (q) {
@@ -424,6 +424,10 @@ async function searchMods(env, { q, side, platform, category, sort, limit, offse
   if (category) {
     conditions.push("LOWER(m.categories_json) LIKE ?");
     params.push(`%"${category.toLowerCase()}"%`);
+  }
+  if (gameVersion) {
+    conditions.push("EXISTS (SELECT 1 FROM mod_versions mv, json_each(mv.game_versions_json) gv WHERE mv.mod_id = m.id AND gv.value = ?)");
+    params.push(gameVersion);
   }
   const order =
     sort === "updated" ? "m.updated_at DESC"
@@ -628,7 +632,8 @@ export default {
         const sort = (url.searchParams.get("sort") || "downloads").trim().toLowerCase();
         const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
         const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
-        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, sort, limit, offset });
+        const gameVersion = (url.searchParams.get("gameVersion") || "").trim().slice(0, 80);
+        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, gameVersion, sort, limit, offset });
         return json({
           hits: items.map((m) => formatModV1(m, latestMap.get(m.id) || null)),
           total,
@@ -737,6 +742,25 @@ export default {
           const latest = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC LIMIT 1").bind(row.id).first();
           return json(formatModV1(row, latest || null));
         }
+        if (request.method === "PATCH") {
+          const user = await authenticate(request, env, baseUrl);
+          if (!user) return err("Authentication required", 401);
+          const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+          if (!row) return err("Mod not found", 404);
+          if (row.author_id !== user.userId) return err("Forbidden: only the mod author can edit this project", 403);
+          const body = await request.json().catch(() => null);
+          if (!body || typeof body !== "object" || Array.isArray(body)) return err("Invalid JSON body");
+          const name = String(body.name ?? row.name).trim();
+          if (!name || name.length > 80) return err("Mod name must be 1-80 characters");
+          const summary = String(body.summary ?? row.summary ?? "").slice(0, 240);
+          const description = String(body.description ?? row.description_md ?? "").slice(0, 16000);
+          const license = String(body.license ?? row.license ?? "").slice(0, 40);
+          const sourceUrl = body.sourceUrl === undefined ? row.source_url : (body.sourceUrl ? String(body.sourceUrl).slice(0, 300) : null);
+          const categories = Array.isArray(body.categories) ? JSON.stringify(body.categories.map(c => String(c).slice(0, 60)).slice(0, 6)) : row.categories_json;
+          await env.DB.prepare("UPDATE mods SET name = ?, summary = ?, description_md = ?, license = ?, source_url = ?, categories_json = ?, updated_at = ? WHERE id = ?").bind(name, summary, description, license, sourceUrl, categories, Date.now(), row.id).run();
+          const saved = await env.DB.prepare("SELECT * FROM mods WHERE id = ?").bind(row.id).first();
+          return json(formatModV1(saved, null));
+        }
         if (request.method === "DELETE") {
           const user = await authenticate(request, env, baseUrl);
           if (!user) return err("Authentication required", 401);
@@ -810,6 +834,8 @@ export default {
           const version = (request.headers.get("X-SolarSim-Version") || url.searchParams.get("version") || "").trim();
           const apiVersion = (request.headers.get("X-SolarSim-Api-Version") || "0.1.0").trim();
           if (!version || version.length > 40) return err("X-SolarSim-Version header is required");
+          let changelog = "";
+          try { changelog = decodeURIComponent(request.headers.get("X-SolarSim-Changelog") || "").slice(0, 1000); } catch { return err("Invalid changelog encoding"); }
           const rawFile = (request.headers.get("X-SolarSim-Filename") || `${mod.slug}-${version}.ssmod`).replace(/[^a-zA-Z0-9_.-]/g, "_");
           if (!rawFile.endsWith(".ssmod") && !rawFile.endsWith(".jar")) return err("Filename must end in .ssmod or .jar");
 
@@ -835,12 +861,12 @@ export default {
           if (!verPlatforms) return err("X-SolarSim-Platforms must only contain android, desktop, or server");
           await env.DB.prepare(
             `INSERT INTO mod_versions (id, mod_id, version, api_version, game_versions_json, platforms_json, changelog_md, file_name, r2_key, file_size, sha256, sha512, signed, signer_fingerprint, signer_label, sandbox_verified, dependencies_json, downloads, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', 0, ?)`
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', 0, ?)`
           )
             .bind(
               verId, mod.id, version, apiVersion,
               JSON.stringify([gameVersionHeader]),
-              JSON.stringify(verPlatforms),
+              JSON.stringify(verPlatforms), changelog,
               rawFile, r2Key, bytes.byteLength,
               sha256, sha512, signed,
               request.headers.get("X-SolarSim-Signer-Fingerprint") || null,

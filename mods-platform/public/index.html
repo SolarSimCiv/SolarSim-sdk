@@ -9,20 +9,21 @@
   <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
   <meta name="theme-color" content="#0a0c28">
-  <link rel="stylesheet" href="/styles.css?v=4">
+  <link rel="stylesheet" href="/styles.css?v=mobile-sites-20261220">
   <link rel="stylesheet" href="/mods-hub.css?v=4">
-  <script src="/nav.js?v=4"></script>
+  <link rel="stylesheet" href="/catalog.css?v=20261220b">
+  <script src="/nav.js?v=mobile-sites-20261220"></script>
 </head>
 <body data-page="mods">
   <div id="site-nav"></div>
-  <script src="/chrome.js?v=4"></script>
+  <script src="/chrome.js?v=mobile-sites-20261220"></script>
 
   <header class="hero-section mods-hero">
-    <span class="hero-kicker">🪐 Android · Desktop · Server · Consoles &amp; iDevices · SolarSim Civ 0.8.8c8.6+</span>
+    <span class="hero-kicker">🪐 Android · Desktop · Server · Consoles &amp; iDevices · SolarSim Civ Alpha 0.8.8c8.6+</span>
     <h1>SolarSim Mods</h1>
-    <p>Sandbox-verified <code>.ssmod</code> and <code>.jar</code> packages ready for in-game install, Server Panel, and Dedicated Servers.</p>
+    <p>Discover, download and publish community mods for SolarSim Civ.</p>
     <div class="hero-actions">
-      <a href="#catalog" class="u-btn u-btn-gold">Browse Catalog</a>
+      
       <button id="hero-creator-btn" type="button" class="u-btn u-btn-secondary" hidden>Creator Dashboard</button>
       <a href="https://docs.solarsim.fun" class="u-btn u-btn-secondary">SDK Docs</a>
       <a href="https://solarsim.fun/server-panel" class="u-btn u-btn-secondary">Server Panel</a>
@@ -84,6 +85,16 @@
               <label class="check"><input id="cm-plat-wii" type="checkbox"> Nintendo Wii</label>
             </div>
           </label>
+          <fieldset class="full" id="cm-categories"><legend>Categories (up to 6)</legend><div class="checkbox-row">
+            <label class="check"><input type="checkbox" value="gameplay"> Gameplay</label>
+            <label class="check"><input type="checkbox" value="technology"> Technology</label>
+            <label class="check"><input type="checkbox" value="economy"> Economy</label>
+            <label class="check"><input type="checkbox" value="world generation"> World generation</label>
+            <label class="check"><input type="checkbox" value="interface"> Interface</label>
+            <label class="check"><input type="checkbox" value="visuals"> Visuals</label>
+            <label class="check"><input type="checkbox" value="utilities"> Utilities</label>
+            <label class="check"><input type="checkbox" value="server administration"> Server administration</label>
+          </div></fieldset>
           <label class="full">
             <span>Summary</span>
             <input id="cm-summary" type="text" maxlength="240" placeholder="Short one-line summary for browse cards">
@@ -154,7 +165,7 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="/chrome.js?v=4"></script>
+  <script src="/chrome.js?v=mobile-sites-20261220"></script>
 
   <div id="modal" class="mods-modal" hidden>
     <div class="mods-modal-card">
@@ -162,6 +173,6 @@
       <div id="modal-body"></div>
     </div>
   </div>
-  <script type="module" src="/app.js?v=4"></script>
+  <script type="module" src="/app.js?v=20261220"></script>
 </body>
 </html>
