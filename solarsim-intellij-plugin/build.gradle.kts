@@ -38,7 +38,7 @@ dependencies {
 
 intellijPlatform {
     pluginConfiguration {
-        id = "net.notaglitch.solarsim.intellij"
+        id = "net.notaglitch.solarsim.modding"
         name = "SolarSim Modding SDK"
         version = project.version.toString()
         description = """
