@@ -1,13 +1,42 @@
 export const DOC_SECTIONS = [
   {
+    id: "multiplatform",
+    group: "Getting Started",
+    title: "Multiplatform Support & Compatibility",
+    summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
+    body: `
+<div class="callout"><strong>Release status:</strong> Alpha 0.8.8c8.5 (protocol 77) is the published baseline. The modding and native-port work described here targets Alpha 0.8.8c8.6 (protocol 78), which is in development. A platform identifier or successful compilation does not mean a public release or full gameplay certification.</div>
+<h3>Platform families</h3>
+<table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
+<tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
+<tr><td>Android</td><td><code>android</code></td><td>Android ART; standalone APK; DEX for executable mods.</td></tr>
+<tr><td>Dedicated server</td><td><code>server</code></td><td>Headless JVM; server-side simulation and multiplayer hosting.</td></tr>
+<tr><td>iPhone / iPad</td><td><code>ios</code></td><td>TeaVM-C / Metal; experimental Apple build, signing and provisioning required.</td></tr>
+<tr><td>Apple TV</td><td><code>tvos</code></td><td>TeaVM-C / Metal; experimental tvOS build.</td></tr>
+<tr><td>Xbox</td><td><code>xbox</code></td><td>TeaVM-C / D3D11 UWP; experimental developer deployment.</td></tr>
+<tr><td>PlayStation Vita</td><td><code>vita</code></td><td>TeaVM-C / vita2d; experimental homebrew VPK.</td></tr>
+<tr><td>Nintendo Wii</td><td><code>wii</code></td><td>TeaVM-C / libogc GX; experimental homebrew DOL.</td></tr>
+</tbody></table>
+<p>Desktop operating systems share one manifest ID; iOS includes iPadOS. Web and VR builds are not additional mod platform IDs. Do not advertise compatibility with them based on this matrix.</p>
+<h3>Choosing a portable mod</h3>
+<p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
+<h3>Multiplayer and saves</h3>
+<p>Clients and servers must use compatible network protocols. A c8.5 client cannot be assumed compatible with a protocol-78 server. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
+<h3>Input, rendering and resource budgets</h3>
+<p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
+<h3>Development validation</h3>
+<p>Android and desktop/server compile checks and desktop/server tests have passed locally. Wii, Vita and Xbox have compiled; the Wii title screen has been observed in Dolphin and the Xbox UWP app has launched on Windows. Full gameplay and mod testing remain outstanding. Apple source compilation exposed an audio declaration issue; its fix awaits retesting, and Metal compilation requires the missing Xcode Metal toolchain. These are development results, not a hardware support guarantee.</p>
+<p>Use <a href="https://solarsim.fun/downloads">official downloads</a> for released builds and <a href="https://mods.solarsim.fun">the mod hub</a> for published mod compatibility. No retail console store availability is implied.</p>`,
+  },
+  {
     id: "quickstart",
     group: "Getting Started",
     title: "Quick Start & Project Setup",
-    summary: "Everything you need to create, build, sandbox-verify, DEX-compile, and run your first SolarSim Civ mod on Android, Desktop, and Dedicated Server.",
+    summary: "Everything you need to create, build, sandbox-verify, DEX-compile, and run your first SolarSim Civ mod across JVM, Android and native console targets.",
     body: `
 <p>The <strong>SolarSim Modding SDK</strong> lets you write a single <strong>Java 17</strong> mod that compiles into a universal <code>.ssmod</code> archive (JVM <code>.class</code> + Android <code>classes.dex</code>) targeting <strong>SolarSim Civ <code>0.8.8c8.6+</code></strong> (<code>Net.PROTO = 78</code>) across <strong>Android</strong> (API 21–36), <strong>Desktop</strong> (Windows/JVM), and <strong>Dedicated Servers</strong> — with <strong>zero Android SDK required</strong>.</p>
 <div class="callout"><strong>First Moddable Release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>). Older game versions cannot load mods or participate in temporary server-to-client mod pushes.</div>
-<h3>Requirements</h3>
+<p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
   <li><strong>JDK 17+</strong> (JDK 21 recommended for the IntelliJ plugin; compiled mod bytecode always targets Java 17).</li>
   <li><strong>Gradle 8/9</strong> (included via <code>./gradlew</code> wrapper).</li>
@@ -18,7 +47,7 @@ export const DOC_SECTIONS = [
 <ol>
   <li>Download <code>solarsim-intellij-plugin-0.1.0.zip</code> and install via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
   <li>Open <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
-  <li>Enter Mod Name, lowercase Mod ID, package group, version, <code>minGameVersion</code> (<code>0.8.8c8.6</code>), target side (<code>universal</code>, <code>server</code>, or <code>client</code>), and check compatible platforms (<strong>Android</strong>, <strong>Desktop</strong>, <strong>Dedicated Server</strong>).</li>
+  <li>Enter Mod Name, lowercase Mod ID, package group, version, <code>minGameVersion</code> (<code>0.8.8c8.6</code>), target side (<code>universal</code>, <code>server</code>, or <code>client</code>), and check compatible platforms (see <a href="#multiplatform">all eight platform IDs</a>; check your installed SDK plugin version for available selections).</li>
   <li>Run <code>buildMod</code> or use the <strong>SolarSim Mods</strong> tool window to launch a Dev Server, launch Desktop, or push to Android via ADB.</li>
 </ol>
 <h3>Option 2: Gradle Project Setup</h3>
@@ -139,7 +168,7 @@ solarsim {
     <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>SDK API version added as <code>compileOnly</code> dependency.</td></tr>
     <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.6"</code></td><td>Minimum compatible SolarSim Civ version.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
-    <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code></td><td>Any subset of <code>android</code>, <code>desktop</code>, <code>server</code>.</td></tr>
+    <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code></td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
     <tr><td><code>description</code></td><td><code>Property&lt;String&gt;</code></td><td><code>""</code></td><td>Description written into <code>mod.json</code>.</td></tr>
     <tr><td><code>authors</code></td><td><code>ListProperty&lt;String&gt;</code></td><td><code>[]</code></td><td>Author list.</td></tr>
     <tr><td><code>entrypoint</code></td><td><code>Property&lt;String&gt;</code></td><td>unset</td><td>Common entrypoint class.</td></tr>
@@ -798,7 +827,7 @@ mods reload</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p>Starting with <strong>SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>)</strong>, all <strong>8 platforms</strong> support <code>.ssmod</code> modding using a unified manifest and hub catalog.</p>
+<p>The development target <strong>SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>)</strong> introduces planned support across <strong>8 platform IDs</strong> for <code>.ssmod</code> modding using a unified manifest and hub catalog.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>) and <code>assets/*</code> — zero dynamic code execution.</div>
 <h3>Granular 8-Platform Matrix</h3>
 <table>
@@ -832,7 +861,7 @@ mods reload</code></pre>
     title: "Declarative Rules (data/rules/*.json)",
     summary: "Complete RuleDef schema: triggers, conditions, actions, and console-safe scripting across all 8 platforms.",
     body: `
-<p>Place declarative rule files in <code>src/main/resources/data/rules/*.json</code>. Rules execute identically on <strong>Android, Desktop, Server, iOS/iPadOS, tvOS, Xbox, PS Vita, and Nintendo Wii</strong> — no Java bytecode required.</p>
+<p>Place declarative rule files in <code>src/main/resources/data/rules/*.json</code>. Rules are designed to execute consistently on <strong>Android, Desktop, Server, iOS/iPadOS, tvOS, Xbox, PS Vita, and Nintendo Wii</strong> — no Java bytecode required.</p>
 <h3>Supported Triggers</h3>
 <ul>
   <li><code>day_elapsed</code> — Evaluated whenever a simulation day passes.</li>
