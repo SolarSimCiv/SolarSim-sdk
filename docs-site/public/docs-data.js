@@ -165,7 +165,8 @@ solarsim {
     <tr><td><code>modId</code></td><td><code>Property&lt;String&gt;</code></td><td>sanitized project name</td><td>Lowercase mod ID.</td></tr>
     <tr><td><code>modName</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.name</code></td><td>Display name.</td></tr>
     <tr><td><code>modVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.version</code> or <code>"0.1.0"</code></td><td>Archive version string.</td></tr>
-    <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>SDK API version added as <code>compileOnly</code> dependency.</td></tr>
+    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0-0.8.8c8.6"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency.</td></tr>
+    <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
     <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.6"</code></td><td>Minimum compatible SolarSim Civ version.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code></td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
