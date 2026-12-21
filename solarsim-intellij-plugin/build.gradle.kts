@@ -42,10 +42,11 @@ intellijPlatform {
         name = "SolarSim Modding SDK"
         version = project.version.toString()
         description = """
-            Official IntelliJ IDEA & Android Studio plugin for developing SolarSim Civ mods across
-            Android, Desktop, and Dedicated Server. Features a New Project Wizard, live anti-RCE
-            Sandbox Violation Inspector with quick-fixes, mod.json schema & entrypoint navigation,
-            Server/Desktop/Android ADB run configurations, and visual Tech/Craft/Species/Resource/Event designers.
+            Official IntelliJ IDEA & Android Studio plugin for hybrid SolarSim Civ .ssmod projects.
+            New Project Wizard chooses game version (0.8.8c8.7-snapshot1), side (universal / client / server),
+            and all eight platforms, and always scaffolds JSON content plus an optional Java entrypoint for
+            Android, Desktop, and Dedicated Server. Includes live anti-RCE sandbox inspection, JSON schemas,
+            Server/Desktop/Android ADB run configurations, and visual content designers.
         """.trimIndent()
         vendor {
             name = "Not a Glitch Games"

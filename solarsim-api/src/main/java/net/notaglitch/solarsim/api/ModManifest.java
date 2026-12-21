@@ -13,6 +13,9 @@ import java.util.Map;
  * Parsed metadata from a mod archive's {@code mod.json}.
  */
 public final class ModManifest {
+    // Omitted fields always describe the original manifest format, not the current SDK.
+    private static final String LEGACY_API_VERSION = "0.1.0";
+    private static final String LEGACY_MIN_GAME_VERSION = "0.8.8c8.6";
     private final String id;
     private final String name;
     private final String version;
@@ -48,7 +51,7 @@ public final class ModManifest {
     ) {
         this(id, name, version, apiVersion, side, description, authors,
                 entrypoint, clientEntrypoint, serverEntrypoint, allowedPackages,
-                dependencies, downloadUrl, requestedCapabilities, null, ModContext.MIN_GAME_VERSION);
+                dependencies, downloadUrl, requestedCapabilities, null, LEGACY_MIN_GAME_VERSION);
     }
 
     public ModManifest(
@@ -81,7 +84,7 @@ public final class ModManifest {
         this.id = id;
         this.name = name.trim();
         this.version = version.trim();
-        this.apiVersion = (apiVersion == null || apiVersion.isBlank()) ? ModContext.API_VERSION : apiVersion.trim();
+        this.apiVersion = (apiVersion == null || apiVersion.isBlank()) ? LEGACY_API_VERSION : apiVersion.trim();
         this.side = side == null ? ModSide.UNIVERSAL : side;
         this.description = description == null ? "" : description;
         this.authors = authors == null ? Collections.emptyList() : List.copyOf(authors);
@@ -98,7 +101,7 @@ public final class ModManifest {
             this.platforms = List.copyOf(new LinkedHashSet<>(platforms));
         }
         this.minGameVersion = (minGameVersion == null || minGameVersion.isBlank())
-                ? ModContext.MIN_GAME_VERSION : minGameVersion.trim();
+                ? LEGACY_MIN_GAME_VERSION : minGameVersion.trim();
     }
 
     public static ModManifest fromJson(String json) {
@@ -106,8 +109,8 @@ public final class ModManifest {
         String id = ModJson.getString(obj, "id", null);
         String name = ModJson.getString(obj, "name", null);
         String version = ModJson.getString(obj, "version", null);
-        String apiVersion = ModJson.getString(obj, "apiVersion", ModContext.API_VERSION);
-        String minGameVersion = ModJson.getString(obj, "minGameVersion", ModContext.MIN_GAME_VERSION);
+        String apiVersion = ModJson.getString(obj, "apiVersion", LEGACY_API_VERSION);
+        String minGameVersion = ModJson.getString(obj, "minGameVersion", LEGACY_MIN_GAME_VERSION);
         ModSide side = ModSide.parse(ModJson.getString(obj, "side", "universal"));
         List<ModPlatform> platforms = null;
         if (obj.containsKey("platforms")) {

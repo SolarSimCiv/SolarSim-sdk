@@ -1,0 +1,756 @@
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract java.util.Optional<net.notaglitch.solarsim.api.client.ClientHandle> net.notaglitch.solarsim.api.ModContext.client()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract java.util.Optional<net.notaglitch.solarsim.api.server.ServerHandle> net.notaglitch.solarsim.api.ModContext.server()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.ModLogger net.notaglitch.solarsim.api.ModContext.logger()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.ModManifest net.notaglitch.solarsim.api.ModContext.manifest()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModContext.platform()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModContext.side()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.client.ModAssets net.notaglitch.solarsim.api.ModContext.assets()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.event.EventBus net.notaglitch.solarsim.api.ModContext.events()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.net.ModNetwork net.notaglitch.solarsim.api.ModContext.network()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.registry.ContentRegistries net.notaglitch.solarsim.api.ModContext.registries()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.scheduler.ModScheduler net.notaglitch.solarsim.api.ModContext.scheduler()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.server.CommandRegistry net.notaglitch.solarsim.api.ModContext.commands()
+ABSTRACT|net.notaglitch.solarsim.api.ModContext|public abstract net.notaglitch.solarsim.api.storage.ModStorage net.notaglitch.solarsim.api.ModContext.storage()
+ABSTRACT|net.notaglitch.solarsim.api.ModLogger|public abstract void net.notaglitch.solarsim.api.ModLogger.debug(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.ModLogger|public abstract void net.notaglitch.solarsim.api.ModLogger.error(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.ModLogger|public abstract void net.notaglitch.solarsim.api.ModLogger.error(java.lang.String,java.lang.Throwable)
+ABSTRACT|net.notaglitch.solarsim.api.ModLogger|public abstract void net.notaglitch.solarsim.api.ModLogger.info(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.ModLogger|public abstract void net.notaglitch.solarsim.api.ModLogger.warn(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.SolarSimMod|public abstract void net.notaglitch.solarsim.api.SolarSimMod.onLoad(net.notaglitch.solarsim.api.ModContext)
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract float net.notaglitch.solarsim.api.client.ClientHandle.density()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract float net.notaglitch.solarsim.api.client.ClientHandle.screenHeight()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract float net.notaglitch.solarsim.api.client.ClientHandle.screenWidth()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract int net.notaglitch.solarsim.api.client.ClientHandle.currentScreen()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.EmpireHandle> net.notaglitch.solarsim.api.client.ClientHandle.primaryEmpire()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.GalaxyHandle> net.notaglitch.solarsim.api.client.ClientHandle.galaxy()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract net.notaglitch.solarsim.api.client.ModAudio net.notaglitch.solarsim.api.client.ClientHandle.audio()
+ABSTRACT|net.notaglitch.solarsim.api.client.ClientHandle|public abstract net.notaglitch.solarsim.api.client.ModUi net.notaglitch.solarsim.api.client.ClientHandle.ui()
+ABSTRACT|net.notaglitch.solarsim.api.client.MapOverlayLayer|public abstract boolean net.notaglitch.solarsim.api.client.MapOverlayLayer.isGalaxyMapLayer()
+ABSTRACT|net.notaglitch.solarsim.api.client.MapOverlayLayer|public abstract java.lang.String net.notaglitch.solarsim.api.client.MapOverlayLayer.displayName()
+ABSTRACT|net.notaglitch.solarsim.api.client.MapOverlayLayer|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.client.MapOverlayLayer.id()
+ABSTRACT|net.notaglitch.solarsim.api.client.MapOverlayLayer|public abstract void net.notaglitch.solarsim.api.client.MapOverlayLayer.renderGalaxyOverlay(net.notaglitch.solarsim.api.client.ModCanvas,float,float,float,float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModActionButton|public abstract boolean net.notaglitch.solarsim.api.client.ModActionButton.visibleForBody(int,int)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModActionButton|public abstract int net.notaglitch.solarsim.api.client.ModActionButton.accentArgb()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModActionButton|public abstract java.lang.String net.notaglitch.solarsim.api.client.ModActionButton.label()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModActionButton|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.client.ModActionButton.id()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModActionButton|public abstract void net.notaglitch.solarsim.api.client.ModActionButton.onClick(int,int)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAssets|public abstract java.util.Optional<byte[]> net.notaglitch.solarsim.api.client.ModAssets.readBytes(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAssets|public abstract java.util.Optional<java.io.InputStream> net.notaglitch.solarsim.api.client.ModAssets.open(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAssets|public abstract java.util.Optional<java.lang.String> net.notaglitch.solarsim.api.client.ModAssets.readText(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAssets|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.client.ModAssets.assetId(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAudio|public abstract void net.notaglitch.solarsim.api.client.ModAudio.overrideSound(net.notaglitch.solarsim.api.ModId,net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAudio|public abstract void net.notaglitch.solarsim.api.client.ModAudio.playMusic(net.notaglitch.solarsim.api.ModId,boolean,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAudio|public abstract void net.notaglitch.solarsim.api.client.ModAudio.playSfx(net.notaglitch.solarsim.api.ModId,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModAudio|public abstract void net.notaglitch.solarsim.api.client.ModAudio.stopMusic()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract float net.notaglitch.solarsim.api.client.ModCanvas.measureText(java.lang.String,float,boolean)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.clipRect(float,float,float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.drawCircle(float,float,float,int,boolean,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.drawImage(net.notaglitch.solarsim.api.ModId,float,float,float,float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.drawLine(float,float,float,float,int,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.drawRect(float,float,float,float,int,boolean,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.drawRoundRect(float,float,float,float,float,int,boolean,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.drawText(java.lang.String,float,float,float,int,boolean)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.restore()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.save()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.scale(float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModCanvas|public abstract void net.notaglitch.solarsim.api.client.ModCanvas.translate(float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModHudWidget|public abstract float net.notaglitch.solarsim.api.client.ModHudWidget.heightDp()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModHudWidget|public abstract float net.notaglitch.solarsim.api.client.ModHudWidget.widthDp()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModHudWidget|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.client.ModHudWidget.id()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModHudWidget|public abstract net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget.anchor()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModHudWidget|public abstract void net.notaglitch.solarsim.api.client.ModHudWidget.render(net.notaglitch.solarsim.api.client.ModCanvas,float,float,float,float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModPanel|public abstract java.lang.String net.notaglitch.solarsim.api.client.ModPanel.title()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModPanel|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.client.ModPanel.id()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModPanel|public abstract void net.notaglitch.solarsim.api.client.ModPanel.render(net.notaglitch.solarsim.api.client.ModCanvas,float,float,float,float,float)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.closePanel()
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.openPanel(net.notaglitch.solarsim.api.client.ModPanel)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.registerBodyAction(net.notaglitch.solarsim.api.client.ModActionButton)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.registerHudWidget(net.notaglitch.solarsim.api.client.ModHudWidget)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.registerMapOverlay(net.notaglitch.solarsim.api.client.MapOverlayLayer)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.toast(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.client.ModUi|public abstract void net.notaglitch.solarsim.api.client.ModUi.unregisterHudWidget(net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.event.EventBus|public abstract <T extends net.notaglitch.solarsim.api.event.Event> java.lang.AutoCloseable net.notaglitch.solarsim.api.event.EventBus.subscribe(java.lang.Class<T>,java.util.function.Consumer<T>)
+ABSTRACT|net.notaglitch.solarsim.api.event.EventBus|public abstract <T extends net.notaglitch.solarsim.api.event.Event> java.lang.AutoCloseable net.notaglitch.solarsim.api.event.EventBus.subscribe(java.lang.Class<T>,net.notaglitch.solarsim.api.event.EventPriority,boolean,java.util.function.Consumer<T>)
+ABSTRACT|net.notaglitch.solarsim.api.event.EventBus|public abstract <T extends net.notaglitch.solarsim.api.event.Event> java.lang.AutoCloseable net.notaglitch.solarsim.api.event.EventBus.subscribe(java.lang.Class<T>,net.notaglitch.solarsim.api.event.EventPriority,java.util.function.Consumer<T>)
+ABSTRACT|net.notaglitch.solarsim.api.event.EventBus|public abstract void net.notaglitch.solarsim.api.event.EventBus.unsubscribeAll()
+ABSTRACT|net.notaglitch.solarsim.api.event.SubscribeEvent|public abstract boolean net.notaglitch.solarsim.api.event.SubscribeEvent.ignoreCancelled()
+ABSTRACT|net.notaglitch.solarsim.api.event.SubscribeEvent|public abstract net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.SubscribeEvent.priority()
+ABSTRACT|net.notaglitch.solarsim.api.net.ModNetwork|public abstract void net.notaglitch.solarsim.api.net.ModNetwork.broadcastToAll(net.notaglitch.solarsim.api.ModId,byte[])
+ABSTRACT|net.notaglitch.solarsim.api.net.ModNetwork|public abstract void net.notaglitch.solarsim.api.net.ModNetwork.registerChannel(net.notaglitch.solarsim.api.ModId,net.notaglitch.solarsim.api.net.ModPacketHandler)
+ABSTRACT|net.notaglitch.solarsim.api.net.ModNetwork|public abstract void net.notaglitch.solarsim.api.net.ModNetwork.sendToPlayer(net.notaglitch.solarsim.api.server.PlayerHandle,net.notaglitch.solarsim.api.ModId,byte[])
+ABSTRACT|net.notaglitch.solarsim.api.net.ModNetwork|public abstract void net.notaglitch.solarsim.api.net.ModNetwork.sendToServer(net.notaglitch.solarsim.api.ModId,byte[])
+ABSTRACT|net.notaglitch.solarsim.api.net.ModPacketHandler|public abstract void net.notaglitch.solarsim.api.net.ModPacketHandler.onPacket(net.notaglitch.solarsim.api.ModId,java.util.Optional<net.notaglitch.solarsim.api.server.PlayerHandle>,byte[])
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.CraftDef> net.notaglitch.solarsim.api.registry.ContentRegistries.craft()
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.LoreDef> net.notaglitch.solarsim.api.registry.ContentRegistries.lore()
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.RandomEventDef> net.notaglitch.solarsim.api.registry.ContentRegistries.events()
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.ResourceTypeDef> net.notaglitch.solarsim.api.registry.ContentRegistries.resources()
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.RuleDef> net.notaglitch.solarsim.api.registry.ContentRegistries.rules()
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.SpeciesDef> net.notaglitch.solarsim.api.registry.ContentRegistries.species()
+ABSTRACT|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract net.notaglitch.solarsim.api.registry.Registry<net.notaglitch.solarsim.api.registry.TechDef> net.notaglitch.solarsim.api.registry.ContentRegistries.techs()
+ABSTRACT|net.notaglitch.solarsim.api.registry.Registry|public abstract boolean net.notaglitch.solarsim.api.registry.Registry.contains(net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.registry.Registry|public abstract java.util.Collection<T> net.notaglitch.solarsim.api.registry.Registry.all()
+ABSTRACT|net.notaglitch.solarsim.api.registry.Registry|public abstract java.util.Optional<T> net.notaglitch.solarsim.api.registry.Registry.get(net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.registry.Registry|public abstract java.util.Set<net.notaglitch.solarsim.api.ModId> net.notaglitch.solarsim.api.registry.Registry.ids()
+ABSTRACT|net.notaglitch.solarsim.api.registry.Registry|public abstract void net.notaglitch.solarsim.api.registry.Registry.register(net.notaglitch.solarsim.api.ModId,T)
+ABSTRACT|net.notaglitch.solarsim.api.scheduler.ModScheduler|public abstract net.notaglitch.solarsim.api.scheduler.ScheduledTask net.notaglitch.solarsim.api.scheduler.ModScheduler.runAsync(java.lang.Runnable)
+ABSTRACT|net.notaglitch.solarsim.api.scheduler.ModScheduler|public abstract net.notaglitch.solarsim.api.scheduler.ScheduledTask net.notaglitch.solarsim.api.scheduler.ModScheduler.runLater(long,java.lang.Runnable)
+ABSTRACT|net.notaglitch.solarsim.api.scheduler.ModScheduler|public abstract net.notaglitch.solarsim.api.scheduler.ScheduledTask net.notaglitch.solarsim.api.scheduler.ModScheduler.runRepeating(long,long,java.lang.Runnable)
+ABSTRACT|net.notaglitch.solarsim.api.scheduler.ScheduledTask|public abstract boolean net.notaglitch.solarsim.api.scheduler.ScheduledTask.isCancelled()
+ABSTRACT|net.notaglitch.solarsim.api.scheduler.ScheduledTask|public abstract void net.notaglitch.solarsim.api.scheduler.ScheduledTask.cancel()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract boolean net.notaglitch.solarsim.api.server.CommandContext.isOperator()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract java.lang.String net.notaglitch.solarsim.api.server.CommandContext.commandName()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract java.lang.String net.notaglitch.solarsim.api.server.CommandContext.rawInput()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract java.util.List<java.lang.String> net.notaglitch.solarsim.api.server.CommandContext.args()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract java.util.Optional<net.notaglitch.solarsim.api.server.PlayerHandle> net.notaglitch.solarsim.api.server.CommandContext.sender()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract java.util.Optional<net.notaglitch.solarsim.api.server.ServerHandle> net.notaglitch.solarsim.api.server.CommandContext.server()
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract void net.notaglitch.solarsim.api.server.CommandContext.error(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandContext|public abstract void net.notaglitch.solarsim.api.server.CommandContext.reply(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandHandler|public abstract void net.notaglitch.solarsim.api.server.CommandHandler.execute(net.notaglitch.solarsim.api.server.CommandContext)
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandRegistry|public abstract boolean net.notaglitch.solarsim.api.server.CommandRegistry.unregister(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.CommandRegistry|public abstract void net.notaglitch.solarsim.api.server.CommandRegistry.register(java.lang.String,java.lang.String,java.lang.String,boolean,net.notaglitch.solarsim.api.server.CommandHandler)
+ABSTRACT|net.notaglitch.solarsim.api.server.Command|public abstract boolean net.notaglitch.solarsim.api.server.Command.operatorOnly()
+ABSTRACT|net.notaglitch.solarsim.api.server.Command|public abstract java.lang.String net.notaglitch.solarsim.api.server.Command.description()
+ABSTRACT|net.notaglitch.solarsim.api.server.Command|public abstract java.lang.String net.notaglitch.solarsim.api.server.Command.name()
+ABSTRACT|net.notaglitch.solarsim.api.server.Command|public abstract java.lang.String net.notaglitch.solarsim.api.server.Command.usage()
+ABSTRACT|net.notaglitch.solarsim.api.server.ModHttpClient|public abstract boolean net.notaglitch.solarsim.api.server.ModHttpClient.isHostAllowed(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.ModHttpClient|public abstract java.util.concurrent.CompletableFuture<net.notaglitch.solarsim.api.server.ModHttpResponse> net.notaglitch.solarsim.api.server.ModHttpClient.get(java.lang.String,java.util.Map<java.lang.String, java.lang.String>)
+ABSTRACT|net.notaglitch.solarsim.api.server.ModHttpClient|public abstract java.util.concurrent.CompletableFuture<net.notaglitch.solarsim.api.server.ModHttpResponse> net.notaglitch.solarsim.api.server.ModHttpClient.post(java.lang.String,java.lang.String,java.lang.String,java.util.Map<java.lang.String, java.lang.String>)
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract boolean net.notaglitch.solarsim.api.server.PlayerHandle.isOperator()
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract int net.notaglitch.solarsim.api.server.PlayerHandle.seatId()
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract java.lang.String net.notaglitch.solarsim.api.server.PlayerHandle.accountId()
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract java.lang.String net.notaglitch.solarsim.api.server.PlayerHandle.displayName()
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.EmpireHandle> net.notaglitch.solarsim.api.server.PlayerHandle.empire()
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract void net.notaglitch.solarsim.api.server.PlayerHandle.kick(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract void net.notaglitch.solarsim.api.server.PlayerHandle.sendMessage(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract void net.notaglitch.solarsim.api.server.PlayerHandle.sendPacket(net.notaglitch.solarsim.api.ModId,byte[])
+ABSTRACT|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract void net.notaglitch.solarsim.api.server.PlayerHandle.sendToast(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract boolean net.notaglitch.solarsim.api.server.ServerHandle.isOperator(net.notaglitch.solarsim.api.server.PlayerHandle)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract boolean net.notaglitch.solarsim.api.server.ServerHandle.isPaused()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract int net.notaglitch.solarsim.api.server.ServerHandle.maxPlayers()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract int net.notaglitch.solarsim.api.server.ServerHandle.speedIndex()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract java.lang.String net.notaglitch.solarsim.api.server.ServerHandle.gameMode()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract java.lang.String net.notaglitch.solarsim.api.server.ServerHandle.serverName()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract java.util.List<net.notaglitch.solarsim.api.server.PlayerHandle> net.notaglitch.solarsim.api.server.ServerHandle.players()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.server.ModHttpClient> net.notaglitch.solarsim.api.server.ServerHandle.http()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.server.PlayerHandle> net.notaglitch.solarsim.api.server.ServerHandle.findPlayer(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.GalaxyHandle> net.notaglitch.solarsim.api.server.ServerHandle.galaxy()
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract void net.notaglitch.solarsim.api.server.ServerHandle.ban(java.lang.String,java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract void net.notaglitch.solarsim.api.server.ServerHandle.broadcast(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract void net.notaglitch.solarsim.api.server.ServerHandle.kick(net.notaglitch.solarsim.api.server.PlayerHandle,java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract void net.notaglitch.solarsim.api.server.ServerHandle.setPaused(boolean)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract void net.notaglitch.solarsim.api.server.ServerHandle.setSpeedIndex(int)
+ABSTRACT|net.notaglitch.solarsim.api.server.ServerHandle|public abstract void net.notaglitch.solarsim.api.server.ServerHandle.triggerSave()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract double net.notaglitch.solarsim.api.sim.BodyHandle.mass()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract double net.notaglitch.solarsim.api.sim.BodyHandle.orbitRadius()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract double net.notaglitch.solarsim.api.sim.BodyHandle.radius()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract int net.notaglitch.solarsim.api.sim.BodyHandle.index()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract int net.notaglitch.solarsim.api.sim.BodyHandle.planetType()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract int net.notaglitch.solarsim.api.sim.BodyHandle.systemId()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract java.lang.String net.notaglitch.solarsim.api.sim.BodyHandle.name()
+ABSTRACT|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.ColonyHandle> net.notaglitch.solarsim.api.sim.BodyHandle.colony()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract double net.notaglitch.solarsim.api.sim.ColonyHandle.maxPopulation()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract double net.notaglitch.solarsim.api.sim.ColonyHandle.morale()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract double net.notaglitch.solarsim.api.sim.ColonyHandle.population()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract int net.notaglitch.solarsim.api.sim.ColonyHandle.bodyIndex()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract int net.notaglitch.solarsim.api.sim.ColonyHandle.systemId()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract java.lang.String net.notaglitch.solarsim.api.sim.ColonyHandle.bodyName()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double> net.notaglitch.solarsim.api.sim.ColonyHandle.customDailyRates()
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract void net.notaglitch.solarsim.api.sim.ColonyHandle.addPopulation(double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract void net.notaglitch.solarsim.api.sim.ColonyHandle.setCustomDailyRate(net.notaglitch.solarsim.api.ModId,double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract void net.notaglitch.solarsim.api.sim.ColonyHandle.setMorale(double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract boolean net.notaglitch.solarsim.api.sim.CraftHandle.isStation()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract double net.notaglitch.solarsim.api.sim.CraftHandle.fuel()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract double net.notaglitch.solarsim.api.sim.CraftHandle.hull()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract int net.notaglitch.solarsim.api.sim.CraftHandle.systemId()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract int net.notaglitch.solarsim.api.sim.CraftHandle.targetBodyIndex()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract java.lang.String net.notaglitch.solarsim.api.sim.CraftHandle.id()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.sim.CraftHandle.kindId()
+ABSTRACT|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract void net.notaglitch.solarsim.api.sim.CraftHandle.setHull(double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract boolean net.notaglitch.solarsim.api.sim.EmpireHandle.consumeResource(net.notaglitch.solarsim.api.ModId,double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract boolean net.notaglitch.solarsim.api.sim.EmpireHandle.hasTech(net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract boolean net.notaglitch.solarsim.api.sim.EmpireHandle.hasWon()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract double net.notaglitch.solarsim.api.sim.EmpireHandle.day()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract double net.notaglitch.solarsim.api.sim.EmpireHandle.modifier(net.notaglitch.solarsim.api.sim.ModifierKey)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract double net.notaglitch.solarsim.api.sim.EmpireHandle.resource(net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract double net.notaglitch.solarsim.api.sim.EmpireHandle.totalPopulation()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract int net.notaglitch.solarsim.api.sim.EmpireHandle.colonySystems()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract java.lang.String net.notaglitch.solarsim.api.sim.EmpireHandle.name()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract java.util.List<net.notaglitch.solarsim.api.sim.ColonyHandle> net.notaglitch.solarsim.api.sim.EmpireHandle.colonies()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract java.util.List<net.notaglitch.solarsim.api.sim.CraftHandle> net.notaglitch.solarsim.api.sim.EmpireHandle.craft()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double> net.notaglitch.solarsim.api.sim.EmpireHandle.allResources()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract java.util.Set<net.notaglitch.solarsim.api.ModId> net.notaglitch.solarsim.api.sim.EmpireHandle.researchedTechs()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.sim.EmpireHandle.speciesId()
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract void net.notaglitch.solarsim.api.sim.EmpireHandle.addModifier(net.notaglitch.solarsim.api.ModId,net.notaglitch.solarsim.api.sim.ModifierKey,double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract void net.notaglitch.solarsim.api.sim.EmpireHandle.addResource(net.notaglitch.solarsim.api.ModId,double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract void net.notaglitch.solarsim.api.sim.EmpireHandle.removeModifier(net.notaglitch.solarsim.api.ModId,net.notaglitch.solarsim.api.sim.ModifierKey)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract void net.notaglitch.solarsim.api.sim.EmpireHandle.setResource(net.notaglitch.solarsim.api.ModId,double)
+ABSTRACT|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract void net.notaglitch.solarsim.api.sim.EmpireHandle.unlockTech(net.notaglitch.solarsim.api.ModId)
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract int net.notaglitch.solarsim.api.sim.GalaxyHandle.systemCount()
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract java.lang.String net.notaglitch.solarsim.api.sim.GalaxyHandle.name()
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract java.util.List<net.notaglitch.solarsim.api.sim.StarSystemHandle> net.notaglitch.solarsim.api.sim.GalaxyHandle.systems()
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract java.util.Optional<java.lang.String> net.notaglitch.solarsim.api.sim.GalaxyHandle.metadata(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.StarSystemHandle> net.notaglitch.solarsim.api.sim.GalaxyHandle.findSystemByName(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract java.util.Optional<net.notaglitch.solarsim.api.sim.StarSystemHandle> net.notaglitch.solarsim.api.sim.GalaxyHandle.system(int)
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract long net.notaglitch.solarsim.api.sim.GalaxyHandle.seed()
+ABSTRACT|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract void net.notaglitch.solarsim.api.sim.GalaxyHandle.setMetadata(java.lang.String,java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract boolean net.notaglitch.solarsim.api.sim.StarSystemHandle.isHazard()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract boolean net.notaglitch.solarsim.api.sim.StarSystemHandle.isVisited()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract float net.notaglitch.solarsim.api.sim.StarSystemHandle.x()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract float net.notaglitch.solarsim.api.sim.StarSystemHandle.y()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract int net.notaglitch.solarsim.api.sim.StarSystemHandle.id()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract int net.notaglitch.solarsim.api.sim.StarSystemHandle.starType()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract java.lang.String net.notaglitch.solarsim.api.sim.StarSystemHandle.name()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract java.util.List<java.lang.Integer> net.notaglitch.solarsim.api.sim.StarSystemHandle.hyperlaneNeighbors()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract java.util.List<net.notaglitch.solarsim.api.sim.BodyHandle> net.notaglitch.solarsim.api.sim.StarSystemHandle.bodies()
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract void net.notaglitch.solarsim.api.sim.StarSystemHandle.setName(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract void net.notaglitch.solarsim.api.sim.StarSystemHandle.setVisited(boolean)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract java.util.Optional<byte[]> net.notaglitch.solarsim.api.storage.ModStorage.getWorldBytes(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract java.util.Optional<java.lang.String> net.notaglitch.solarsim.api.storage.ModStorage.getConfigString(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract java.util.Optional<java.lang.String> net.notaglitch.solarsim.api.storage.ModStorage.getWorldString(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract java.util.Set<java.lang.String> net.notaglitch.solarsim.api.storage.ModStorage.configKeys()
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract java.util.Set<java.lang.String> net.notaglitch.solarsim.api.storage.ModStorage.worldKeys()
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract void net.notaglitch.solarsim.api.storage.ModStorage.putConfigString(java.lang.String,java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract void net.notaglitch.solarsim.api.storage.ModStorage.putWorldBytes(java.lang.String,byte[])
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract void net.notaglitch.solarsim.api.storage.ModStorage.putWorldString(java.lang.String,java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract void net.notaglitch.solarsim.api.storage.ModStorage.removeConfigKey(java.lang.String)
+ABSTRACT|net.notaglitch.solarsim.api.storage.ModStorage|public abstract void net.notaglitch.solarsim.api.storage.ModStorage.removeWorldKey(java.lang.String)
+CTOR|net.notaglitch.solarsim.api.ModDependency|public net.notaglitch.solarsim.api.ModDependency(java.lang.String,java.lang.String,boolean)
+CTOR|net.notaglitch.solarsim.api.ModId|public net.notaglitch.solarsim.api.ModId(java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.ModManifest|public net.notaglitch.solarsim.api.ModManifest(java.lang.String,java.lang.String,java.lang.String,java.lang.String,net.notaglitch.solarsim.api.ModSide,java.lang.String,java.util.List<java.lang.String>,java.lang.String,java.lang.String,java.lang.String,java.util.List<java.lang.String>,java.util.List<net.notaglitch.solarsim.api.ModDependency>,java.lang.String,java.util.List<java.lang.String>)
+CTOR|net.notaglitch.solarsim.api.ModManifest|public net.notaglitch.solarsim.api.ModManifest(java.lang.String,java.lang.String,java.lang.String,java.lang.String,net.notaglitch.solarsim.api.ModSide,java.lang.String,java.util.List<java.lang.String>,java.lang.String,java.lang.String,java.lang.String,java.util.List<java.lang.String>,java.util.List<net.notaglitch.solarsim.api.ModDependency>,java.lang.String,java.util.List<java.lang.String>,java.util.List<net.notaglitch.solarsim.api.ModPlatform>,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.CancellableEvent|public net.notaglitch.solarsim.api.event.CancellableEvent()
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$ClientStartedEvent|public net.notaglitch.solarsim.api.event.ClientEvents$ClientStartedEvent(net.notaglitch.solarsim.api.client.ClientHandle)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent(net.notaglitch.solarsim.api.client.ModCanvas,float,float,float,float,float)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|public net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent(net.notaglitch.solarsim.api.client.ModCanvas,float,float,float)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent|public net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent(int,char,boolean)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent(int,float,float,int)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent|public net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent(int,int)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|public net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent(net.notaglitch.solarsim.api.ModId,float)
+CTOR|net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|public net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent(net.notaglitch.solarsim.api.client.ModCanvas,float,float,int)
+CTOR|net.notaglitch.solarsim.api.event.Event|public net.notaglitch.solarsim.api.event.Event()
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|public net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent(net.notaglitch.solarsim.api.server.PlayerHandle,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent|public net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent(net.notaglitch.solarsim.api.server.PlayerHandle,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent|public net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent(net.notaglitch.solarsim.api.server.PlayerHandle,net.notaglitch.solarsim.api.server.ServerHandle)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent|public net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent(net.notaglitch.solarsim.api.server.PlayerHandle,net.notaglitch.solarsim.api.server.ServerHandle,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent(java.lang.String,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|public net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent(net.notaglitch.solarsim.api.server.PlayerHandle,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$ServerStartedEvent|public net.notaglitch.solarsim.api.event.ServerEvents$ServerStartedEvent(net.notaglitch.solarsim.api.server.ServerHandle)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$ServerStartingEvent|public net.notaglitch.solarsim.api.event.ServerEvents$ServerStartingEvent(net.notaglitch.solarsim.api.server.ServerHandle)
+CTOR|net.notaglitch.solarsim.api.event.ServerEvents$ServerStoppingEvent|public net.notaglitch.solarsim.api.event.ServerEvents$ServerStoppingEvent(net.notaglitch.solarsim.api.server.ServerHandle)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,long)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.sim.ColonyHandle)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.sim.ColonyHandle)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.sim.ColonyHandle,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent(net.notaglitch.solarsim.api.sim.StarSystemHandle,java.lang.String,java.lang.String,double,double)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.sim.CraftHandle,net.notaglitch.solarsim.api.sim.BodyHandle)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.sim.CraftHandle,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.ModId,int,int)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent(net.notaglitch.solarsim.api.sim.GalaxyHandle,net.notaglitch.solarsim.api.sim.EmpireHandle,long)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent(java.lang.String,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent(net.notaglitch.solarsim.api.sim.GalaxyHandle,boolean)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent(net.notaglitch.solarsim.api.sim.GalaxyHandle,net.notaglitch.solarsim.api.sim.EmpireHandle,int)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent(net.notaglitch.solarsim.api.sim.GalaxyHandle,net.notaglitch.solarsim.api.sim.EmpireHandle,int)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,int,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent(net.notaglitch.solarsim.api.sim.StarSystemHandle,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent(java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent(net.notaglitch.solarsim.api.sim.StarSystemHandle,double)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent(net.notaglitch.solarsim.api.sim.GalaxyHandle,net.notaglitch.solarsim.api.sim.EmpireHandle,long,double)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.ModId)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent(net.notaglitch.solarsim.api.sim.EmpireHandle,net.notaglitch.solarsim.api.ModId)
+CTOR|net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent|public net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent(java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.registry.CraftDef|public net.notaglitch.solarsim.api.registry.CraftDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double>,java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double>,net.notaglitch.solarsim.api.ModId,double,double,boolean,java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double>,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.registry.LoreDef|public net.notaglitch.solarsim.api.registry.LoreDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef(java.lang.String,java.lang.String,java.lang.String,java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double>,net.notaglitch.solarsim.api.ModId)
+CTOR|net.notaglitch.solarsim.api.registry.RandomEventDef|public net.notaglitch.solarsim.api.registry.RandomEventDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,double,int,java.util.List<net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef>)
+CTOR|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public net.notaglitch.solarsim.api.registry.ResourceTypeDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,int,java.lang.String,double,double,boolean,double)
+CTOR|net.notaglitch.solarsim.api.registry.RuleDef$Action|public net.notaglitch.solarsim.api.registry.RuleDef$Action(java.lang.String,net.notaglitch.solarsim.api.ModId,double,java.lang.String,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public net.notaglitch.solarsim.api.registry.RuleDef$Condition(int,int,net.notaglitch.solarsim.api.ModId,net.notaglitch.solarsim.api.ModId,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.registry.RuleDef|public net.notaglitch.solarsim.api.registry.RuleDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,net.notaglitch.solarsim.api.registry.RuleDef$Condition,java.util.List<net.notaglitch.solarsim.api.registry.RuleDef$Action>)
+CTOR|net.notaglitch.solarsim.api.registry.SpeciesDef|public net.notaglitch.solarsim.api.registry.SpeciesDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,double,double,double,java.util.Map<java.lang.String, java.lang.Double>,java.util.Map<net.notaglitch.solarsim.api.sim.ModifierKey, java.lang.Double>,java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.String>,int)
+CTOR|net.notaglitch.solarsim.api.registry.TechDef|public net.notaglitch.solarsim.api.registry.TechDef(net.notaglitch.solarsim.api.ModId,java.lang.String,java.lang.String,int,double,java.util.List<net.notaglitch.solarsim.api.ModId>,java.util.Map<net.notaglitch.solarsim.api.sim.ModifierKey, java.lang.Double>,java.util.List<net.notaglitch.solarsim.api.ModId>,java.lang.String)
+CTOR|net.notaglitch.solarsim.api.server.ModHttpResponse|public net.notaglitch.solarsim.api.server.ModHttpResponse(int,java.lang.String,java.util.Map<java.lang.String, java.lang.String>)
+FIELD|net.notaglitch.solarsim.api.ModContext|public static final int net.notaglitch.solarsim.api.ModContext.MIN_PROTOCOL_VERSION
+FIELD|net.notaglitch.solarsim.api.ModContext|public static final java.lang.String net.notaglitch.solarsim.api.ModContext.API_VERSION
+FIELD|net.notaglitch.solarsim.api.ModContext|public static final java.lang.String net.notaglitch.solarsim.api.ModContext.MIN_GAME_VERSION
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.ANDROID
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.DESKTOP
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.IOS
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.SERVER
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.TVOS
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.VITA
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.WII
+FIELD|net.notaglitch.solarsim.api.ModPlatform|public static final net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.XBOX
+FIELD|net.notaglitch.solarsim.api.ModSide|public static final net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModSide.CLIENT
+FIELD|net.notaglitch.solarsim.api.ModSide|public static final net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModSide.SERVER
+FIELD|net.notaglitch.solarsim.api.ModSide|public static final net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModSide.UNIVERSAL
+FIELD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static final net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.BOTTOM_LEFT
+FIELD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static final net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.BOTTOM_RIGHT
+FIELD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static final net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.TOP_CENTER
+FIELD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static final net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.TOP_LEFT
+FIELD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static final net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.TOP_RIGHT
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$ClientStartedEvent|public final net.notaglitch.solarsim.api.client.ClientHandle net.notaglitch.solarsim.api.event.ClientEvents$ClientStartedEvent.client
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent.height
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent.panX
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent.panY
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent.width
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent.zoom
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public final net.notaglitch.solarsim.api.client.ModCanvas net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent.canvas
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent.density
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent.height
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent.width
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|public final net.notaglitch.solarsim.api.client.ModCanvas net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent.canvas
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent|public final boolean net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent.pressed
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent|public final char net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent.keyChar
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent|public final int net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent.keyCode
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.x
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.y
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public final int net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.action
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public final int net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.pointerId
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public static final int net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.ACTION_DOWN
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public static final int net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.ACTION_MOVE
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public static final int net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent.ACTION_UP
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent|public final int net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent.newScreen
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent|public final int net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent.previousScreen
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent.height
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|public final float net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent.width
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|public final int net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent.currentSystemId
+FIELD|net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|public final net.notaglitch.solarsim.api.client.ModCanvas net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent.canvas
+FIELD|net.notaglitch.solarsim.api.event.EventPriority|public static final net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.HIGH
+FIELD|net.notaglitch.solarsim.api.event.EventPriority|public static final net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.HIGHEST
+FIELD|net.notaglitch.solarsim.api.event.EventPriority|public static final net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.LOW
+FIELD|net.notaglitch.solarsim.api.event.EventPriority|public static final net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.LOWEST
+FIELD|net.notaglitch.solarsim.api.event.EventPriority|public static final net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.MONITOR
+FIELD|net.notaglitch.solarsim.api.event.EventPriority|public static final net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.NORMAL
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent.channel
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|public final net.notaglitch.solarsim.api.server.PlayerHandle net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent.sender
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent.commandName
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent.rawInput
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent|public final net.notaglitch.solarsim.api.server.PlayerHandle net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent.sender
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent|public final net.notaglitch.solarsim.api.server.PlayerHandle net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent.player
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent|public final net.notaglitch.solarsim.api.server.ServerHandle net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent.server
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent.reason
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent|public final net.notaglitch.solarsim.api.server.PlayerHandle net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent.player
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent|public final net.notaglitch.solarsim.api.server.ServerHandle net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent.server
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent.accountId
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent.displayName
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent.remoteHint
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|public final java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent.targetName
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|public final net.notaglitch.solarsim.api.server.PlayerHandle net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent.sender
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$ServerStartedEvent|public final net.notaglitch.solarsim.api.server.ServerHandle net.notaglitch.solarsim.api.event.ServerEvents$ServerStartedEvent.server
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$ServerStartingEvent|public final net.notaglitch.solarsim.api.server.ServerHandle net.notaglitch.solarsim.api.event.ServerEvents$ServerStartingEvent.server
+FIELD|net.notaglitch.solarsim.api.event.ServerEvents$ServerStoppingEvent|public final net.notaglitch.solarsim.api.server.ServerHandle net.notaglitch.solarsim.api.event.ServerEvents$ServerStoppingEvent.server
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent|public final long net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent.day
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent|public final net.notaglitch.solarsim.api.sim.ColonyHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent.colony
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent.newOwner
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent.previousOwner
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent|public final net.notaglitch.solarsim.api.sim.ColonyHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent.colony
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent.reason
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent|public final net.notaglitch.solarsim.api.sim.ColonyHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent.colony
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent.owner
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public final double net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent.attackerStrength
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public final double net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent.defenderStrength
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent.attackerName
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent.defenderName
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public final net.notaglitch.solarsim.api.sim.StarSystemHandle net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent.system
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent|public final net.notaglitch.solarsim.api.sim.BodyHandle net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent.body
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent|public final net.notaglitch.solarsim.api.sim.CraftHandle net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent.craft
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent.reason
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent|public final net.notaglitch.solarsim.api.sim.CraftHandle net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent.craft
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|public final int net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent.systemId
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|public final int net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent.targetBodyId
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|public final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent.craftKindId
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent|public final long net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent.day
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent|public final net.notaglitch.solarsim.api.sim.GalaxyHandle net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent.galaxy
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent.empireA
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent.empireB
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent.newState
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent|public final boolean net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent.postGeneration
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent|public final net.notaglitch.solarsim.api.sim.GalaxyHandle net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent.galaxy
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent|public final int net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent.saveSlot
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent.primaryEmpire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent|public final net.notaglitch.solarsim.api.sim.GalaxyHandle net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent.galaxy
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent|public final int net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent.saveSlot
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent.primaryEmpire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent|public final net.notaglitch.solarsim.api.sim.GalaxyHandle net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent.galaxy
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent|public final int net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent.goalIndex
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent.goalName
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent.hazardType
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent|public final net.notaglitch.solarsim.api.sim.StarSystemHandle net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent.system
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent.proposer
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent.target
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent|public final double net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent.severity
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent|public final net.notaglitch.solarsim.api.sim.StarSystemHandle net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent.system
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|public final double net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent.deltaDays
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|public final long net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent.tickNumber
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent.primaryEmpire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|public final net.notaglitch.solarsim.api.sim.GalaxyHandle net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent.galaxy
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent|public final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent.techId
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent|public final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent.techId
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent|public final net.notaglitch.solarsim.api.sim.EmpireHandle net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent.empire
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent.aggressor
+FIELD|net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent|public final java.lang.String net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent.target
+FIELD|net.notaglitch.solarsim.api.net.ModNetwork|public static final int net.notaglitch.solarsim.api.net.ModNetwork.MAX_PACKET_BYTES
+FIELD|net.notaglitch.solarsim.api.registry.RuleDef|public static final java.util.Set<java.lang.String> net.notaglitch.solarsim.api.registry.RuleDef.VALID_ACTIONS
+FIELD|net.notaglitch.solarsim.api.registry.RuleDef|public static final java.util.Set<java.lang.String> net.notaglitch.solarsim.api.registry.RuleDef.VALID_TRIGGERS
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final java.lang.String net.notaglitch.solarsim.api.registry.VanillaIds.NAMESPACE
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_DEFENSE
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_DYSON
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_GATE
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_HARVEST
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_LAB
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_MIRROR
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_RELAY
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_RING
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_STARBASE
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_STARSHIP
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_STATION
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_SURVEY
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.CRAFT_TERRA
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.RES_CREDITS
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.RES_EXOTICS
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.RES_FOOD
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.RES_SCIENCE
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.RES_STRUCTURALS
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.RES_VOLATILES
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.SP_AQUATIC
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.SP_ROBOTIC
+FIELD|net.notaglitch.solarsim.api.registry.VanillaIds|public static final net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.SP_TERRESTRIAL
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.COMBAT_ATTACK_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.COMBAT_DEFENSE_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.CRAFT_COST_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.CRAFT_SPEED_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.CREDITS_INCOME_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.EXOTICS_INCOME_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.FOOD_INCOME_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.LAUNCH_FUEL_COST_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.POPULATION_CAP_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.POPULATION_GROWTH_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.SCIENCE_RATE_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.STRUCTURALS_INCOME_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.UPKEEP_COST_MULT
+FIELD|net.notaglitch.solarsim.api.sim.ModifierKey|public static final net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.VOLATILES_INCOME_MULT
+METHOD|net.notaglitch.solarsim.api.ModDependency|public boolean net.notaglitch.solarsim.api.ModDependency.matches(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModDependency|public boolean net.notaglitch.solarsim.api.ModDependency.optional()
+METHOD|net.notaglitch.solarsim.api.ModDependency|public final boolean net.notaglitch.solarsim.api.ModDependency.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.ModDependency|public final int net.notaglitch.solarsim.api.ModDependency.hashCode()
+METHOD|net.notaglitch.solarsim.api.ModDependency|public final java.lang.String net.notaglitch.solarsim.api.ModDependency.toString()
+METHOD|net.notaglitch.solarsim.api.ModDependency|public java.lang.String net.notaglitch.solarsim.api.ModDependency.id()
+METHOD|net.notaglitch.solarsim.api.ModDependency|public java.lang.String net.notaglitch.solarsim.api.ModDependency.versionRange()
+METHOD|net.notaglitch.solarsim.api.ModId|public boolean net.notaglitch.solarsim.api.ModId.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.ModId|public int net.notaglitch.solarsim.api.ModId.compareTo(net.notaglitch.solarsim.api.ModId)
+METHOD|net.notaglitch.solarsim.api.ModId|public int net.notaglitch.solarsim.api.ModId.hashCode()
+METHOD|net.notaglitch.solarsim.api.ModId|public java.lang.String net.notaglitch.solarsim.api.ModId.namespace()
+METHOD|net.notaglitch.solarsim.api.ModId|public java.lang.String net.notaglitch.solarsim.api.ModId.path()
+METHOD|net.notaglitch.solarsim.api.ModId|public java.lang.String net.notaglitch.solarsim.api.ModId.toString()
+METHOD|net.notaglitch.solarsim.api.ModId|public static boolean net.notaglitch.solarsim.api.ModId.isValid(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModId|public static boolean net.notaglitch.solarsim.api.ModId.isValidNamespace(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModId|public static net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.ModId.of(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModId|public static net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.ModId.of(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModId|public static net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.ModId.parseWithDefaultNamespace(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsAndroid()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsAnyConsoleOrApple()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsDesktop()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsIos()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsPlatform(net.notaglitch.solarsim.api.ModPlatform)
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsServer()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsTvos()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsVita()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsWii()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public boolean net.notaglitch.solarsim.api.ModManifest.supportsXbox()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.apiVersion()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.clientEntrypoint()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.description()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.downloadUrl()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.entrypoint()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.entrypointFor(boolean)
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.id()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.minGameVersion()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.name()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.serverEntrypoint()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.toJson()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.lang.String net.notaglitch.solarsim.api.ModManifest.version()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.util.List<java.lang.String> net.notaglitch.solarsim.api.ModManifest.allowedPackages()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.util.List<java.lang.String> net.notaglitch.solarsim.api.ModManifest.authors()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.util.List<java.lang.String> net.notaglitch.solarsim.api.ModManifest.requestedCapabilities()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.util.List<net.notaglitch.solarsim.api.ModDependency> net.notaglitch.solarsim.api.ModManifest.dependencies()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public java.util.List<net.notaglitch.solarsim.api.ModPlatform> net.notaglitch.solarsim.api.ModManifest.platforms()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModManifest.side()
+METHOD|net.notaglitch.solarsim.api.ModManifest|public static net.notaglitch.solarsim.api.ModManifest net.notaglitch.solarsim.api.ModManifest.fromJson(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public boolean net.notaglitch.solarsim.api.ModPlatform.isConsoleOrApple()
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public boolean net.notaglitch.solarsim.api.ModPlatform.supportsJavaBytecode()
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public java.lang.String net.notaglitch.solarsim.api.ModPlatform.id()
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public static java.util.List<net.notaglitch.solarsim.api.ModPlatform> net.notaglitch.solarsim.api.ModPlatform.allPlatforms()
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public static java.util.List<net.notaglitch.solarsim.api.ModPlatform> net.notaglitch.solarsim.api.ModPlatform.defaultForSide(net.notaglitch.solarsim.api.ModSide)
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public static net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.parse(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public static net.notaglitch.solarsim.api.ModPlatform net.notaglitch.solarsim.api.ModPlatform.valueOf(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModPlatform|public static net.notaglitch.solarsim.api.ModPlatform[] net.notaglitch.solarsim.api.ModPlatform.values()
+METHOD|net.notaglitch.solarsim.api.ModSide|public static net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModSide.parse(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModSide|public static net.notaglitch.solarsim.api.ModSide net.notaglitch.solarsim.api.ModSide.valueOf(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.ModSide|public static net.notaglitch.solarsim.api.ModSide[] net.notaglitch.solarsim.api.ModSide.values()
+METHOD|net.notaglitch.solarsim.api.SolarSimMod|public default void net.notaglitch.solarsim.api.SolarSimMod.onDisable()
+METHOD|net.notaglitch.solarsim.api.SolarSimMod|public default void net.notaglitch.solarsim.api.SolarSimMod.onEnable()
+METHOD|net.notaglitch.solarsim.api.SolarSimMod|public default void net.notaglitch.solarsim.api.SolarSimMod.onUnload()
+METHOD|net.notaglitch.solarsim.api.client.MapOverlayLayer|public default boolean net.notaglitch.solarsim.api.client.MapOverlayLayer.onTapGalaxy(float,float)
+METHOD|net.notaglitch.solarsim.api.client.MapOverlayLayer|public default void net.notaglitch.solarsim.api.client.MapOverlayLayer.renderSystemOverlay(net.notaglitch.solarsim.api.client.ModCanvas,float,float,int)
+METHOD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static net.notaglitch.solarsim.api.client.ModHudWidget$Anchor net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.valueOf(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static net.notaglitch.solarsim.api.client.ModHudWidget$Anchor[] net.notaglitch.solarsim.api.client.ModHudWidget$Anchor.values()
+METHOD|net.notaglitch.solarsim.api.client.ModHudWidget|public default boolean net.notaglitch.solarsim.api.client.ModHudWidget.onTap(float,float,float,float)
+METHOD|net.notaglitch.solarsim.api.client.ModPanel|public default boolean net.notaglitch.solarsim.api.client.ModPanel.onTap(float,float,float,float)
+METHOD|net.notaglitch.solarsim.api.event.CancellableEvent|public boolean net.notaglitch.solarsim.api.event.CancellableEvent.isCancelled()
+METHOD|net.notaglitch.solarsim.api.event.CancellableEvent|public void net.notaglitch.solarsim.api.event.CancellableEvent.cancel()
+METHOD|net.notaglitch.solarsim.api.event.CancellableEvent|public void net.notaglitch.solarsim.api.event.CancellableEvent.setCancelled(boolean)
+METHOD|net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|public float net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent.volume()
+METHOD|net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent.soundId()
+METHOD|net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|public void net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent.setSoundId(net.notaglitch.solarsim.api.ModId)
+METHOD|net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|public void net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent.setVolume(float)
+METHOD|net.notaglitch.solarsim.api.event.EventPriority|public static net.notaglitch.solarsim.api.event.EventPriority net.notaglitch.solarsim.api.event.EventPriority.valueOf(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.event.EventPriority|public static net.notaglitch.solarsim.api.event.EventPriority[] net.notaglitch.solarsim.api.event.EventPriority.values()
+METHOD|net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|public java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent.message()
+METHOD|net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|public void net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent.setMessage(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent.kickReason()
+METHOD|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public void net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent.deny(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|public java.lang.String net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent.message()
+METHOD|net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|public void net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent.setMessage(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static boolean net.notaglitch.solarsim.api.json.ModJson.getBoolean(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,boolean)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static double net.notaglitch.solarsim.api.json.ModJson.getDouble(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,double)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static int net.notaglitch.solarsim.api.json.ModJson.getInt(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,int)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.lang.Object net.notaglitch.solarsim.api.json.ModJson.parse(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.lang.String net.notaglitch.solarsim.api.json.ModJson.getString(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.lang.String net.notaglitch.solarsim.api.json.ModJson.stringify(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.lang.String net.notaglitch.solarsim.api.json.ModJson.stringifyPretty(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.util.List<java.lang.Object> net.notaglitch.solarsim.api.json.ModJson.getArray(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.util.List<java.lang.Object> net.notaglitch.solarsim.api.json.ModJson.parseArray(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.util.List<java.lang.String> net.notaglitch.solarsim.api.json.ModJson.getStringList(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.util.Map<java.lang.String, java.lang.Object> net.notaglitch.solarsim.api.json.ModJson.getObject(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.util.Map<java.lang.String, java.lang.Object> net.notaglitch.solarsim.api.json.ModJson.objectOf()
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static java.util.Map<java.lang.String, java.lang.Object> net.notaglitch.solarsim.api.json.ModJson.parseObject(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.json.ModJson|public static long net.notaglitch.solarsim.api.json.ModJson.getLong(java.util.Map<java.lang.String, java.lang.Object>,java.lang.String,long)
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public boolean net.notaglitch.solarsim.api.registry.CraftDef.orbitalStation()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public double net.notaglitch.solarsim.api.registry.CraftDef.hull()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public double net.notaglitch.solarsim.api.registry.CraftDef.speed()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public final boolean net.notaglitch.solarsim.api.registry.CraftDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public final int net.notaglitch.solarsim.api.registry.CraftDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public final java.lang.String net.notaglitch.solarsim.api.registry.CraftDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public java.lang.String net.notaglitch.solarsim.api.registry.CraftDef.description()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public java.lang.String net.notaglitch.solarsim.api.registry.CraftDef.iconPath()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public java.lang.String net.notaglitch.solarsim.api.registry.CraftDef.name()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double> net.notaglitch.solarsim.api.registry.CraftDef.buildCosts()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double> net.notaglitch.solarsim.api.registry.CraftDef.dailyProduction()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double> net.notaglitch.solarsim.api.registry.CraftDef.dailyUpkeep()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.CraftDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.CraftDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.CraftDef.requiredTech()
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public final boolean net.notaglitch.solarsim.api.registry.LoreDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public final int net.notaglitch.solarsim.api.registry.LoreDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public final java.lang.String net.notaglitch.solarsim.api.registry.LoreDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public java.lang.String net.notaglitch.solarsim.api.registry.LoreDef.body()
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public java.lang.String net.notaglitch.solarsim.api.registry.LoreDef.category()
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public java.lang.String net.notaglitch.solarsim.api.registry.LoreDef.title()
+METHOD|net.notaglitch.solarsim.api.registry.LoreDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.LoreDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public final boolean net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public final int net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public final java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.label()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.outcomeText()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.Double> net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.resourceDeltas()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef.unlockTech()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public double net.notaglitch.solarsim.api.registry.RandomEventDef.weight()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public final boolean net.notaglitch.solarsim.api.registry.RandomEventDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public final int net.notaglitch.solarsim.api.registry.RandomEventDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public final java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public int net.notaglitch.solarsim.api.registry.RandomEventDef.minDay()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef.body()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public java.lang.String net.notaglitch.solarsim.api.registry.RandomEventDef.title()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public java.util.List<net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef> net.notaglitch.solarsim.api.registry.RandomEventDef.choices()
+METHOD|net.notaglitch.solarsim.api.registry.RandomEventDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.RandomEventDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static int net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseColor(java.lang.String,int)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.CraftDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseCraft(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.LoreDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseLore(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.RandomEventDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseRandomEvent(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.ResourceTypeDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseResource(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.RuleDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseRule(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.SpeciesDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseSpecies(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public static net.notaglitch.solarsim.api.registry.TechDef net.notaglitch.solarsim.api.registry.RegistryJsonLoader.parseTech(java.lang.String,java.lang.String)
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public boolean net.notaglitch.solarsim.api.registry.ResourceTypeDef.hudVisible()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public double net.notaglitch.solarsim.api.registry.ResourceTypeDef.defaultDailyPerColony()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public double net.notaglitch.solarsim.api.registry.ResourceTypeDef.startingAmount()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public double net.notaglitch.solarsim.api.registry.ResourceTypeDef.tradeBaseValue()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public final boolean net.notaglitch.solarsim.api.registry.ResourceTypeDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public final int net.notaglitch.solarsim.api.registry.ResourceTypeDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public final java.lang.String net.notaglitch.solarsim.api.registry.ResourceTypeDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public int net.notaglitch.solarsim.api.registry.ResourceTypeDef.argbColor()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public java.lang.String net.notaglitch.solarsim.api.registry.ResourceTypeDef.displayName()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public java.lang.String net.notaglitch.solarsim.api.registry.ResourceTypeDef.iconPath()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public java.lang.String net.notaglitch.solarsim.api.registry.ResourceTypeDef.shortCode()
+METHOD|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.ResourceTypeDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public double net.notaglitch.solarsim.api.registry.RuleDef$Action.amount()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public final boolean net.notaglitch.solarsim.api.registry.RuleDef$Action.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public final int net.notaglitch.solarsim.api.registry.RuleDef$Action.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public final java.lang.String net.notaglitch.solarsim.api.registry.RuleDef$Action.toString()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public java.lang.String net.notaglitch.solarsim.api.registry.RuleDef$Action.message()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public java.lang.String net.notaglitch.solarsim.api.registry.RuleDef$Action.modifierKey()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public java.lang.String net.notaglitch.solarsim.api.registry.RuleDef$Action.type()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Action|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.RuleDef$Action.targetId()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public final boolean net.notaglitch.solarsim.api.registry.RuleDef$Condition.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public final int net.notaglitch.solarsim.api.registry.RuleDef$Condition.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public final java.lang.String net.notaglitch.solarsim.api.registry.RuleDef$Condition.toString()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public int net.notaglitch.solarsim.api.registry.RuleDef$Condition.everyDays()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public int net.notaglitch.solarsim.api.registry.RuleDef$Condition.minDay()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public java.lang.String net.notaglitch.solarsim.api.registry.RuleDef$Condition.speciesId()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.RuleDef$Condition.craftId()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.RuleDef$Condition.techId()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public final boolean net.notaglitch.solarsim.api.registry.RuleDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public final int net.notaglitch.solarsim.api.registry.RuleDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public final java.lang.String net.notaglitch.solarsim.api.registry.RuleDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public java.lang.String net.notaglitch.solarsim.api.registry.RuleDef.name()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public java.lang.String net.notaglitch.solarsim.api.registry.RuleDef.trigger()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public java.util.List<net.notaglitch.solarsim.api.registry.RuleDef$Action> net.notaglitch.solarsim.api.registry.RuleDef.actions()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.RuleDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.RuleDef|public net.notaglitch.solarsim.api.registry.RuleDef$Condition net.notaglitch.solarsim.api.registry.RuleDef.condition()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public double net.notaglitch.solarsim.api.registry.SpeciesDef.landFit()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public double net.notaglitch.solarsim.api.registry.SpeciesDef.oceanFit()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public double net.notaglitch.solarsim.api.registry.SpeciesDef.rockFit()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public final boolean net.notaglitch.solarsim.api.registry.SpeciesDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public final int net.notaglitch.solarsim.api.registry.SpeciesDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public final java.lang.String net.notaglitch.solarsim.api.registry.SpeciesDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public int net.notaglitch.solarsim.api.registry.SpeciesDef.accentArgb()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public java.lang.String net.notaglitch.solarsim.api.registry.SpeciesDef.description()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public java.lang.String net.notaglitch.solarsim.api.registry.SpeciesDef.name()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public java.util.Map<java.lang.String, java.lang.Double> net.notaglitch.solarsim.api.registry.SpeciesDef.worldTypeFit()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public java.util.Map<net.notaglitch.solarsim.api.ModId, java.lang.String> net.notaglitch.solarsim.api.registry.SpeciesDef.resourceNameOverrides()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public java.util.Map<net.notaglitch.solarsim.api.sim.ModifierKey, java.lang.Double> net.notaglitch.solarsim.api.registry.SpeciesDef.passiveModifiers()
+METHOD|net.notaglitch.solarsim.api.registry.SpeciesDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.SpeciesDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public double net.notaglitch.solarsim.api.registry.TechDef.scienceCost()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public final boolean net.notaglitch.solarsim.api.registry.TechDef.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public final int net.notaglitch.solarsim.api.registry.TechDef.hashCode()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public final java.lang.String net.notaglitch.solarsim.api.registry.TechDef.toString()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public int net.notaglitch.solarsim.api.registry.TechDef.era()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public java.lang.String net.notaglitch.solarsim.api.registry.TechDef.description()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public java.lang.String net.notaglitch.solarsim.api.registry.TechDef.iconPath()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public java.lang.String net.notaglitch.solarsim.api.registry.TechDef.name()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public java.util.List<net.notaglitch.solarsim.api.ModId> net.notaglitch.solarsim.api.registry.TechDef.prerequisites()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public java.util.List<net.notaglitch.solarsim.api.ModId> net.notaglitch.solarsim.api.registry.TechDef.unlocksCraft()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public java.util.Map<net.notaglitch.solarsim.api.sim.ModifierKey, java.lang.Double> net.notaglitch.solarsim.api.registry.TechDef.modifiers()
+METHOD|net.notaglitch.solarsim.api.registry.TechDef|public net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.TechDef.id()
+METHOD|net.notaglitch.solarsim.api.registry.VanillaIds|public static int net.notaglitch.solarsim.api.registry.VanillaIds.resourceIndex(net.notaglitch.solarsim.api.ModId)
+METHOD|net.notaglitch.solarsim.api.registry.VanillaIds|public static int net.notaglitch.solarsim.api.registry.VanillaIds.speciesIndex(net.notaglitch.solarsim.api.ModId)
+METHOD|net.notaglitch.solarsim.api.registry.VanillaIds|public static net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.resourceByIndex(int)
+METHOD|net.notaglitch.solarsim.api.registry.VanillaIds|public static net.notaglitch.solarsim.api.ModId net.notaglitch.solarsim.api.registry.VanillaIds.speciesByIndex(int)
+METHOD|net.notaglitch.solarsim.api.server.CommandRegistry|public default void net.notaglitch.solarsim.api.server.CommandRegistry.register(java.lang.String,java.lang.String,net.notaglitch.solarsim.api.server.CommandHandler)
+METHOD|net.notaglitch.solarsim.api.server.CommandRegistry|public default void net.notaglitch.solarsim.api.server.CommandRegistry.registerOperator(java.lang.String,java.lang.String,java.lang.String,net.notaglitch.solarsim.api.server.CommandHandler)
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public boolean net.notaglitch.solarsim.api.server.ModHttpResponse.isSuccess()
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public final boolean net.notaglitch.solarsim.api.server.ModHttpResponse.equals(java.lang.Object)
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public final int net.notaglitch.solarsim.api.server.ModHttpResponse.hashCode()
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public final java.lang.String net.notaglitch.solarsim.api.server.ModHttpResponse.toString()
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public int net.notaglitch.solarsim.api.server.ModHttpResponse.statusCode()
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public java.lang.String net.notaglitch.solarsim.api.server.ModHttpResponse.body()
+METHOD|net.notaglitch.solarsim.api.server.ModHttpResponse|public java.util.Map<java.lang.String, java.lang.String> net.notaglitch.solarsim.api.server.ModHttpResponse.headers()
+METHOD|net.notaglitch.solarsim.api.sim.ModifierKey|public static net.notaglitch.solarsim.api.sim.ModifierKey net.notaglitch.solarsim.api.sim.ModifierKey.valueOf(java.lang.String)
+METHOD|net.notaglitch.solarsim.api.sim.ModifierKey|public static net.notaglitch.solarsim.api.sim.ModifierKey[] net.notaglitch.solarsim.api.sim.ModifierKey.values()
+TYPE|net.notaglitch.solarsim.api.ModContext|public abstract interface net.notaglitch.solarsim.api.ModContext||
+TYPE|net.notaglitch.solarsim.api.ModDependency|public final record net.notaglitch.solarsim.api.ModDependency|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.ModId|public final class net.notaglitch.solarsim.api.ModId|java.lang.Object|java.lang.Comparable<net.notaglitch.solarsim.api.ModId>
+TYPE|net.notaglitch.solarsim.api.ModLogger|public abstract interface net.notaglitch.solarsim.api.ModLogger||
+TYPE|net.notaglitch.solarsim.api.ModManifest|public final class net.notaglitch.solarsim.api.ModManifest|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.ModPlatform|public final enum net.notaglitch.solarsim.api.ModPlatform|java.lang.Enum<net.notaglitch.solarsim.api.ModPlatform>|
+TYPE|net.notaglitch.solarsim.api.ModSide|public final enum net.notaglitch.solarsim.api.ModSide|java.lang.Enum<net.notaglitch.solarsim.api.ModSide>|
+TYPE|net.notaglitch.solarsim.api.SolarSimMod|public abstract interface net.notaglitch.solarsim.api.SolarSimMod||
+TYPE|net.notaglitch.solarsim.api.client.ClientHandle|public abstract interface net.notaglitch.solarsim.api.client.ClientHandle||
+TYPE|net.notaglitch.solarsim.api.client.MapOverlayLayer|public abstract interface net.notaglitch.solarsim.api.client.MapOverlayLayer||
+TYPE|net.notaglitch.solarsim.api.client.ModActionButton|public abstract interface net.notaglitch.solarsim.api.client.ModActionButton||
+TYPE|net.notaglitch.solarsim.api.client.ModAssets|public abstract interface net.notaglitch.solarsim.api.client.ModAssets||
+TYPE|net.notaglitch.solarsim.api.client.ModAudio|public abstract interface net.notaglitch.solarsim.api.client.ModAudio||
+TYPE|net.notaglitch.solarsim.api.client.ModCanvas|public abstract interface net.notaglitch.solarsim.api.client.ModCanvas||
+TYPE|net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|public static final enum net.notaglitch.solarsim.api.client.ModHudWidget$Anchor|java.lang.Enum<net.notaglitch.solarsim.api.client.ModHudWidget$Anchor>|
+TYPE|net.notaglitch.solarsim.api.client.ModHudWidget|public abstract interface net.notaglitch.solarsim.api.client.ModHudWidget||
+TYPE|net.notaglitch.solarsim.api.client.ModPanel|public abstract interface net.notaglitch.solarsim.api.client.ModPanel||
+TYPE|net.notaglitch.solarsim.api.client.ModUi|public abstract interface net.notaglitch.solarsim.api.client.ModUi||
+TYPE|net.notaglitch.solarsim.api.event.CancellableEvent|public abstract class net.notaglitch.solarsim.api.event.CancellableEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$ClientStartedEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$ClientStartedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$GalaxyMapRenderEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$HudRenderEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$InputKeyEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$InputPointerEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$ScreenChangedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$SoundPlayEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|public static final class net.notaglitch.solarsim.api.event.ClientEvents$WorldRenderEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ClientEvents|public final class net.notaglitch.solarsim.api.event.ClientEvents|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.event.EventBus|public abstract interface net.notaglitch.solarsim.api.event.EventBus||
+TYPE|net.notaglitch.solarsim.api.event.EventPriority|public final enum net.notaglitch.solarsim.api.event.EventPriority|java.lang.Enum<net.notaglitch.solarsim.api.event.EventPriority>|
+TYPE|net.notaglitch.solarsim.api.event.Event|public abstract class net.notaglitch.solarsim.api.event.Event|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$ChatMessageEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$CommandExecuteEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$PlayerJoinEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$PlayerLeaveEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$PlayerPreJoinEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$PrivateMessageEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$ServerStartedEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$ServerStartedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$ServerStartingEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$ServerStartingEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents$ServerStoppingEvent|public static final class net.notaglitch.solarsim.api.event.ServerEvents$ServerStoppingEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.ServerEvents|public final class net.notaglitch.solarsim.api.event.ServerEvents|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$AscensionVictoryEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$ColonyCapturedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$ColonyFoundedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$ColonyLostEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$CombatClashEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$CraftArrivedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$CraftDestroyedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$CraftLaunchedEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$DayElapsedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$DiplomacyChangedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyCreateEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$GalaxyLoadedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$GalaxySavingEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$GoalCompletedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$HazardTriggeredEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$PeaceProposedEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$PirateRaidEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$SimulationTickEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchStartEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$TechResearchedEvent|net.notaglitch.solarsim.api.event.Event|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent|public static final class net.notaglitch.solarsim.api.event.SimulationEvents$WarDeclaredEvent|net.notaglitch.solarsim.api.event.CancellableEvent|
+TYPE|net.notaglitch.solarsim.api.event.SimulationEvents|public final class net.notaglitch.solarsim.api.event.SimulationEvents|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.event.SubscribeEvent|public abstract @interface net.notaglitch.solarsim.api.event.SubscribeEvent||java.lang.annotation.Annotation
+TYPE|net.notaglitch.solarsim.api.json.ModJson|public final class net.notaglitch.solarsim.api.json.ModJson|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.net.ModNetwork|public abstract interface net.notaglitch.solarsim.api.net.ModNetwork||
+TYPE|net.notaglitch.solarsim.api.net.ModPacketHandler|public abstract interface net.notaglitch.solarsim.api.net.ModPacketHandler||
+TYPE|net.notaglitch.solarsim.api.registry.ContentRegistries|public abstract interface net.notaglitch.solarsim.api.registry.ContentRegistries||
+TYPE|net.notaglitch.solarsim.api.registry.CraftDef|public final record net.notaglitch.solarsim.api.registry.CraftDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.LoreDef|public final record net.notaglitch.solarsim.api.registry.LoreDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|public static final record net.notaglitch.solarsim.api.registry.RandomEventDef$EventChoiceDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.RandomEventDef|public final record net.notaglitch.solarsim.api.registry.RandomEventDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.RegistryJsonLoader|public final class net.notaglitch.solarsim.api.registry.RegistryJsonLoader|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.registry.Registry|public abstract interface net.notaglitch.solarsim.api.registry.Registry<T>||
+TYPE|net.notaglitch.solarsim.api.registry.ResourceTypeDef|public final record net.notaglitch.solarsim.api.registry.ResourceTypeDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.RuleDef$Action|public static final record net.notaglitch.solarsim.api.registry.RuleDef$Action|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.RuleDef$Condition|public static final record net.notaglitch.solarsim.api.registry.RuleDef$Condition|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.RuleDef|public final record net.notaglitch.solarsim.api.registry.RuleDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.SpeciesDef|public final record net.notaglitch.solarsim.api.registry.SpeciesDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.TechDef|public final record net.notaglitch.solarsim.api.registry.TechDef|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.registry.VanillaIds|public final class net.notaglitch.solarsim.api.registry.VanillaIds|java.lang.Object|
+TYPE|net.notaglitch.solarsim.api.scheduler.ModScheduler|public abstract interface net.notaglitch.solarsim.api.scheduler.ModScheduler||
+TYPE|net.notaglitch.solarsim.api.scheduler.ScheduledTask|public abstract interface net.notaglitch.solarsim.api.scheduler.ScheduledTask||
+TYPE|net.notaglitch.solarsim.api.server.CommandContext|public abstract interface net.notaglitch.solarsim.api.server.CommandContext||
+TYPE|net.notaglitch.solarsim.api.server.CommandHandler|public abstract interface net.notaglitch.solarsim.api.server.CommandHandler||
+TYPE|net.notaglitch.solarsim.api.server.CommandRegistry|public abstract interface net.notaglitch.solarsim.api.server.CommandRegistry||
+TYPE|net.notaglitch.solarsim.api.server.Command|public abstract @interface net.notaglitch.solarsim.api.server.Command||java.lang.annotation.Annotation
+TYPE|net.notaglitch.solarsim.api.server.ModHttpClient|public abstract interface net.notaglitch.solarsim.api.server.ModHttpClient||
+TYPE|net.notaglitch.solarsim.api.server.ModHttpResponse|public final record net.notaglitch.solarsim.api.server.ModHttpResponse|java.lang.Record|
+TYPE|net.notaglitch.solarsim.api.server.PlayerHandle|public abstract interface net.notaglitch.solarsim.api.server.PlayerHandle||
+TYPE|net.notaglitch.solarsim.api.server.ServerHandle|public abstract interface net.notaglitch.solarsim.api.server.ServerHandle||
+TYPE|net.notaglitch.solarsim.api.sim.BodyHandle|public abstract interface net.notaglitch.solarsim.api.sim.BodyHandle||
+TYPE|net.notaglitch.solarsim.api.sim.ColonyHandle|public abstract interface net.notaglitch.solarsim.api.sim.ColonyHandle||
+TYPE|net.notaglitch.solarsim.api.sim.CraftHandle|public abstract interface net.notaglitch.solarsim.api.sim.CraftHandle||
+TYPE|net.notaglitch.solarsim.api.sim.EmpireHandle|public abstract interface net.notaglitch.solarsim.api.sim.EmpireHandle||
+TYPE|net.notaglitch.solarsim.api.sim.GalaxyHandle|public abstract interface net.notaglitch.solarsim.api.sim.GalaxyHandle||
+TYPE|net.notaglitch.solarsim.api.sim.ModifierKey|public final enum net.notaglitch.solarsim.api.sim.ModifierKey|java.lang.Enum<net.notaglitch.solarsim.api.sim.ModifierKey>|
+TYPE|net.notaglitch.solarsim.api.sim.StarSystemHandle|public abstract interface net.notaglitch.solarsim.api.sim.StarSystemHandle||
+TYPE|net.notaglitch.solarsim.api.storage.ModStorage|public abstract interface net.notaglitch.solarsim.api.storage.ModStorage||

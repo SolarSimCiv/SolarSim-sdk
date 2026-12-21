@@ -6,6 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import worker from "../src/worker.js";
+import { DOC_SECTIONS } from "../public/docs-data.js";
 import { createDocsPlutoApp } from "../src/server-pluto.mjs";
 
 test("docs worker serves health, search index, and security headers", async () => {
@@ -23,7 +24,8 @@ test("docs worker serves health, search index, and security headers", async () =
   const idx = await worker.fetch(new Request("https://docs.solarsim.fun/api/search-index.json"), {});
   assert.equal(idx.status, 200);
   const body = await idx.json();
-  assert.equal(body.sections.length, 18);
+  assert.deepEqual(body.sections.map(s => s.id), DOC_SECTIONS.map(s => s.id));
+  assert.equal(new Set(body.sections.map(s => s.id)).size, body.sections.length);
   assert.ok(body.sections.some((s) => s.id === "events"));
   assert.ok(body.sections.some((s) => s.id === "client-ui-audio"));
   assert.ok(body.sections.some((s) => s.id === "registry-resources"));

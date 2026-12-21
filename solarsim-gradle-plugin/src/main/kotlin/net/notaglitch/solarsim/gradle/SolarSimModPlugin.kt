@@ -80,6 +80,8 @@ class SolarSimModPlugin : Plugin<Project> {
             resourceDirs.from(mainSourceSet.resources.srcDirs)
             modId.set(ext.modId)
             allowedPackages.set(ext.allowedPackages)
+            platforms.set(ext.platforms)
+            side.set(ext.side)
         }
 
         val compileModDex = project.tasks.register("compileModDex", CompileModDexTask::class.java) {

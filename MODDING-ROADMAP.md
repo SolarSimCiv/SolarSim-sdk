@@ -1,0 +1,87 @@
+# Comprehensive modding roadmap — SDK v0.2.0
+
+The aim is a stable extension architecture that lets authors augment or replace
+the game itself, from content-only packs to total conversions, without editing the
+game source. It applies to desktop, Android, dedicated server, and the supported
+Apple/console clients subject to their runtime and distribution constraints.
+
+The public roadmap at https://docs.solarsim.fun/roadmap.html is the progress
+source of truth. Maintain its acceptance checklist in
+`docs-site/public/roadmap-data.js`. Each check has one status:
+released, verified (local tests, not released), partial, or planned. The nav
+and detailed roadmap compute the percentages directly from that file. Do not
+advance a check based on an API declaration alone: verify its actual consumer
+and behavior, and change verified to released only after publication.
+
+## Implementation sequence
+
+1. Complete the existing declarative pipeline. Finish custom craft simulation
+   and persistence, tech tree display/asset hooks, and remaining content
+   registries. Retest Antimatter Frontier from installation through gameplay.
+2. Define stable, versioned extension contracts. Namespaced registry identifiers,
+   explicit replacement/patch permissions, dependency resolution, deterministic
+   ordering, graceful fallback, save migrations, and ownership are required.
+   Migrate vanilla definitions and gameplay consumers onto these contracts.
+3. Build UI and asset extension layers. Add screen registration, replacement,
+   input mappings, layout and accessibility, localization, ship/tech/UI assets,
+   rendering/audio lifecycles, cache budgets, and unload cleanup.
+4. Extend simulation systems and world/AI providers. Define before/after and
+   approved replacement hooks for the simulation, world generation, NPC AI,
+   gameplay modes, physics, resources, colonies, combat, diplomacy and logistics.
+   Keep deterministic behavior and make mods composable.
+5. Design multiplayer parity with authoritative server actions, schema/version
+   negotiation, mod hashes, capability/permission manifests, deterministic
+   replicated state, client-only visual changes, and verified session lifecycle.
+6. Implement a portable runtime with explicit capabilities on non-JVM platforms.
+   Select the runtime after a feasibility spike for iOS/tvOS, consoles and
+   platform distribution restrictions. Keep portable data and behavior separate
+   from optional platform-specific extensions; fail safely when unsupported.
+7. Finish sample mods, performance and security tests, documentation, IDE/Gradle
+   templates, SDK/game version pairing, platform CI and actual device testing.
+   Publish only when each supported capability is demonstrated end to end.
+
+## Release gate
+
+Use automated tests plus real in-game/device validation for each claimed
+capability. Never transfer executable or privileged mod code silently from a
+server. Preserve server authority, safe unload, save compatibility and
+resource limits. Do not claim every platform supports a capability until it
+has passed appropriate tests. Store deployment evidence alongside the
+checklist update. The temporary navigation widget may be removed once the
+roadmap is complete.
+
+
+### Content integration update (2026-12-20)
+- Strategic mod craft now build at the home spaceport, launch, travel known hyperlanes, consume upkeep and produce resources, and persist by namespaced ID. Disabled mods retain dormant instances. Native orbital craft and combat still need integration.
+- Mod research is grouped by namespace, supports unlocks and bounded PNG icons, with spiral atlas integration still outstanding.
+- Vanilla technology and craft definitions are visible in the registry; vanilla craft base costs consult it. Mod registration rejects duplicate and foreign IDs. Vanilla IDs are reserved; explicit opt-in overrides remain future work. Legacy tech ordinals, special mechanics and save format are unchanged.
+
+### Native craft, atlas and controlled override follow-up (2026-12-20)
+- A launched mod craft now owns a native orbital body via a persisted instance ID. Transit removes the body and reattaches it on arrival; collisions and world loss remove the matching mod state. Disabled mods retain their strategic instance but do not spawn a body until re-enabled.
+- Optional craft JSON field `combat.attackPower` (0 to 1000, default 0) is an experimental battle-front power contribution. Hull loss scales with the participating craft's share of the enemy attack; civilian craft remain unarmed. A reference fleet hull is 100 hull units. No custom weapon geometry or projectile system yet.
+- Mod technologies appear as selectable outer-branch atlas nodes with prerequisite lanes, state colors, PNG artwork and a research control. The ordinary research list remains available.
+- Experimental cost-only override proposals: `data/overrides/craft/*.json` may specify `target` (an existing solarsim craft ID) and `buildCosts` (vanilla credit, food, structural, volatile or exotic resource IDs). Proposals are inert by default. Trusted game code must explicitly grant each mod/target using approveCraftCosts; one grant per target, no implicit last-mod-wins behavior; revoke or deactivate restores the base costs. Persistent per-world consent UI and other override types remain to be implemented.
+- Native craft gameplay is locally tested on desktop and the Java server; Android compilation is checked. Multiplayer mod-specific authority and other platform builds/device testing remain separate acceptance gates. New combat and override contracts are development-only until SDK/game release.
+### Save-scoped override permission follow-up (2026-12-20)
+- Development-only: craft construction costs and vanilla technology science costs consult explicit civilization-save grants. Proposals are inert by default. The host can approve or revoke them in the civilization mod overrides section; one grant per target and type, bound to the proposing mod ID and SHA-256 of its JSON. A changed or unloaded proposal does not take effect; stale grants can be revoked. Existing saves start with no grants.
+- Technology cost format: `data/overrides/tech/*.json` with `target` (existing vanilla technology ID) and `scienceCost` (finite, 0–1e9). Research timing, unlocks and other mechanics remain unchanged.
+- This is civilization-save scope, not a universal server-wide rule. Dedicated server administration and remaining hardcoded systems are still pending.
+
+### Additional registry-backed engine properties (development)
+A declarative mod can submit a proposal in `data/overrides/<category>/*.json`:
+```json
+{"target":"solarsim:farm","properties":{"creditsPerLevel":20,"outputMultiplier":1.5}}
+```
+Supported property sets:
+- building: `solarsim:farm`, `solarsim:mine`; creditsPerLevel, structuralsPerLevel (0..1e9); outputMultiplier and upkeepMultiplier (0..100). Level scaling, tech unlocks and construction material requirements remain intact.
+- resource: vanilla resource IDs, colonyOutputMultiplier (0..100). Changes colony production before accounting, local storage, extraction and depletion; it does not change event rewards or every non-colony source.
+- economy: Food, Structurals, Volatiles, Exotics; tradeMultiplier (0.01..100). Changes merchant and market quotes without rewriting saved price history.
+- species: vanilla species IDs, oceanFit, landFit, rockFit, and world_rocky, world_desert, world_ocean, world_terran, world_ice, world_lava, world_toxic, world_gas, world_ice_giant, world_comet, world_bio (0..1). Changes population habitability; settlement eligibility, native species mechanics and NPC allocation rules are separate.
+
+One mod can be granted per category and target. Existing saves use the unmodified defaults. Proposals are fingerprint-bound, conflicts are rejected, and revocation or unloading restores defaults. Save-local consent applies in singleplayer/shared host games. Dedicated hosts instead use a persistent administrator policy, applied to all civilizations:
+```
+mods override list
+mods override approve <modId> <category|target> <sha256>
+mods override revoke <category|target>
+```
+Use the exact proposal key and fingerprint shown in list (craft_cost and tech_cost are also valid categories). A stale grant requires explicit revocation and approval. Dedicated multiplayer client prediction, platform parity, full building/content registry coverage and custom behavior are still separate acceptance gates.

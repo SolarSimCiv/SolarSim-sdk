@@ -100,6 +100,8 @@ abstract class VerifyModSandboxTask : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resourceDirs: ConfigurableFileCollection
     @get:Input @get:Optional abstract val modId: Property<String>
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
+    @get:Input @get:Optional abstract val platforms: ListProperty<String>
+    @get:Input @get:Optional abstract val side: Property<String>
 
     @TaskAction
     fun verify() {
@@ -124,7 +126,12 @@ abstract class VerifyModSandboxTask : DefaultTask() {
 
         val ns = modId.orNull?.takeIf { it.isNotBlank() } ?: "mod"
         var rulesChecked = 0
+        var dataJsonCount = 0
         for (resDir in resourceDirs.files) {
+            val dataDir = File(resDir, "data")
+            if (dataDir.isDirectory) {
+                dataDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { _ -> dataJsonCount++ }
+            }
             val rulesDir = File(resDir, "data/rules")
             if (!rulesDir.isDirectory) continue
             rulesDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { rf ->
@@ -135,6 +142,21 @@ abstract class VerifyModSandboxTask : DefaultTask() {
                     throw GradleException("Invalid declarative rule file '${rf.relativeTo(resDir).invariantSeparatorsPath}': ${e.message}", e)
                 }
             }
+        }
+        val rawPlatforms = platforms.orNull?.filter { it.isNotBlank() } ?: emptyList()
+        val parsedSide = side.orNull?.takeIf { it.isNotBlank() }?.let(ModSide::parse) ?: ModSide.UNIVERSAL
+        val parsedPlatforms = if (rawPlatforms.isEmpty()) {
+            ModPlatform.defaultForSide(parsedSide)
+        } else {
+            rawPlatforms.map { ModPlatform.parse(it) }
+        }
+        val nativeTargets = parsedPlatforms.filter { it.isConsoleOrApple() }
+        if (nativeTargets.isNotEmpty() && dataJsonCount == 0) {
+            throw GradleException(
+                "Platforms ${nativeTargets.joinToString { it.id() }} cannot run JVM/DEX bytecode. " +
+                    "Add hybrid JSON under src/main/resources/data/ (resources, techs, craft, species, events, lore, or rules) " +
+                    "or drop those platforms from solarsim { platforms }."
+            )
         }
         logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s) and $rulesChecked rule file(s) with 0 violations.")
     }

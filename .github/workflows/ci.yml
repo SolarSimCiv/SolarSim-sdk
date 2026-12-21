@@ -95,7 +95,7 @@ jobs:
 
       - name: Test docs-site
         working-directory: docs-site
-        run: node --test test/docs.test.mjs
+        run: npm test
 
       - name: Test mods-platform
         working-directory: mods-platform
