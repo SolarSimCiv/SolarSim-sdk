@@ -34,8 +34,9 @@ export const DOC_SECTIONS = [
     title: "Quick Start & Project Setup",
     summary: "Everything you need to create, build, sandbox-verify, DEX-compile, and run your first SolarSim Civ mod across JVM, Android and native console targets.",
     body: `
-<p>The <strong>SolarSim Modding SDK</strong> lets you write a single <strong>Java 17</strong> mod that compiles into a universal <code>.ssmod</code> archive (JVM <code>.class</code> + Android <code>classes.dex</code>) targeting <strong>SolarSim Civ <code>0.8.8c8.6+</code></strong> (<code>Net.PROTO = 78</code>) across <strong>Android</strong> (API 21–36), <strong>Desktop</strong> (Windows/JVM), and <strong>Dedicated Servers</strong> — with <strong>zero Android SDK required</strong>.</p>
-<div class="callout"><strong>First Moddable Release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>). Older game versions cannot load mods or participate in temporary server-to-client mod pushes.</div>
+<p>The <strong>SolarSim Modding SDK</strong> packages a hybrid <code>.ssmod</code>: declarative JSON (and assets) for every advertised platform, plus optional Java 17 bytecode (JVM <code>.class</code> + Android <code>classes.dex</code>) for Android, Desktop, and Dedicated Server — with <strong>zero Android SDK required</strong>.</p>
+<div class="callout"><strong>Public release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) and SDK <code>0.1.0-0.8.8c8.6</code> on the CDN. Older game versions cannot load mods.</div>
+<div class="callout"><strong>In development (this checkout):</strong> SDK <code>0.1.1-0.8.8c8.7-snapshot1</code> targets Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>). The New Project wizard only lists that snapshot until the next one ships the same hybrid loader. CDN Downloads stay on 0.1.0 until this SDK is published.</div>
 <p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
   <li><strong>JDK 17+</strong> (JDK 21 recommended for the IntelliJ plugin; compiled mod bytecode always targets Java 17).</li>
@@ -45,9 +46,9 @@ export const DOC_SECTIONS = [
 </ul>
 <h3>Option 1: IntelliJ IDEA / Android Studio Plugin</h3>
 <ol>
-  <li>Download <code>solarsim-intellij-plugin-0.1.0-0.8.8c8.6.zip</code> and install via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
+  <li>For the published SDK, install the ZIP from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a>. For this in-development 0.1.1 checkout, run <code>:solarsim-intellij-plugin:buildPlugin</code> and install the ZIP from <code>solarsim-intellij-plugin/build/distributions/</code> via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
   <li>Open <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
-  <li>Enter Mod Name, lowercase Mod ID, package group, version, <code>minGameVersion</code> (<code>0.8.8c8.6</code>), target side (<code>universal</code>, <code>server</code>, or <code>client</code>), and check compatible platforms (see <a href="#multiplatform">all eight platform IDs</a>; check your installed SDK plugin version for available selections).</li>
+  <li>Pick <strong>game version</strong> (currently only <code>0.8.8c8.7-snapshot1</code> — the first hybrid JSON loader), <strong>target side</strong> (universal / client / dedicated server), and a <strong>platform preset</strong> (all 8, JVM+Android, consoles &amp; Apple, or custom checkboxes). The wizard always writes a hybrid JSON pack under <code>data/</code>; Java is optional and skipped on TeaVM consoles.</li>
   <li>Run <code>buildMod</code> or use the <strong>SolarSim Mods</strong> tool window to launch a Dev Server, launch Desktop, or push to Android via ADB.</li>
 </ol>
 <h3>Option 2: Gradle Project Setup</h3>
@@ -70,7 +71,7 @@ dependencyResolutionManagement {
 rootProject.name = "my_mod"</code></pre>
 <pre><code>// build.gradle.kts
 plugins {
-    id("net.notaglitch.solarsim.mod") version "0.1.0-0.8.8c8.6"
+    id("net.notaglitch.solarsim.mod") version "0.1.1-0.8.8c8.7-snapshot1"
 }
 
 group = "com.example.mymod"
@@ -80,10 +81,10 @@ solarsim {
     modId.set("my_mod")
     modName.set("My SolarSim Mod")
     modVersion.set("1.0.0")
-    minGameVersion.set("0.8.8c8.6")
+    minGameVersion.set("0.8.8c8.7-snapshot1")
     side.set("universal") // universal | server | client
-    platforms.set(listOf("android", "desktop", "server")) // omit "android" to skip classes.dex
-    entrypoint.set("com.example.mymod.MyMod")
+    platforms.set(listOf("android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"))
+    entrypoint.set("com.example.mymod.MyMod") // JVM/Android only; consoles run data/*.json
     allowedPackages.set(listOf("com.example.mymod"))
     alsoBuildJar.set(true) // optional .jar alongside .ssmod
 }</code></pre>
@@ -109,7 +110,7 @@ solarsim {
     <tr><td><code>name</code></td><td>string</td><td>Yes</td><td>—</td><td>Human-readable display name.</td></tr>
     <tr><td><code>version</code></td><td>string</td><td>Yes</td><td>—</td><td>Mod version string (semver recommended, e.g. <code>1.0.0</code>).</td></tr>
     <tr><td><code>apiVersion</code></td><td>string</td><td>No</td><td><code>"0.1.0"</code></td><td>Target SolarSim SDK API version (<code>ModContext.API_VERSION</code>).</td></tr>
-    <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code></td><td>Minimum SolarSim Civ version required (proto <code>78+</code>).</td></tr>
+    <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code> if omitted from the archive; Gradle/wizard default in SDK 0.1.1 is <code>"0.8.8c8.7-snapshot1"</code></td><td>Minimum SolarSim Civ version. Hybrid JSON on consoles requires the snapshot1 loader.</td></tr>
     <tr><td><code>side</code></td><td>string</td><td>No</td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td>string[]</td><td>No</td><td>From <code>side</code></td><td>Explicit non-empty subset of the 8 granular platforms: <code>["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]</code>.</td></tr>
     <tr><td><code>description</code></td><td>string</td><td>No</td><td><code>""</code></td><td>Short summary shown in Mods Manager &amp; consent dialog.</td></tr>
@@ -142,9 +143,9 @@ solarsim {
   "name": "Antimatter Frontier",
   "version": "1.0.0",
   "apiVersion": "0.1.0",
-  "minGameVersion": "0.8.8c8.6",
+  "minGameVersion": "0.8.8c8.7-snapshot1",
   "side": "universal",
-  "platforms": ["android", "desktop", "server"],
+  "platforms": ["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"],
   "description": "Adds Antimatter resource, tech, cruiser craft, Crystalline species, and network ping.",
   "authors": ["SolarSim Team"],
   "entrypoint": "com.example.content.AntimatterMod",
@@ -167,9 +168,9 @@ solarsim {
     <tr><td><code>modId</code></td><td><code>Property&lt;String&gt;</code></td><td>sanitized project name</td><td>Lowercase mod ID.</td></tr>
     <tr><td><code>modName</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.name</code></td><td>Display name.</td></tr>
     <tr><td><code>modVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.version</code> or <code>"0.1.0"</code></td><td>Archive version string.</td></tr>
-    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0-0.8.8c8.6"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency.</td></tr>
+    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.1-0.8.8c8.7-snapshot1"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency. Published CDN coordinates remain <code>0.1.0-0.8.8c8.6</code> until this version is released.</td></tr>
     <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
-    <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.6"</code></td><td>Minimum compatible SolarSim Civ version.</td></tr>
+    <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot1"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code></td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
     <tr><td><code>description</code></td><td><code>Property&lt;String&gt;</code></td><td><code>""</code></td><td>Description written into <code>mod.json</code>.</td></tr>
@@ -234,7 +235,7 @@ solarsim {
     body: `
 <p>The official plugin (<code>net.notaglitch.solarsim.plugin</code>, <code>sinceBuild = "242"</code>) works in both <strong>IntelliJ IDEA 2024.2+</strong> and <strong>Android Studio</strong>.</p>
 <ul>
-  <li><strong>New Project Wizard:</strong> <em>File &rarr; New &rarr; Project &rarr; SolarSim Mod</em> scaffolds <code>settings.gradle.kts</code>, <code>build.gradle.kts</code>, <code>mod.json</code>, entrypoint class, and sample content JSON — with interactive <strong>Android / Desktop / Dedicated Server</strong> checkboxes and <code>minGameVersion</code> input (validating at least one platform is selected).</li>
+  <li><strong>New Project Wizard:</strong> <em>File &rarr; New &rarr; Project &rarr; SolarSim Mod</em> chooses game version (<code>0.8.8c8.7-snapshot1</code>), side (universal / client / server), and all eight platforms, then always scaffolds a hybrid JSON pack plus an optional Java entrypoint for JVM/Android hosts.</li>
   <li><strong>Live Sandbox Violation Inspector:</strong> Highlights disallowed imports/calls (e.g. <code>java.io.File</code>, <code>Runtime.exec</code>, <code>Thread</code>, <code>native</code>) right in the Java editor using the exact same <code>SandboxPolicy</code> rules as the game loader, with Quick-Fixes (remove <code>native</code> modifier, show SDK replacement hint).</li>
   <li><strong>6 Bundled JSON Schemas:</strong> Full validation &amp; autocomplete for <code>mod.json</code>, <code>data/techs/*.json</code>, <code>data/craft/*.json</code>, <code>data/species/*.json</code>, <code>data/resources/*.json</code>, and <code>data/events/*.json</code>.</li>
   <li><strong>Navigation, Completions &amp; Live Templates:</strong> Ctrl-click entrypoint references in <code>mod.json</code>, gutter icons on <code>SolarSimMod</code> classes, <code>ModId</code> autocomplete for vanilla/mod IDs, and live templates for events/commands/registries.</li>
@@ -830,7 +831,7 @@ mods reload</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p><strong>SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>)</strong> introduces mod support across <strong>8 platform IDs</strong> for <code>.ssmod</code> modding using a unified manifest and hub catalog.</p>
+<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>In development:</strong> Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>) with SDK <code>0.1.1</code> is the hybrid JSON wizard target — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>) and <code>assets/*</code> — zero dynamic code execution.</div>
 <h3>Granular 8-Platform Matrix</h3>
 <table>

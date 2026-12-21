@@ -87,7 +87,7 @@ class SolarSimGradlePluginTest {
         assertTrue("Violations: ${inspection.violations()}", inspection.passed())
         assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
         assertTrue("Must contain Android classes.dex", inspection.hasDexBytecode())
-        assertEquals("0.8.8c8.6", inspection.manifest().minGameVersion())
+        assertEquals("0.8.8c8.7-snapshot1", inspection.manifest().minGameVersion())
         assertTrue(inspection.manifest().supportsAndroid() && inspection.manifest().supportsDesktop() && inspection.manifest().supportsServer())
         assertEquals(ModArchiveInspector.SignatureStatus.VALID_SIGNED, inspection.signatureStatus())
         assertEquals(kp.fingerprint(), inspection.signerFingerprint())
@@ -149,7 +149,7 @@ class SolarSimGradlePluginTest {
         assertTrue(inspection.manifest().supportsDesktop())
         assertFalse(inspection.manifest().supportsAndroid())
         assertFalse(inspection.manifest().supportsServer())
-        assertEquals("0.8.8c8.6", inspection.manifest().minGameVersion())
+        assertEquals("0.8.8c8.7-snapshot1", inspection.manifest().minGameVersion())
     }
 
     @Test
@@ -202,5 +202,34 @@ class SolarSimGradlePluginTest {
         assertTrue(inspection.manifest().supportsWii() && inspection.manifest().supportsVita()
             && inspection.manifest().supportsXbox() && inspection.manifest().supportsIos()
             && inspection.manifest().supportsTvos())
+    }
+
+    @Test
+    fun nativePlatformsWithoutHybridJsonFailVerification() {
+        val projectDir = tmp.newFolder("console-empty-mod")
+        File(projectDir, "settings.gradle.kts").writeText("rootProject.name = \"console-empty-mod\"\n")
+        File(projectDir, "build.gradle.kts").writeText(
+            """
+            plugins {
+                id("net.notaglitch.solarsim.mod")
+            }
+            solarsim {
+                modId.set("empty_pack")
+                modName.set("Empty Pack")
+                modVersion.set("1.0.0")
+                side.set("client")
+                platforms.set(listOf("wii", "vita"))
+                addApiDependency.set(false)
+            }
+            """.trimIndent()
+        )
+        File(projectDir, "src/main/resources").mkdirs()
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir)
+            .withPluginClasspath()
+            .withArguments("buildMod", "--stacktrace")
+            .buildAndFail()
+        assertTrue(result.output.contains("cannot run JVM/DEX bytecode"))
     }
 }
