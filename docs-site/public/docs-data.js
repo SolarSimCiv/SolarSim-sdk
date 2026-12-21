@@ -35,8 +35,8 @@ export const DOC_SECTIONS = [
     summary: "Everything you need to create, build, sandbox-verify, DEX-compile, and run your first SolarSim Civ mod across JVM, Android and native console targets.",
     body: `
 <p>The <strong>SolarSim Modding SDK</strong> packages a hybrid <code>.ssmod</code>: declarative JSON (and assets) for every advertised platform, plus optional Java 17 bytecode (JVM <code>.class</code> + Android <code>classes.dex</code>) for Android, Desktop, and Dedicated Server — with <strong>zero Android SDK required</strong>.</p>
-<div class="callout"><strong>Public release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) and SDK <code>0.1.0-0.8.8c8.6</code> on the CDN. Older game versions cannot load mods.</div>
-<div class="callout"><strong>In development (this checkout):</strong> SDK <code>0.1.1-0.8.8c8.7-snapshot1</code> targets Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>). The New Project wizard only lists that snapshot until the next one ships the same hybrid loader. CDN Downloads stay on 0.1.0 until this SDK is published.</div>
+<div class="callout"><strong>Public game release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) remains the default download. Older game versions cannot load mods.</div>
+<div class="callout"><strong>SDK latest:</strong> SDK <code>0.1.1-0.8.8c8.7-snapshot1</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>). The New Project wizard lists that snapshot. The launcher can install the snapshot as a test build; it is not the default game latest.</div>
 <p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
   <li><strong>JDK 17+</strong> (JDK 21 recommended for the IntelliJ plugin; compiled mod bytecode always targets Java 17).</li>
@@ -46,7 +46,7 @@ export const DOC_SECTIONS = [
 </ul>
 <h3>Option 1: IntelliJ IDEA / Android Studio Plugin</h3>
 <ol>
-  <li>For the published SDK, install the ZIP from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a>. For this in-development 0.1.1 checkout, run <code>:solarsim-intellij-plugin:buildPlugin</code> and install the ZIP from <code>solarsim-intellij-plugin/build/distributions/</code> via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
+  <li>Download <code>solarsim-intellij-plugin-0.1.1-0.8.8c8.7-snapshot1.zip</code> from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a> and install it via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
   <li>Open <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
   <li>Pick <strong>game version</strong> (currently only <code>0.8.8c8.7-snapshot1</code> — the first hybrid JSON loader), <strong>target side</strong> (universal / client / dedicated server), and a <strong>platform preset</strong> (all 8, JVM+Android, consoles &amp; Apple, or custom checkboxes). The wizard always writes a hybrid JSON pack under <code>data/</code>; Java is optional and skipped on TeaVM consoles.</li>
   <li>Run <code>buildMod</code> or use the <strong>SolarSim Mods</strong> tool window to launch a Dev Server, launch Desktop, or push to Android via ADB.</li>
@@ -168,7 +168,7 @@ solarsim {
     <tr><td><code>modId</code></td><td><code>Property&lt;String&gt;</code></td><td>sanitized project name</td><td>Lowercase mod ID.</td></tr>
     <tr><td><code>modName</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.name</code></td><td>Display name.</td></tr>
     <tr><td><code>modVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.version</code> or <code>"0.1.0"</code></td><td>Archive version string.</td></tr>
-    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.1-0.8.8c8.7-snapshot1"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency. Published CDN coordinates remain <code>0.1.0-0.8.8c8.6</code> until this version is released.</td></tr>
+    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.1-0.8.8c8.7-snapshot1"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency. Published CDN coordinates are <code>0.1.1-0.8.8c8.7-snapshot1</code>.</td></tr>
     <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
     <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot1"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
