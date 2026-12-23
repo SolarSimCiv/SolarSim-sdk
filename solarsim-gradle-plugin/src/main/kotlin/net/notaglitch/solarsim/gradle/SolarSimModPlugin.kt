@@ -108,6 +108,7 @@ class SolarSimModPlugin : Plugin<Project> {
                         dexDir.get().asFile.absolutePath
                     } else null
                 })
+                packagedFiles.from(classesDirProvider, genModJsonFile, dexDir, ext.signing.keyFile.map { if (it.isBlank()) emptyList<String>() else listOf(it) }.orElse(emptyList()))
                 signingKeyFile.set(ext.signing.keyFile)
                 signerLabel.set(ext.signing.signerLabel)
                 archiveExtension.set(extName)

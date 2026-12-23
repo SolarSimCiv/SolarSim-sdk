@@ -7,6 +7,8 @@ package net.notaglitch.solarsim.ide.wizard
  */
 object SolarSimModCatalog {
     const val API_VERSION = "0.1.0"
+    const val GAME_C87_SNAPSHOT2 = "0.8.8c8.7-snapshot2"
+    const val SDK_C87_SNAPSHOT2 = "0.1.2-0.8.8c8.7-snapshot2"
     const val GAME_C87_SNAPSHOT1 = "0.8.8c8.7-snapshot1"
     const val SDK_C87_SNAPSHOT1 = "0.1.1-0.8.8c8.7-snapshot1"
 
@@ -15,6 +17,11 @@ object SolarSimModCatalog {
     }
 
     val targets: List<GameTarget> = listOf(
+        GameTarget(
+            GAME_C87_SNAPSHOT2,
+            SDK_C87_SNAPSHOT2,
+            "0.8.8c8.7-snapshot2  (SDK 0.1.2, hybrid .ssmod)"
+        ),
         GameTarget(
             GAME_C87_SNAPSHOT1,
             SDK_C87_SNAPSHOT1,

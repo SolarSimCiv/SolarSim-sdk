@@ -233,6 +233,8 @@ abstract class CompileModDexTask : DefaultTask() {
 @DisableCachingByDefault(because = "Packages archive with optional Ed25519 signature")
 abstract class PackageModTask : DefaultTask() {
     @get:Input @get:Optional abstract val classesDirPath: Property<String>
+    /** what is in the folders and files given by path here: a path alone stays the same when a class changes */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val packagedFiles: ConfigurableFileCollection
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resourceDirs: ConfigurableFileCollection
     @get:Input @get:Optional abstract val dexDirPath: Property<String>
     @get:Input @get:Optional abstract val generatedModJsonPath: Property<String>
