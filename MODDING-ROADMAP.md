@@ -8,7 +8,8 @@ Apple/console clients subject to their runtime and distribution constraints.
 The public roadmap at https://docs.solarsim.fun/roadmap.html is the progress
 source of truth. Maintain its acceptance checklist in
 `docs-site/public/roadmap-data.js`. Each check has one status:
-released, verified (local tests, not released), partial, or planned. The nav
+released, snapshot (in the latest public game snapshot only), verified (local
+tests, not published), partial, or planned. The nav
 and detailed roadmap compute the percentages directly from that file. Do not
 advance a check based on an API declaration alone: verify its actual consumer
 and behavior, and change verified to released only after publication.
@@ -78,10 +79,27 @@ Supported property sets:
 - economy: Food, Structurals, Volatiles, Exotics; tradeMultiplier (0.01..100). Changes merchant and market quotes without rewriting saved price history.
 - species: vanilla species IDs, oceanFit, landFit, rockFit, and world_rocky, world_desert, world_ocean, world_terran, world_ice, world_lava, world_toxic, world_gas, world_ice_giant, world_comet, world_bio (0..1). Changes population habitability; settlement eligibility, native species mechanics and NPC allocation rules are separate.
 
+Added for 0.8.8c8.7-snapshot2 (development, unreleased):
+- spacecraft: vanilla craft IDs; upkeepPerDay, launchMass.
+- payload: mining_rig, settlement_pod, spaceport, telescope_base; five base costs; telescope sciencePerDay and upkeepPerDay.
+- operation: the seven world operations; five level-1 costs, six daily outputs, upkeepPerLevel.
+- warship: `solarsim:warship`; base costs and daily upkeep.
+- diplomacy: `solarsim:relations`; gift, charts and institute costs, institute research bonus.
+- npc: `solarsim:rivals` (growth, starting and settler population, progress, expansion, world limits, fleet size, war chance) and `solarsim:pirates` (first day, launch interval, raider limit, base defense, bounties).
+- technology: exoticsCost, effectValue (shared effect table), and named bonuses declared in `VanillaContent.TECH_BONUS`.
+- vessel (freighter, tanker, miner, escort), hull and weapon: costs, key materials, mass and combat or cargo multipliers. spacecraft and payload also take key materials; spacecraft takes requiresResearch.
+- diplomacy attitude thresholds; npc rival count, reach, crowding, minimum world capacity and the age for lifeless worlds.
+- data/buildings/*.json: custom colony buildings (`GameContentRegistry.BuildingDef`, no SDK Java type yet), run by `ModBuildings`.
+- Versus: the host sends its approvals as MOD_POLICY; they replace a player's own until the session ends.
+Ranges are declared in `VanillaContent.registerNumericProperties`. Still fixed by design for now: starting materials, technology prerequisites, one-off technology rules (levels, ranges, hazards) and native species traits.
+
 One mod can be granted per category and target. Existing saves use the unmodified defaults. Proposals are fingerprint-bound, conflicts are rejected, and revocation or unloading restores defaults. Save-local consent applies in singleplayer/shared host games. Dedicated hosts instead use a persistent administrator policy, applied to all civilizations:
 ```
 mods override list
 mods override approve <modId> <category|target> <sha256>
 mods override revoke <category|target>
 ```
-Use the exact proposal key and fingerprint shown in list (craft_cost and tech_cost are also valid categories). A stale grant requires explicit revocation and approval. Dedicated multiplayer client prediction, platform parity, full building/content registry coverage and custom behavior are still separate acceptance gates.
+Use the exact proposal key and fingerprint shown in list (craft_cost and tech_cost are also valid categories). A stale grant requires explicit revocation and approval. `OverrideMultiplayerTest` covers a dedicated host with separate client processes in co-op and Versus. Platform parity and custom behavior are still separate acceptance gates.
+
+### Client interfaces (0.8.8c8.7-snapshot2, development, unreleased)
+`ModScreen` is the SDK-free hook the game's screen calls; `mods/ModUiBridge` implements it for builds that run mod code. Connected: HUD widgets, panels, planet buttons, system and galaxy overlays, and the started, screen, HUD, world, galaxy map and pointer events. `ModInterfaceTest` (desktop) runs a sandboxed Java mod through all of them with real input. Not connected: audio, `drawImage`, key and sound events, and the galaxy and empire handles.

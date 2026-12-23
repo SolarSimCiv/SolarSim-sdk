@@ -1,8 +1,8 @@
-import { updated, target, milestones, measured, percentage } from "./roadmap-data.js";
+import { updated, target, snapshot, milestones, measured, percentage } from "./roadmap-data.js?v=5";
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);
-const labels = { released: "Released", verified: "Locally verified", partial: "In progress", planned: "Planned" };
+const labels = { released: "Released", snapshot: "In snapshot", verified: "Locally verified", partial: "In progress", planned: "Planned" };
 function element(tag, cls, text) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -32,6 +32,30 @@ function mountNav() {
   nav.classList.add("has-roadmap");
   if (document.body.dataset.page === "sdk-roadmap") widget.setAttribute("aria-current", "page");
 }
+function summarize() {
+  const count = status => all.filter(t => t[0] === status).length;
+  const parts = [count("released") + " released", count("snapshot") + " in the latest snapshot"];
+  if (count("verified")) parts.push(count("verified") + " verified locally but not published");
+  return parts.join(", ");
+}
+function mountSnapshot() {
+  const root = document.querySelector("#roadmap-snapshot");
+  if (!root) return;
+  root.append(element("p", "roadmap-eyebrow", "Latest snapshot"), element("h2", "", "SolarSim Civ " + snapshot.game));
+  root.append(element("p", "", "Published " + snapshot.published + ". Protocol " + snapshot.protocol + ", paired with SDK " + snapshot.sdk + ". This is a testing build; the default download is still " + snapshot.stable + "."));
+  const columns = element("div", "roadmap-snapshot-columns");
+  for (const [title, items] of [["What works now", snapshot.highlights], ["Known limits", snapshot.limits]]) {
+    const column = element("div", "");
+    const list = element("ul", "");
+    for (const item of items) list.append(element("li", "", item));
+    column.append(element("h3", "", title), list); columns.append(column);
+  }
+  const links = element("p", "roadmap-snapshot-links");
+  for (const [label, href] of [["Read the snapshot guide", snapshot.docs], ["View the game release", snapshot.release]]) {
+    const link = element("a", "", label); link.href = href; links.append(link);
+  }
+  root.append(columns, links);
+}
 function mountRoadmap() {
   const root = document.querySelector("#roadmap-milestones");
   if (!root) return;
@@ -39,7 +63,7 @@ function mountRoadmap() {
   const heading = element("div", "roadmap-summary-top");
   const value = element("div", "");
   value.append(element("span", "roadmap-eyebrow", "Acceptance checks verified"), element("strong", "roadmap-percent", total + "%"));
-  const note = element("p", "", measured(all) + " of " + all.length + " checks verified across " + milestones.length + " milestones. Includes " + all.filter(t => t[0] === "verified").length + " locally verified checks not yet released.");
+  const note = element("p", "", measured(all) + " of " + all.length + " checks verified across " + milestones.length + " milestones: " + summarize() + ".");
   heading.append(value, note); overview.append(heading, bar(all, "Overall roadmap"));
   overview.append(element("p", "roadmap-method", "Updated " + updated + ". Each defined check carries equal weight. This is a checklist measure, not an estimate of development time. Existing APIs that are not fully connected or tested are marked in progress."));
   for (const m of milestones) {
@@ -58,5 +82,6 @@ function mountRoadmap() {
   }
 }
 mountNav();
+mountSnapshot();
 mountRoadmap();
 
