@@ -37,7 +37,7 @@ export const DOC_SECTIONS = [
     body: `
 <div class="callout"><strong>Testing build.</strong> SolarSim Civ <code>0.8.8c8.7-snapshot2</code> (<code>Net.PROTO = 80</code>) was published on 2026-12-23 and pairs with SDK <code>0.1.2-0.8.8c8.7-snapshot2</code>. The default download is still <code>0.8.8c8.6</code> (protocol 78). Players can only play online with others on snapshot2. Back up your saves first.</div>
 <h3>Get the snapshot</h3>
-<p>On Windows and Linux, choose it by version in the SolarSim launcher, where it is marked as a test build. On Android, <a href="https://solarsim.fun/cdn/releases/0.8.8c8.7-snapshot2/SolarSimCiv-v0.8.8c8.7-snapshot2-261223100.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot2">patch notes</a> for players. There are no Mac, iPhone, iPad or Apple TV builds of snapshot2 yet.</p>
+<p>On Windows and Linux, choose it by version in the SolarSim launcher, where it is marked as a test build. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot2/SolarSimCiv-v0.8.8c8.7-snapshot2-261223100.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot2">patch notes</a> for players. There are no Mac, iPhone, iPad or Apple TV builds of snapshot2 yet.</p>
 <h3>New for mods in snapshot2</h3>
 <table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
 <tr><td>More vanilla overrides</td><td>Spacecraft, payloads, world operations, ships and weapons, technologies, starting stock, species traits, diplomacy, rivals and pirates.</td><td><a href="#registry-overrides">Overrides</a></td></tr>
