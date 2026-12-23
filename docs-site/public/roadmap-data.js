@@ -19,7 +19,7 @@ export const snapshot = {
     "In Versus, every player uses the changes the host approved."
   ],
   limits: [
-    "There are no Mac, iPhone, iPad or Apple TV builds of snapshot2 yet.",
+    "Apple Silicon Mac, iPhone, iPad and Apple TV builds are published but have not been opened on real devices yet.",
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
     "Interface and asset features are tested on desktop. Real phones, consoles, Apple devices and VR headsets are still to be tested."
   ]
@@ -84,8 +84,8 @@ export const milestones = [
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["planned", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts."],
     ["planned", "Define shared content and behavior APIs with explicit platform capability checks."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for Windows, Linux and Android; its macOS build, Apple Silicon startup testing and native macOS signing remain."],
-    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot1 sideload packages are published; snapshot2 packages and device testing remain."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for all four, and its Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot2 sideload packages are published; device testing remains."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot2 sideload packages are published; device testing remains."],
     ["planned", "Fail safely when a mod requests unsupported features; document platform differences."]
   ] },
