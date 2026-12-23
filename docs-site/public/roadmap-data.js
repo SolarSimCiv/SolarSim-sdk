@@ -1,7 +1,7 @@
 // Update task statuses only when their acceptance checks have passed.
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
-// verified = local validation, not published; partial = in progress; planned = not verified.
-export const updated = "2026-12-22";
+// verified = shown as "Tested locally": finished and tested here, not released; partial = in progress; planned = not verified.
+export const updated = "2026-12-23";
 export const target = "SDK v0.2.0";
 export const snapshot = {
   game: "0.8.8c8.7-snapshot1",
