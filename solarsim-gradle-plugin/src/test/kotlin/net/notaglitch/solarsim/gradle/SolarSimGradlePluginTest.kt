@@ -87,7 +87,7 @@ class SolarSimGradlePluginTest {
         assertTrue("Violations: ${inspection.violations()}", inspection.passed())
         assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
         assertTrue("Must contain Android classes.dex", inspection.hasDexBytecode())
-        assertEquals("0.8.8c8.7-snapshot1", inspection.manifest().minGameVersion())
+        assertEquals("0.8.8c8.7-snapshot2", inspection.manifest().minGameVersion())
         assertTrue(inspection.manifest().supportsAndroid() && inspection.manifest().supportsDesktop() && inspection.manifest().supportsServer())
         assertEquals(ModArchiveInspector.SignatureStatus.VALID_SIGNED, inspection.signatureStatus())
         assertEquals(kp.fingerprint(), inspection.signerFingerprint())
@@ -149,7 +149,7 @@ class SolarSimGradlePluginTest {
         assertTrue(inspection.manifest().supportsDesktop())
         assertFalse(inspection.manifest().supportsAndroid())
         assertFalse(inspection.manifest().supportsServer())
-        assertEquals("0.8.8c8.7-snapshot1", inspection.manifest().minGameVersion())
+        assertEquals("0.8.8c8.7-snapshot2", inspection.manifest().minGameVersion())
     }
 
     @Test
@@ -278,5 +278,44 @@ class SolarSimGradlePluginTest {
         icon.writeText("not a picture")
         val damaged = run().buildAndFail().output
         assertTrue(damaged, damaged.contains("assets/coin.png' can't be used"))
+    }
+
+    @Test
+    fun javaOnlyChangeRebuildsThePackage() {
+        val dir = tmp.newFolder("change-mod")
+        File(dir, "settings.gradle.kts").writeText("rootProject.name = \"change-mod\"\n")
+        File(dir, "build.gradle.kts").writeText(
+            """
+            plugins {
+                id("net.notaglitch.solarsim.mod")
+            }
+            solarsim {
+                modId.set("change_mod")
+                modName.set("Change Mod")
+                modVersion.set("1.0.0")
+                side.set("universal")
+                allowedPackages.set(listOf("com.example"))
+                addApiDependency.set(false)
+            }
+            """.trimIndent()
+        )
+        val src = File(dir, "src/main/java/com/example/Greeting.java")
+        src.parentFile.mkdirs()
+        fun write(text: String) = src.writeText("package com.example;\npublic class Greeting { public String text() { return \"$text\"; } }\n")
+        fun outcome() = GradleRunner.create().withProjectDir(dir).withPluginClasspath().withArguments("buildMod")
+            .build().task(":buildMod")!!.outcome
+        val pack = File(dir, "build/libs/change_mod-1.0.0.ssmod")
+        fun classText(): String = java.util.zip.ZipFile(pack).use { z ->
+            String(z.getInputStream(z.getEntry("com/example/Greeting.class")).readBytes(), StandardCharsets.ISO_8859_1)
+        }
+
+        write("before")
+        assertEquals(org.gradle.testkit.runner.TaskOutcome.SUCCESS, outcome())
+        assertTrue(classText().contains("before"))
+        assertEquals(org.gradle.testkit.runner.TaskOutcome.UP_TO_DATE, outcome())
+
+        write("after")
+        assertEquals(org.gradle.testkit.runner.TaskOutcome.SUCCESS, outcome())
+        assertTrue(classText().contains("after"))
     }
 }
