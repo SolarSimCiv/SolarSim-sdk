@@ -760,39 +760,93 @@ ctx.commands().unregister("motd");</code></pre>
 <tr><td><code>overrides/weapon/</code></td><td>Same as above</td><td><code>strength</code>; <code>cargoMultiplier</code>; <code>addedMass</code>; <code>raidRiskMultiplier</code>, <code>beltRiskMultiplier</code></td><td>0.01 to 1,000; 0.01 to 100; 0 to 100; 0 to 10</td></tr>
 <tr><td><code>overrides/technology/</code></td><td>Any vanilla technology</td><td><code>exoticsCost</code></td><td>0 to 1,000,000,000</td></tr>
 <tr><td><code>overrides/technology/</code></td><td>Technologies with a standard percentage or level effect</td><td><code>effectValue</code> (0.1 is 10% for percentages)</td><td>0 to 100; at most 0.95 for reductions</td></tr>
-<tr><td><code>overrides/technology/</code></td><td>See the bonus list below</td><td>A named bonus</td><td>0.01 to 100; 0 to 1,000 for delta-v</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>See the bonus list below</td><td>A named bonus or rule</td><td>See the list</td></tr>
 <tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>tradeAttitude</code>, <code>cohabitationAttitude</code>, <code>leaseAttitude</code>, <code>chartsAttitude</code>, <code>instituteAttitude</code>, <code>migrationAttitude</code>, <code>passageAttitude</code>, <code>passageSaleAttitude</code></td><td>-100 to 100</td></tr>
 <tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>minCount</code>, <code>maxCount</code>; <code>starsPerRival</code></td><td>0 to 20; 1 to 10,000</td></tr>
 <tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>reachBase</code> (jumps); <code>crowdingToExpand</code>; <code>minWorldCapacity</code> (millions); <code>lifelessWorldsAge</code></td><td>0 to 50; 0 to 1; 0 to 1,000,000; 0 to 100</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>Any vanilla technology</td><td><code>requires</code>: the complete list of technologies needed first (see below)</td><td>Up to 16 technology IDs</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>The four space ages: <code>solarsim:orbital_age</code>, <code>solarsim:interplanetary_age</code>, <code>solarsim:interstellar_age</code>, <code>solarsim:ascendant_age</code></td><td><code>previousAgeTechnologies</code> (how many the age asks for)</td><td>0 to every shared technology of that age</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>The four space ages, and <code>solarsim:transfer_autopilot</code></td><td><code>requiresGoals</code> (below 0.5 drops the goals)</td><td>0 to 1</td></tr>
+<tr><td><code>overrides/vessel</code>, <code>hull</code>, <code>weapon</code>, <code>warship</code></td><td><code>solarsim:miner</code>, <code>escort</code>; every hull but iron; every weapon; <code>warship</code></td><td><code>requiresResearch</code> (below 0.5 drops the technology it needs)</td><td>0 to 1</td></tr>
+<tr><td><code>overrides/start/</code></td><td><code>solarsim:homeworld</code></td><td><code>credits</code>, <code>food</code>, <code>structurals</code>, <code>volatiles</code>, <code>exotics</code>, <code>science</code>; the six material properties</td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/start/</code></td><td><code>solarsim:homeworld</code></td><td><code>population</code> (millions)</td><td>1 to 100,000</td></tr>
+<tr><td><code>overrides/species/</code></td><td><code>solarsim:aquatic</code>, <code>terrestrial</code>, <code>robotic</code></td><td><code>craftResearchCost</code>, <code>stationResearchCost</code>, <code>orbiterResearchCost</code>, <code>improvementResearchCost</code>, <code>biologyResearchCost</code>, <code>researchResearchCost</code> (multipliers)</td><td>0.01 to 100</td></tr>
+<tr><td><code>overrides/species/</code></td><td>Same as above</td><td><code>needsDomes</code> (below 0.5: no Habitat Domes needed); <code>homeworldStructurals</code>; <code>nativeWayBonus</code>; <code>rivalHomeCapacity</code> (millions)</td><td>0 to 1; 0 to 10; 0 to 10; 0 to 1,000,000</td></tr>
+<tr><td><code>overrides/species/</code></td><td><code>solarsim:aquatic</code>, <code>terrestrial</code></td><td><code>openFarmOutput</code>, <code>domeFarmOutput</code>; <code>pollutionCapacityLoss</code></td><td>0 to 10,000; 0 to 1</td></tr>
+<tr><td><code>overrides/species/</code></td><td><code>solarsim:robotic</code></td><td><code>powerPlantOutput</code>, <code>structuralsPerPopulation</code>; <code>collectorEnergy</code>, <code>starLiftingStructurals</code>; <code>sphereCapacity</code> (millions)</td><td>0 to 10,000; 0 to 1,000,000; 0 to 1,000,000,000</td></tr>
 </tbody></table>
-<h4>Technology bonuses</h4>
-<p>These technologies have a bonus of their own. Use the technology's normal ID as the target.</p>
+<h4>Technology prerequisites</h4>
+<pre><code>// data/overrides/technology/jump_drive.json
+{
+  "target": "solarsim:jump_drive",
+  "properties": { "requires": ["solarsim:ion_drives"] }
+}</code></pre>
 <ul>
-  <li><code>solarsim:reusable_boosters</code>: <code>launchFuelMultiplier</code> (0.65)</li>
-  <li><code>solarsim:space_elevator</code>: <code>launchFuelMultiplier</code> (0.5)</li>
-  <li><code>solarsim:nanofabrication</code>: <code>structuralsCostMultiplier</code> (0.7), <code>materialsMultiplier</code> (0.7)</li>
-  <li><code>solarsim:self_replication</code>: <code>structuralsCostMultiplier</code> (0.8), <code>materialsMultiplier</code> (0.8)</li>
-  <li><code>solarsim:interplanetary_commerce</code>: <code>creditsMultiplier</code> (1.15), <code>sellPriceMultiplier</code> (0.95)</li>
-  <li><code>solarsim:quantum_computing</code>: <code>scienceMultiplier</code> (1.5)</li>
-  <li><code>solarsim:automation</code>: <code>upkeepMultiplier</code> (0.7)</li>
-  <li><code>solarsim:hydroponics</code>: <code>foodMultiplier</code> (1.25)</li>
-  <li><code>solarsim:crop_genetics</code>: <code>foodMultiplier</code> (1.3)</li>
-  <li><code>solarsim:habitat_domes</code>: <code>foodMultiplier</code> (1.2)</li>
-  <li><code>solarsim:deep_core_mining</code>: <code>structuralsMultiplier</code> (1.4)</li>
-  <li><code>solarsim:prospecting_sensors</code>: <code>mineMultiplier</code> (1.25)</li>
-  <li><code>solarsim:fuel_refining</code>: <code>volatilesMultiplier</code> (1.4)</li>
-  <li><code>solarsim:vertical_farms</code>: <code>farmUpkeepMultiplier</code> (0.5)</li>
-  <li><code>solarsim:synthetic_food</code>: <code>foodNeedMultiplier</code> (0.7)</li>
-  <li><code>solarsim:overclocking</code>: <code>foodNeedMultiplier</code> (1.1)</li>
-  <li><code>solarsim:arcologies</code>: <code>capacityMultiplier</code> (1.5)</li>
-  <li><code>solarsim:gene_adaptation</code>: <code>capacityMultiplier</code> (1.25), <code>growthMultiplier</code> (2)</li>
-  <li><code>solarsim:advanced_medicine</code>: <code>growthMultiplier</code> (1.5)</li>
-  <li><code>solarsim:terrace_farming</code>: <code>growthMultiplier</code> (1.1)</li>
-  <li><code>solarsim:nuclear_thermal_rockets</code>: <code>launchDeltaV</code> (8)</li>
-  <li><code>solarsim:fusion_torch</code>: <code>launchDeltaV</code> (13), <code>craftDeltaV</code> (4)</li>
-  <li><code>solarsim:antimatter_catapult</code>: <code>launchDeltaV</code> (20)</li>
-  <li><code>solarsim:ion_drives</code>: <code>craftDeltaV</code> (3)</li>
-  <li><code>solarsim:living_ships</code>: <code>craftDeltaV</code> (2)</li>
+  <li><code>requires</code> replaces the whole list. An empty list removes every prerequisite. The technology still needs its space age.</li>
+  <li>Only vanilla technologies can be listed. One from a later age, or that belongs to another species, stops the mod from loading. A space age can only ask for technologies of earlier ages.</li>
+  <li>If approved overrides together would make technologies wait for each other, the one that would close the loop keeps its normal prerequisites.</li>
+</ul>
+<h4>Technology bonuses and rules</h4>
+<p>These technologies have a bonus or rule of their own. Use the technology's normal ID as the target. Each entry shows the game's own value, then the allowed range.</p>
+<ul>
+  <li><code>solarsim:turbopumps_i</code>: <code>chemicalThrustBonus</code> (0.05; 0 to 10)</li>
+  <li><code>solarsim:turbopumps_ii</code>: <code>chemicalThrustBonus</code> (0.05; 0 to 10)</li>
+  <li><code>solarsim:turbopumps_iii</code>: <code>chemicalThrustBonus</code> (0.05; 0 to 10)</li>
+  <li><code>solarsim:engine_clusters_i</code>: <code>chemicalThrustBonus</code> (0.05; 0 to 10)</li>
+  <li><code>solarsim:engine_clusters_ii</code>: <code>chemicalThrustBonus</code> (0.05; 0 to 10)</li>
+  <li><code>solarsim:engine_clusters_iii</code>: <code>chemicalThrustBonus</code> (0.05; 0 to 10)</li>
+  <li><code>solarsim:ion_grids_i</code>: <code>ionEfficiencyBonus</code> (0.1; 0 to 10)</li>
+  <li><code>solarsim:ion_grids_ii</code>: <code>ionEfficiencyBonus</code> (0.1; 0 to 10)</li>
+  <li><code>solarsim:ion_grids_iii</code>: <code>ionEfficiencyBonus</code> (0.1; 0 to 10)</li>
+  <li><code>solarsim:cryogenic_tanks_i</code>: <code>tripFuelReduction</code> (0.04; 0 to 0.15)</li>
+  <li><code>solarsim:cryogenic_tanks_ii</code>: <code>tripFuelReduction</code> (0.04; 0 to 0.15)</li>
+  <li><code>solarsim:cryogenic_tanks_iii</code>: <code>tripFuelReduction</code> (0.04; 0 to 0.15)</li>
+  <li><code>solarsim:propellant_depots_i</code>: <code>tripFuelReduction</code> (0.04; 0 to 0.15)</li>
+  <li><code>solarsim:propellant_depots_ii</code>: <code>tripFuelReduction</code> (0.04; 0 to 0.15)</li>
+  <li><code>solarsim:propellant_depots_iii</code>: <code>tripFuelReduction</code> (0.04; 0 to 0.15)</li>
+  <li><code>solarsim:reusable_boosters</code>: <code>launchFuelMultiplier</code> (0.65; 0.01 to 100)</li>
+  <li><code>solarsim:space_elevator</code>: <code>launchFuelMultiplier</code> (0.5; 0.01 to 100)</li>
+  <li><code>solarsim:nanofabrication</code>: <code>structuralsCostMultiplier</code> (0.7; 0.01 to 100), <code>materialsMultiplier</code> (0.7; 0.01 to 100)</li>
+  <li><code>solarsim:self_replication</code>: <code>structuralsCostMultiplier</code> (0.8; 0.01 to 100), <code>materialsMultiplier</code> (0.8; 0.01 to 100)</li>
+  <li><code>solarsim:interplanetary_commerce</code>: <code>creditsMultiplier</code> (1.15; 0.01 to 100), <code>sellPriceMultiplier</code> (0.95; 0.01 to 100)</li>
+  <li><code>solarsim:quantum_computing</code>: <code>scienceMultiplier</code> (1.5; 0.01 to 100)</li>
+  <li><code>solarsim:automation</code>: <code>upkeepMultiplier</code> (0.7; 0.01 to 100), <code>mineLevels</code> (1; 0 to 10)</li>
+  <li><code>solarsim:hydroponics</code>: <code>foodMultiplier</code> (1.25; 0.01 to 100)</li>
+  <li><code>solarsim:crop_genetics</code>: <code>foodMultiplier</code> (1.3; 0.01 to 100), <code>farmLevels</code> (1; 0 to 10)</li>
+  <li><code>solarsim:habitat_domes</code>: <code>foodMultiplier</code> (1.2; 0.01 to 100), <code>machineCapacityMultiplier</code> (1.25; 0.01 to 100)</li>
+  <li><code>solarsim:deep_core_mining</code>: <code>structuralsMultiplier</code> (1.4; 0.01 to 100)</li>
+  <li><code>solarsim:prospecting_sensors</code>: <code>mineMultiplier</code> (1.25; 0.01 to 100)</li>
+  <li><code>solarsim:fuel_refining</code>: <code>volatilesMultiplier</code> (1.4; 0.01 to 100)</li>
+  <li><code>solarsim:vertical_farms</code>: <code>farmUpkeepMultiplier</code> (0.5; 0.01 to 100), <code>farmLevels</code> (1; 0 to 10)</li>
+  <li><code>solarsim:synthetic_food</code>: <code>foodNeedMultiplier</code> (0.7; 0.01 to 100)</li>
+  <li><code>solarsim:overclocking</code>: <code>foodNeedMultiplier</code> (1.1; 0.01 to 100), <code>outputMultiplier</code> (1.12; 0 to 100)</li>
+  <li><code>solarsim:arcologies</code>: <code>capacityMultiplier</code> (1.5; 0.01 to 100)</li>
+  <li><code>solarsim:gene_adaptation</code>: <code>capacityMultiplier</code> (1.25; 0.01 to 100), <code>growthMultiplier</code> (2; 0.01 to 100)</li>
+  <li><code>solarsim:advanced_medicine</code>: <code>growthMultiplier</code> (1.5; 0.01 to 100)</li>
+  <li><code>solarsim:terrace_farming</code>: <code>growthMultiplier</code> (1.1; 0.01 to 100), <code>foodMultiplier</code> (1.2; 0 to 100)</li>
+  <li><code>solarsim:nuclear_thermal_rockets</code>: <code>launchDeltaV</code> (8; 0 to 1,000)</li>
+  <li><code>solarsim:fusion_torch</code>: <code>launchDeltaV</code> (13; 0 to 1,000), <code>craftDeltaV</code> (4; 0 to 1,000), <code>starshipDaysPerJump</code> (14; 1 to 1,000), <code>hazardRange</code> (70; 0 to 10,000), <code>hazardTravelMultiplier</code> (0.7; 0.01 to 100), <code>reconTimeMultiplier</code> (0.7; 0.01 to 100), <code>engineRiskMultiplier</code> (0.5; 0 to 100), <code>burnDeltaV</code> (4; 0 to 1,000)</li>
+  <li><code>solarsim:antimatter_catapult</code>: <code>launchDeltaV</code> (20; 0 to 1,000), <code>jumpRange</code> (2; 1 to 10), <code>hazardRange</code> (80; 0 to 10,000), <code>hazardTravelMultiplier</code> (0.7; 0.01 to 100), <code>reconTimeMultiplier</code> (0.55; 0.01 to 100)</li>
+  <li><code>solarsim:ion_drives</code>: <code>craftDeltaV</code> (3; 0 to 1,000), <code>burnDeltaV</code> (2; 0 to 1,000)</li>
+  <li><code>solarsim:living_ships</code>: <code>craftDeltaV</code> (2; 0 to 1,000), <code>starshipFoodMultiplier</code> (0; 0 to 100)</li>
+  <li><code>solarsim:radiation_hardening</code>: <code>flareOutageMultiplier</code> (0.5; 0 to 100), <code>hazardDamageMultiplier</code> (0.7; 0 to 100), <code>stormRiskMultiplier</code> (0.5; 0 to 100)</li>
+  <li><code>solarsim:planetary_shields</code>: <code>hazardDamageMultiplier</code> (0.6; 0 to 100), <code>raidRiskMultiplier</code> (0.7; 0 to 100)</li>
+  <li><code>solarsim:torus_megahabs</code>: <code>starBaseCrewMultiplier</code> (1.5; 0.01 to 100)</li>
+  <li><code>solarsim:cryo_sleep</code>: <code>starBaseCrewMultiplier</code> (1.2; 0.01 to 100), <code>starshipFoodMultiplier</code> (0.5; 0 to 100), <code>starshipSettlers</code> (60; 1 to 100,000)</li>
+  <li><code>solarsim:distributed_mind</code>: <code>researchSlots</code> (1; 0 to 11), <code>researchSpeedBonus</code> (0.1; 0 to 10)</li>
+  <li><code>solarsim:continental_grid</code>: <code>creditsMultiplier</code> (1.15; 0 to 100), <code>crowdUnrestMultiplier</code> (0.7; 0 to 100)</li>
+  <li><code>solarsim:deep_habitats</code>: <code>capacityMultiplier</code> (1.3; 0.01 to 100)</li>
+  <li><code>solarsim:megacities</code>: <code>capacityMultiplier</code> (1.25; 0.01 to 100)</li>
+  <li><code>solarsim:deep_space_telescope</code>: <code>sensorRange</code> (2; 1 to 10), <code>sciencePerDay</code> (2; 0 to 1,000,000), <code>interceptChanceReduction</code> (0.08; 0 to 1)</li>
+  <li><code>solarsim:recycling</code>: <code>pollutionMultiplier</code> (0.85; 0 to 100)</li>
+  <li><code>solarsim:designer_ecosystems</code>: <code>pollutionMultiplier</code> (0.7; 0 to 100)</li>
+  <li><code>solarsim:climate_engineering</code>: <code>pollutionMultiplier</code> (0.85; 0 to 100)</li>
+  <li><code>solarsim:tidal_power</code>: <code>creditsPerDay</code> (3; 0 to 1,000,000), <code>volatilesPerDay</code> (1; 0 to 1,000,000)</li>
+  <li><code>solarsim:exotic_matter_refining</code>: <code>exoticsMultiplier</code> (1; 0 to 100)</li>
+  <li><code>solarsim:orbital_lab</code>: <code>swallowedStarScience</code> (150; 0 to 1,000,000)</li>
+  <li><code>solarsim:plasma_thrusters</code>: <code>ionEfficiencyBonus</code> (0.1; 0 to 10)</li>
+  <li><code>solarsim:obstacle_avoidance</code>: <code>beltRiskMultiplier</code> (0.5; 0 to 100)</li>
+  <li><code>solarsim:space_weather_monitors</code>: <code>stormRiskMultiplier</code> (0.5; 0 to 100)</li>
 </ul>
 <h4>Custom buildings</h4>
 <p>Buildings are new content, so they need no approval. They appear under <strong>Mod buildings</strong> in the Empire panel, once for each settled world.</p>
@@ -819,7 +873,9 @@ ctx.commands().unregister("motd");</code></pre>
   <li><code>homePopulation</code>, <code>minCount</code>, <code>maxCount</code> and <code>starsPerRival</code> only matter when rivals are first placed, so approve them on the server before starting a new galaxy. They do not change rivals already in a save.</li>
   <li>An unused material property defaults to 0. A warship's price includes the standard railgun, so a cheaper <code>railgun</code> lowers it, but never below 0.</li>
   <li>In Versus, every player uses the overrides the host approved. A player without the mod keeps the normal values.</li>
-  <li>Starting materials, technology prerequisites, one-off technology rules (such as extra mine levels) and native species traits cannot be overridden.</li>
+  <li>Starting stock: approving a <code>start</code> override adds the difference once, if the civilization is 30 days old or younger. Revoking it in that time takes back what has not been spent. With a server policy, or in a Versus galaxy whose host approved it, new civilizations start with it.</li>
+  <li>In snapshot2, species overrides also apply to rivals of that species. In snapshot1 they only change the player.</li>
+  <li>What a technology unlocks stays fixed, apart from the <code>requiresResearch</code> properties. Which species a discovery belongs to, and which goals an age asks for, cannot be changed either.</li>
   <li>Rival and pirate rules do not change players in Versus.</li>
 </ul>
 <h3>Approve in a save</h3>

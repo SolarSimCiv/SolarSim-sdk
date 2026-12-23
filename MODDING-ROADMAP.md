@@ -91,7 +91,13 @@ Added for 0.8.8c8.7-snapshot2 (development, unreleased):
 - diplomacy attitude thresholds; npc rival count, reach, crowding, minimum world capacity and the age for lifeless worlds.
 - data/buildings/*.json: custom colony buildings (`GameContentRegistry.BuildingDef`, no SDK Java type yet), run by `ModBuildings`.
 - Versus: the host sends its approvals as MOD_POLICY; they replace a player's own until the session ends.
-Ranges are declared in `VanillaContent.registerNumericProperties`. Still fixed by design for now: starting materials, technology prerequisites, one-off technology rules (levels, ranges, hazards) and native species traits.
+Ranges are declared in `VanillaContent.registerNumericProperties`. Also added for snapshot2:
+- technology `requires`: replaces a vanilla technology's prerequisites. Checked on load by `VanillaContent.canRequire`; loops between approved files are left out in `VanillaContent.requirements`. Ages take previousAgeTechnologies and requiresGoals.
+- technology rules (levels, ranges, hazards, settlers, species discoveries) are named bonuses in `TECH_BONUS`.
+- start: `solarsim:homeworld`; six resources, six key materials, population. Added once within `START_WINDOW` days and recorded in `ModCivState.startApplied`.
+- species: research cost by branch, domes, homeworld ore, native way bonus, farm or power output, and the robotic upkeep and Dyson traits. Species overrides now apply to rivals of that species too.
+- vessel, hull, weapon and warship take requiresResearch.
+Still fixed: other technology unlocks, which species a discovery belongs to, and which goals an age asks for.
 
 One mod can be granted per category and target. Existing saves use the unmodified defaults. Proposals are fingerprint-bound, conflicts are rejected, and revocation or unloading restores defaults. Save-local consent applies in singleplayer/shared host games. Dedicated hosts instead use a persistent administrator policy, applied to all civilizations:
 ```
