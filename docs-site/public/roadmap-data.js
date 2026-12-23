@@ -4,23 +4,24 @@
 export const updated = "2026-12-23";
 export const target = "SDK v0.2.0";
 export const snapshot = {
-  game: "0.8.8c8.7-snapshot1",
-  protocol: 79,
-  published: "2026-12-22",
-  sdk: "0.1.1-0.8.8c8.7-snapshot1",
+  game: "0.8.8c8.7-snapshot2",
+  protocol: 80,
+  published: "2026-12-23",
+  sdk: "0.1.2-0.8.8c8.7-snapshot2",
   stable: "0.8.8c8.6 (protocol 78)",
   docs: "/#snapshot",
-  release: "https://github.com/SolarSimCiv/game/releases/tag/v0.8.8c8.7-snapshot1",
+  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot2",
   highlights: [
-    "Custom species, resources, research, exploration events and spacecraft work in gameplay and are kept in saves.",
-    "Mod craft are real orbiting craft: build, launch, travel, pay upkeep, produce, and fight at war fronts.",
-    "Mod technologies appear on the technology atlas with prerequisite lanes and optional PNG icons.",
-    "Mods can propose changes to vanilla costs, buildings, output, trade and species. Nothing changes until the save owner or server operator approves it.",
-    "Spacecraft orbits no longer drift or jump."
+    "Mods can propose changes to spacecraft, ships, weapons, technologies, starting stock, species, diplomacy, rivals and pirates. Nothing changes until the save owner or server operator approves it.",
+    "Mods can add their own colony buildings.",
+    "Java mods can add widgets, panels, whole screens, menus, themes, translations and input actions on Android and desktop.",
+    "Mods can replace or add ship art, 3D models, icons, sound effects and music, on every platform.",
+    "In Versus, every player uses the changes the host approved."
   ],
   limits: [
+    "There are no Mac, iPhone, iPad or Apple TV builds of snapshot2 yet.",
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
-    "Apple Silicon startup and native macOS signing are still to be tested. Apple and console builds are sideload packages awaiting device testing."
+    "Interface and asset features are tested on desktop. Real phones, consoles, Apple devices and VR headsets are still to be tested."
   ]
 };
 export const milestones = [
@@ -40,21 +41,21 @@ export const milestones = [
     ["snapshot", "Prevent foreign declarative namespaces from overwriting vanilla definitions."],
     ["snapshot", "Implement registry-driven craft, construction, launch, movement, combat and persistence. Multiplayer and portable-platform validation are separate milestones."],
     ["snapshot", "Integrate custom technology tree branches, unlocks, icons and research presentation. Platform parity is a separate milestone."],
-    ["verified", "Replace remaining hardcoded content with registry-backed definitions and explicit override rules. Snapshot1 covers craft and research costs, farm and mine economics, colony output, market quotes, species habitability and a server policy. Snapshot2 (in development) adds spacecraft, payloads, operations, ships and weapons, technology effects, rules and prerequisites, key materials, starting stock, species traits, diplomacy, rival and pirate rules, and custom buildings, tested with a dedicated host and separate clients in co-op and Versus. What each technology unlocks stays mostly fixed."]
+    ["snapshot", "Replace remaining hardcoded content with registry-backed definitions and explicit override rules. Snapshot1 covers craft and research costs, farm and mine economics, colony output, market quotes, species habitability and a server policy. Snapshot2 adds spacecraft, payloads, operations, ships and weapons, technology effects, rules and prerequisites, key materials, starting stock, species traits, diplomacy, rival and pirate rules, and custom buildings, tested with a dedicated host and separate clients in co-op and Versus. What each technology unlocks stays mostly fixed."]
   ] },
   { id: "ui", title: "Full interface modding", short: "UI", tasks: [
-    ["verified", "Connect and validate the existing HUD, overlay, panel and action interfaces end to end. They were not connected in snapshot1. In development for snapshot2, and tested on desktop with a real Java mod."],
-    ["verified", "Create, replace, extend and remove main menu and in-game screens. In development for snapshot2, and tested on desktop with a real Java mod. The two maps are extended with widgets and overlays rather than replaced."],
-    ["verified", "Expose widget layout, themes, localization, accessibility and responsive scaling. In development for snapshot2, and tested on desktop with a real Java mod. Themes recolor mod screens and many game menus. Screen readers are not supported."],
-    ["verified", "Expose input actions for touch, mouse, keyboard, controller and VR where applicable. In development for snapshot2, and tested on desktop with a real Java mod and simulated input. VR controllers count as controllers and are still to be tried on a headset."],
-    ["verified", "Support navigation hooks, dialogs, screen transitions and safe restoration after unloading. In development for snapshot2, and tested on desktop with a real Java mod."]
+    ["snapshot", "Connect and validate the existing HUD, overlay, panel and action interfaces end to end. They were not connected in snapshot1. Added in snapshot2, and tested on desktop with a real Java mod."],
+    ["snapshot", "Create, replace, extend and remove main menu and in-game screens. Added in snapshot2, and tested on desktop with a real Java mod. The two maps are extended with widgets and overlays rather than replaced."],
+    ["snapshot", "Expose widget layout, themes, localization, accessibility and responsive scaling. Added in snapshot2, and tested on desktop with a real Java mod. Themes recolor mod screens and many game menus. Screen readers are not supported."],
+    ["snapshot", "Expose input actions for touch, mouse, keyboard, controller and VR where applicable. Added in snapshot2, and tested on desktop with a real Java mod and simulated input. VR controllers count as controllers and are still to be tried on a headset."],
+    ["snapshot", "Support navigation hooks, dialogs, screen transitions and safe restoration after unloading. Added in snapshot2, and tested on desktop with a real Java mod."]
   ] },
   { id: "assets", title: "Assets and rendering", short: "Assets", tasks: [
-    ["verified", "Expand existing asset, canvas and audio interfaces into a validated runtime asset pipeline. In development for snapshot2, and tested on desktop with a real Java mod."],
-    ["verified", "Support custom ship geometry, sprites, models, textures and animations. In development for snapshot2. Models are drawn as shaded pictures, without bones or live 3D."],
-    ["verified", "Support icons for technologies, resources, species, ships and UI. In development for snapshot2; snapshot1 shows PNG icons for technologies only."],
-    ["verified", "Support audio, music, fonts, effects and localization assets. In development for snapshot2. Fonts and effects need Java, so they work on Android and desktop only."],
-    ["verified", "Add import, override, caching, fallback, memory budgets and unload lifecycle. In development for snapshot2, and tested on desktop with a real Java mod."],
+    ["snapshot", "Expand existing asset, canvas and audio interfaces into a validated runtime asset pipeline. Added in snapshot2, and tested on desktop with a real Java mod."],
+    ["snapshot", "Support custom ship geometry, sprites, models, textures and animations. Added in snapshot2. Models are drawn as shaded pictures, without bones or live 3D."],
+    ["snapshot", "Support icons for technologies, resources, species, ships and UI. Added in snapshot2; snapshot1 shows PNG icons for technologies only."],
+    ["snapshot", "Support audio, music, fonts, effects and localization assets. Added in snapshot2. Fonts and effects need Java, so they work on Android and desktop only."],
+    ["snapshot", "Add import, override, caching, fallback, memory budgets and unload lifecycle. Added in snapshot2, and tested on desktop with a real Java mod."],
     ["partial", "Validate rendering and asset formats on each supported client. Tested on desktop and in a test build of the console and Apple game. Real phones, consoles and Apple devices remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
@@ -83,9 +84,9 @@ export const milestones = [
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["planned", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts."],
     ["planned", "Define shared content and behavior APIs with explicit platform capability checks."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot builds are published; Apple Silicon startup testing and native macOS signing remain."],
-    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot sideload packages are published; device testing remains."],
-    ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot sideload packages are published; device testing remains."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for Windows, Linux and Android; its macOS build, Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot1 sideload packages are published; snapshot2 packages and device testing remain."],
+    ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot2 sideload packages are published; device testing remains."],
     ["planned", "Fail safely when a mod requests unsupported features; document platform differences."]
   ] },
   { id: "release", title: "SDK v0.2.0 readiness", short: "Release", tasks: [

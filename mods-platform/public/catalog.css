@@ -140,3 +140,5 @@ body[data-page="mods"].viewing-manager .mods-shell{margin:24px auto 40px}
 .gallery-manager-card>a{overflow:hidden;border-radius:7px}
 .gallery-manager-card .manager-form{gap:10px}
 @media(max-width:600px){.gallery-manager-card{grid-template-columns:1fr}}
+#project-page .project-get{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}#project-page .project-get label{display:flex;flex-direction:column;gap:4px;font-size:.84rem}
+@media(max-width:560px){#project-page .project-get{grid-column:1/-1;align-items:stretch}#project-page .project-get .catalog-download{justify-content:center;text-align:center}}

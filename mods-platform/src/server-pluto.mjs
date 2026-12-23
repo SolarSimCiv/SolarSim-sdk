@@ -33,6 +33,18 @@ function loadEnvFile(filePath) {
 
 loadEnvFile(path.join(ROOT_DIR, ".env"));
 
+/** The release players get by default: the CDN's "latest" link points at releases/<version>. Read at most once a minute. */
+function currentReleaseReader(link) {
+  let value = "", readAt = 0;
+  return () => {
+    if (Date.now() - readAt > 60_000) {
+      readAt = Date.now();
+      try { value = path.basename(fs.readlinkSync(link)); } catch { /* no CDN here: keep the last one, else the built-in default */ }
+    }
+    return value;
+  };
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -97,6 +109,8 @@ export function createModsPlutoApp({
   publicBaseUrl = process.env.PUBLIC_BASE_URL || "https://mods.solarsim.fun",
   accountsUrl = process.env.ACCOUNTS_URL || "https://accounts.notaglitch.net",
   accountsInternalUrl = process.env.ACCOUNTS_INTERNAL_URL || null,
+  currentGameVersion = process.env.CURRENT_GAME_VERSION || "",
+  cdnLatestLink = process.env.CDN_LATEST_LINK || "/srv/solarsim-cdn/latest",
   nagClientId = process.env.NAG_CLIENT_ID || "solarsim-mods",
   nagClientSecret = process.env.NAG_CLIENT_SECRET || "",
   sessionDays = Number(process.env.SESSION_DAYS || 30),
@@ -126,7 +140,9 @@ export function createModsPlutoApp({
   }
 
   sqlite.exec(fs.readFileSync(path.join(ROOT_DIR, "migrations", "0005_mod_gallery.sql"), "utf8"));
+  const readCurrentRelease = currentReleaseReader(cdnLatestLink);
   const env = {
+    get CURRENT_GAME_VERSION() { return currentGameVersion || readCurrentRelease(); },
     DB: createD1Shim(sqlite),
     MODS_BUCKET: createR2DiskShim(resolvedArtifactsDir),
     PUBLIC_BASE_URL: publicBaseUrl.replace(/\/+$/, ""),

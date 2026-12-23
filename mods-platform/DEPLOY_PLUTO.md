@@ -33,3 +33,4 @@ Point Cloudflare DNS `mods.solarsim.fun` (orange cloud / tunnel) to `http://loca
 - SQLite database: `/mnt/plex/solarsim-mods/mods.db` (WAL mode, auto-creates & migrates `platforms_json`, `sessions`, and `oauth_flows` on startup).
 - `.ssmod` / `.jar` artifacts: `/mnt/plex/solarsim-mods/artifacts/`.
 - Optional Cloudflare Workers deployment: apply `migrations/0001_initial.sql` (or `0002_platforms.sql` + `0003_sessions.sql` on existing D1 DBs), set `NAG_CLIENT_SECRET` via secret, and run `cf deploy` using `cloudflare.config.ts`.
+- Requests that don't name a game version count as the CDN's default release, read from the `/srv/solarsim-cdn/latest` link (at most once a minute). Override with `CURRENT_GAME_VERSION` or `CDN_LATEST_LINK` in `.env`.

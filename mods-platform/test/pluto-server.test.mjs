@@ -85,7 +85,7 @@ test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.
     assert.equal(ver.sha256, expectedSha);
     assert.equal(ver.changelog, "Release notes: α");
     assert.equal((await (await fetch(`${base}/v1/search?gameVersion=0.8.8c8.6`)).json()).total, 1);
-    assert.equal((await (await fetch(`${base}/v1/search?gameVersion=0.9.0`)).json()).total, 0);
+    assert.equal((await (await fetch(`${base}/v1/search?gameVersion=0.8.8c8.5`)).json()).total, 0);
     const edit = await fetch(`${base}/v1/mods/pluto_mod`, {method:"PATCH", headers:{...auth,"Content-Type":"application/json"}, body:JSON.stringify({description:"Updated via SQLite",categories:["gameplay"]})});
     assert.equal(edit.status,200);
     assert.equal((await edit.json()).description,"Updated via SQLite");
@@ -326,6 +326,69 @@ test("Not a Glitch OAuth 2 PKCE flow, CSRF protection, cookie creator API, custo
   } finally {
     server.close();
     mockNag.close();
+    sqlite.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("each game version gets the newest release that runs on it", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "solarsim-mods-versions-"));
+  const cdn = path.join(tmpDir, "cdn");
+  fs.mkdirSync(path.join(cdn, "releases", "0.8.8c8.6"), { recursive: true });
+  fs.symlinkSync(path.join(cdn, "releases", "0.8.8c8.6"), path.join(cdn, "latest"), "junction");
+  const { server, sqlite } = createModsPlutoApp({ dataDir: tmpDir, publicBaseUrl: "http://127.0.0.1", currentGameVersion: "", cdnLatestLink: path.join(cdn, "latest") });
+  try {
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const get = async (p, headers = {}) => (await fetch(base + p, { headers })).json();
+    sqlite.prepare("INSERT INTO users (id, username, avatar_url, created_at) VALUES ('u1', 'Dev', '', 1)").run();
+    sqlite.prepare("INSERT INTO api_tokens (id, user_id, name, token_hash, scopes_json, created_at) VALUES ('t1', 'u1', 'ci', ?, '[\"publish\"]', 1)").run(crypto.createHash("sha256").update("tok").digest("hex"));
+    const auth = { Authorization: "Bearer tok" };
+    let clock = 1000;
+    const upload = async (slug, version, game) => {
+      const res = await fetch(`${base}/v1/mods/${slug}/versions`, { method: "POST", headers: { ...auth, "X-SolarSim-Version": version, "X-SolarSim-Game-Version": game }, body: Buffer.from([0x50, 0x4b, 3, 4, clock & 255]) });
+      if (res.status === 201) sqlite.prepare("UPDATE mod_versions SET created_at = ? WHERE id = ?").run(clock++, (await res.json()).id);
+      return res.status;
+    };
+    for (const slug of ["both", "snapshot_only"]) await fetch(`${base}/v1/mods`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ slug, name: slug }) });
+    assert.equal(await upload("both", "0.1.0", "0.8.8c8.6"), 201);
+    assert.equal(await upload("both", "0.2.0", "Alpha 0.8.8c8.7-snapshot2"), 201);
+    assert.equal(await upload("snapshot_only", "1.0.0", "0.8.8c8.7-snapshot2"), 201);
+    assert.equal(await upload("both", "9.9.9", "snapshot two"), 400);
+
+    const latest = async (q, headers) => (await get("/v1/mods/both" + q, headers)).latestVersion?.version ?? null;
+    assert.equal(await latest(""), "0.1.0"); // games that don't say what they are count as the current release
+    assert.equal(await latest("?gameVersion=0.8.8c8.6"), "0.1.0");
+    assert.equal(await latest("?gameVersion=0.8.8c8.7-snapshot1"), "0.1.0");
+    assert.equal(await latest("?gameVersion=0.8.8c8.7-snapshot2"), "0.2.0");
+    assert.equal(await latest("", { "X-SolarSim-Game-Version": "Alpha 0.8.8c8.7-snapshot2" }), "0.2.0");
+    assert.equal(await latest("?gameVersion=0.8.8c8.7"), "0.2.0");
+    assert.equal(await latest("?gameVersion=0.8.8c8.5"), null);
+    assert.equal(await latest("?gameVersion=any"), "0.2.0");
+
+    // A later fix for the old game version reaches only the old game version.
+    assert.equal(await upload("both", "0.1.1", "0.8.8c8.6"), 201);
+    assert.equal(await latest(""), "0.1.1");
+    assert.equal(await latest("?gameVersion=0.8.8c8.7-snapshot2"), "0.2.0");
+
+    const search = async (q) => { const d = await get("/v1/search?sort=name" + q); return [d.total, ...d.hits.map((m) => m.slug + "@" + (m.latestVersion?.version ?? "none"))]; };
+    assert.deepEqual(await search(""), [2, "both@0.1.1", "snapshot_only@none"]);
+    assert.deepEqual(await search("&gameVersion=0.8.8c8.6"), [1, "both@0.1.1"]);
+    assert.deepEqual(await search("&gameVersion=0.8.8c8.7-snapshot2"), [2, "both@0.2.0", "snapshot_only@1.0.0"]);
+    assert.deepEqual(await search("&gameVersion=0.8.8c8.7-snapshot2&limit=1&offset=1"), [2, "snapshot_only@1.0.0"]);
+
+    const listed = async (p) => (await get(p)).versions.map((v) => v.version);
+    assert.deepEqual(await listed("/v1/mods/both/versions"), ["0.1.1", "0.2.0", "0.1.0"]);
+    assert.deepEqual(await listed("/v1/mods/both/versions?gameVersion=0.8.8c8.6"), ["0.1.1", "0.1.0"]);
+    assert.deepEqual(await get("/v1/game-versions"), { current: "0.8.8c8.6", versions: ["0.8.8c8.7-snapshot2", "0.8.8c8.6"] });
+
+    assert.deepEqual((await get("/amp/store.json")).packages.map((p) => p.id + "@" + p.version), ["both@0.1.1"]);
+    const project = await get("/v2/project/both");
+    assert.equal(project.versions.length, 3);
+    assert.equal(project.latest_version, (await get("/v1/mods/both")).latestVersion.id);
+    assert.deepEqual((await get("/v2/project/both/version?game_versions=" + encodeURIComponent('["0.8.8c8.6"]'))).map((v) => v.version_number), ["0.1.1", "0.1.0"]);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
     sqlite.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

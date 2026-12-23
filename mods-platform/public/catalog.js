@@ -23,7 +23,12 @@ const md = source => {
   }
   flushParagraph();flushList();return out.join("");
 };
-let page=0, serial=0, projectSerial=0, initialized=false;
+// The game version chosen anywhere on the site. "" = the current release, "any" = no check. The server decides what runs on it.
+let game="", games={current:"",versions:[]};
+const chosenGame=()=>game||games.current;
+const gameOptions=()=>games.versions.map(v=>'<option value="'+esc(v)+'">'+esc(gameLabel(v))+(v===games.current?" (current release)":"")+'</option>').join("")+'<option value="any">Any game version</option>';
+const gamesReady=()=>gamesReady.p||(gamesReady.p=json("/v1/game-versions").then(d=>{games=d}).catch(()=>{gamesReady.p=null}));
+let page=0, serial=0, projectSerial=0, initialized=false, shownGame="";
 const limit=20;
 async function json(path) {const res=await fetch(path,{cache:"no-store"});if(!res.ok) throw Error("Request failed ("+res.status+")");return res.json()}
 export function initCatalog(){
@@ -31,13 +36,13 @@ export function initCatalog(){
   const controls=$("q").closest(".controls"), grid=$("grid");
   const layout=document.createElement("section");layout.id="catalog-layout";layout.className="catalog-layout";
   controls.before(layout);
-  layout.innerHTML='<aside class="catalog-filters"><div class="filter-heading"><h2>Filters</h2><button id="filter-reset" type="button" class="catalog-link">Reset</button></div><div id="filter-fields"></div><label>Category<select id="category"><option value="">All categories</option>'+["Gameplay","Technology","Economy","World generation","Interface","Visuals","Utilities","Server administration"].map(x=>'<option value="'+x.toLowerCase()+'">'+x+'</option>').join("")+'</select></label><label>Game version<select id="gameVersion"><option value="">All game versions</option><option value="0.8.8c8.6">Alpha 0.8.8c8.6</option></select></label><div class="catalog-help"><h3>Build something new</h3><p>Use the SolarSim SDK to create your own mod.</p><a href="https://docs.solarsim.fun">SDK documentation →</a></div></aside><div class="catalog-main"><div class="catalog-head"><h2>Explore mods</h2><label class="catalog-sort">Sort by <span id="sort-slot"></span></label></div><div id="search-slot" class="catalog-search"></div><div class="catalog-results"><span id="result-count" role="status"></span><div class="view-select"><button type="button" id="view-list" aria-pressed="true">List</button><button type="button" id="view-grid" aria-pressed="false">Grid</button></div></div><div id="grid-slot"></div><nav id="catalog-pages" aria-label="Result pages"></nav></div>';
+  layout.innerHTML='<aside class="catalog-filters"><div class="filter-heading"><h2>Filters</h2><button id="filter-reset" type="button" class="catalog-link">Reset</button></div><div id="filter-fields"></div><label>Category<select id="category"><option value="">All categories</option>'+["Gameplay","Technology","Economy","World generation","Interface","Visuals","Utilities","Server administration"].map(x=>'<option value="'+x.toLowerCase()+'">'+x+'</option>').join("")+'</select></label><label>Game version<select id="gameVersion"></select></label><div class="catalog-help"><h3>Build something new</h3><p>Use the SolarSim SDK to create your own mod.</p><a href="https://docs.solarsim.fun">SDK documentation →</a></div></aside><div class="catalog-main"><div class="catalog-head"><h2>Explore mods</h2><label class="catalog-sort">Sort by <span id="sort-slot"></span></label></div><div id="search-slot" class="catalog-search"></div><div class="catalog-results"><span id="result-count" role="status"></span><div class="view-select"><button type="button" id="view-list" aria-pressed="true">List</button><button type="button" id="view-grid" aria-pressed="false">Grid</button></div></div><div id="grid-slot"></div><nav id="catalog-pages" aria-label="Result pages"></nav></div>';
   [["side","Environment"],["platform","Platform"]].forEach(([id,label])=>{const l=document.createElement("label");l.textContent=label;l.append($(id));$("filter-fields").append(l)});
   $("sort-slot").append($("sort"));$("search-slot").append($("q"),$("go"));$("q").setAttribute("aria-label","Search mods");$("grid-slot").append(grid);controls.remove();
   grid.className="catalog-list";
   const project=document.createElement("section");project.id="project-page";project.hidden=true;layout.after(project);
-  $("filter-reset").onclick=()=>{["q","side","platform","category","gameVersion"].forEach(id=>$(id).value="");$("sort").value="downloads";loadCatalog()};
-  $("category").onchange=()=>loadCatalog();$("gameVersion").onchange=()=>loadCatalog();
+  $("filter-reset").onclick=()=>{["q","side","platform","category"].forEach(id=>$(id).value="");game="";$("gameVersion").value=games.current;$("sort").value="downloads";loadCatalog()};
+  $("category").onchange=()=>loadCatalog();$("gameVersion").onchange=()=>{game=$("gameVersion").value;loadCatalog()};
   for(const mode of ["list","grid"]){$("view-"+mode).onclick=()=>{grid.className="catalog-"+mode;for(const other of ["list","grid"])$("view-"+other).setAttribute("aria-pressed",String(other===mode))}}
   window.addEventListener("hashchange",route);
   route();
@@ -45,14 +50,19 @@ export function initCatalog(){
 export async function loadCatalog(keepPage=false){
   if(!initialized)initCatalog();
   if(keepPage!==true)page=0;
-  const id=++serial, p=new URLSearchParams({sort:$("sort").value,limit,offset:page*limit});
-  for(const key of ["q","side","platform","category","gameVersion"])if($(key).value.trim())p.set(key,$(key).value.trim());
+  const id=++serial;
+  $("result-count").textContent="Loading projects…";
+  await gamesReady();if(id!==serial)return;
+  $("gameVersion").innerHTML=gameOptions();$("gameVersion").value=chosenGame()||"any";
+  const p=new URLSearchParams({sort:$("sort").value,limit,offset:page*limit});
+  if(chosenGame())p.set("gameVersion",chosenGame());
+  for(const key of ["q","side","platform","category"])if($(key).value.trim())p.set(key,$(key).value.trim());
   $("result-count").textContent="Loading projects…";$("catalog-pages").replaceChildren();
   try{
-    const data=await json("/v1/search?"+p);if(id!==serial)return;
+    const data=await json("/v1/search?"+p);if(id!==serial)return;shownGame=chosenGame();
     const hits=data.hits||[], total=Number(data.total||0);
     $("result-count").textContent=count(total)+" "+(total===1?"project":"projects");
-    $("grid").innerHTML=hits.length?hits.map(m=>'<article class="catalog-card">'+icon(m)+'<div class="catalog-card-copy"><h3><a href="#mod/'+encodeURIComponent(m.slug)+'">'+esc(m.name)+'</a></h3><div class="catalog-byline">by '+esc(m.author||"Unknown creator")+'</div><p>'+esc(m.summary||"No summary provided.")+'</p><div class="catalog-tags">'+tags([m.side],platform)+tags(m.categories)+tags(m.projectMeta?.featuredTags)+tags(m.latestVersion?.gameVersions,gameLabel)+'</div></div><div class="catalog-card-stats"><strong>'+count(m.downloads)+'</strong><span>downloads</span><small>Updated '+date(m.updatedAt)+'</small></div></article>').join(""):'<div class="catalog-empty"><span class="empty-symbol" aria-hidden="true">✧</span><h3>'+(p.has("q")||p.has("category")||p.has("side")||p.has("platform")||p.has("gameVersion")?"No matching mods":"No mods published yet")+'</h3><p>'+(p.has("q")||p.has("category")||p.has("side")||p.has("platform")||p.has("gameVersion")?"Try a different search or reset your filters.":"Projects will appear here when creators publish them.")+'</p></div>';
+    $("grid").innerHTML=hits.length?hits.map(m=>'<article class="catalog-card">'+icon(m)+'<div class="catalog-card-copy"><h3><a href="#mod/'+encodeURIComponent(m.slug)+'">'+esc(m.name)+'</a></h3><div class="catalog-byline">by '+esc(m.author||"Unknown creator")+'</div><p>'+esc(m.summary||"No summary provided.")+'</p><div class="catalog-tags">'+tags([m.side],platform)+tags(m.categories)+tags(m.projectMeta?.featuredTags)+tags(m.latestVersion?.gameVersions,gameLabel)+'</div></div><div class="catalog-card-stats"><strong>'+count(m.downloads)+'</strong><span>downloads</span><small>Updated '+date(m.updatedAt)+'</small></div></article>').join(""):'<div class="catalog-empty"><span class="empty-symbol" aria-hidden="true">✧</span><h3>'+(p.has("q")||p.has("category")||p.has("side")||p.has("platform")?"No matching mods":chosenGame()&&chosenGame()!=="any"?"No mods for "+esc(gameLabel(chosenGame())):"No mods published yet")+'</h3><p>'+(p.has("q")||p.has("category")||p.has("side")||p.has("platform")||(chosenGame()&&chosenGame()!=="any")?"Try a different search or game version, or reset your filters.":"Projects will appear here when creators publish them.")+'</p></div>';
     if(total>limit){const pages=$("catalog-pages");for(const [label,delta,disabled] of [["Previous",-1,page===0],["Next",1,(page+1)*limit>=total]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.onclick=()=>{page+=delta;loadCatalog(true)};pages.append(b)}const span=document.createElement("span");span.textContent="Page "+(page+1)+" of "+Math.ceil(total/limit);pages.insertBefore(span,pages.lastChild)}
   }catch(e){if(id===serial){$("result-count").textContent="Could not load projects";$("grid").innerHTML='<div class="catalog-empty"><h3>Catalog unavailable</h3><p>'+esc(e.message)+'</p><button type="button" id="catalog-retry">Retry</button></div>';$("catalog-retry").onclick=()=>loadCatalog(true)}}
 }
@@ -64,7 +74,7 @@ function route(){
   document.body.classList.toggle("viewing-project",Boolean(match));
   document.body.classList.toggle("viewing-manager",manager);
   if(manager){projectSerial++;$("project-page").hidden=true;$("catalog-layout").hidden=true;return}
-  if(!match){projectSerial++;$("project-page").hidden=true;$("catalog-layout").hidden=false;return}
+  if(!match){projectSerial++;$("project-page").hidden=true;$("catalog-layout").hidden=false;if(shownGame!==chosenGame())loadCatalog();return}
   $("catalog-layout").hidden=true;$("project-page").hidden=false;window.scrollTo(0,0);
   let slug;try{slug=decodeURIComponent(match[1])}catch{slug=""}
   showProject(slug);
@@ -73,17 +83,19 @@ function versionCard(v){
   const deps=(v.dependencies||[]).map(d=>'<li>'+esc(typeof d==="string"?d:[d.slug||d.modId||d.project_id||d.id,d.version,d.type||d.dependency_type].filter(Boolean).join(" · ")||"Dependency")+'</li>').join("");
   return '<article class="version-card"><div class="version-top"><div><h3>'+esc(v.version)+'</h3><div class="catalog-tags">'+tags(v.gameVersions,gameLabel)+tags(v.platforms,platform)+'</div></div>'+download(v)+'</div><p class="muted">'+esc(v.fileName)+' · '+size(v.fileSize)+' · '+count(v.downloads)+' downloads · '+date(v.createdAt)+'</p><details><summary>Release details & checksums</summary><div class="release-detail"><h4>Changelog</h4>'+(md(v.changelog)||'<p>No changelog provided.</p>')+'<h4>Dependencies</h4>'+(deps?'<ul>'+deps+'</ul>':'<p>No dependencies listed.</p>')+'<h4>SHA-256</h4><code class="hash-value">'+esc(v.sha256||"Unavailable")+'</code>'+(v.sha512?'<h4>SHA-512</h4><code class="hash-value">'+esc(v.sha512)+'</code>':'')+'<h4>Signature</h4><p>'+ (v.signed?'Marked signed':'No signature reported')+'</p></div></details></article>';
 }
-async function showProject(slug){
+async function showProject(slug,section="overview"){
   const id=++projectSerial, root=$("project-page"), back='<a class="catalog-back" href="#catalog">← Browse mods</a>';
   root.innerHTML=back+'<p role="status">Loading project…</p>';
   try{
-    const [m,data]=await Promise.all([json("/v1/mods/"+encodeURIComponent(slug)),json("/v1/mods/"+encodeURIComponent(slug)+"/versions")]);if(id!==projectSerial)return;
-    const versions=data.versions||[], latest=versions[0], games=[...new Set(versions.flatMap(v=>v.gameVersions||[]))], source=urlSafe(m.sourceUrl);
+    await gamesReady();if(id!==projectSerial)return;
+    const want=chosenGame(), pick=want?"?gameVersion="+encodeURIComponent(want):"", base="/v1/mods/"+encodeURIComponent(slug);
+    const [m,data,fits]=await Promise.all([json(base+pick),json(base+"/versions"),json(base+"/versions"+pick)]);if(id!==projectSerial)return;
+    const versions=data.versions||[], matching=fits.versions||[], latest=m.latestVersion, madeFor=[...new Set(versions.flatMap(v=>v.gameVersions||[]))], source=urlSafe(m.sourceUrl);
     const meta=m.projectMeta||{}, disclosures=Object.entries({aiGenerated:"AI-generated content",telemetry:"Telemetry or data collection",advertising:"Advertisements",paidFeatures:"Paid features"}).filter(([key])=>meta.disclosures?.[key]).map(([,label])=>label);
     const projectMetaBlock=(disclosures.length||meta.disclosureNotes?'<section><h3>Disclosures</h3><div class="catalog-tags">'+tags(disclosures)+'</div>'+(meta.disclosureNotes?'<p>'+esc(meta.disclosureNotes)+'</p>':'')+'</section>':'')+(Object.keys(meta.links||{}).length?'<section><h3>Project links</h3><div class="project-external-links">'+Object.entries({documentation:"Documentation",issues:"Issue tracker",discord:"Discord",donations:"Donations"}).filter(([k])=>urlSafe(meta.links[k])).map(([k,label])=>'<a href="'+urlSafe(meta.links[k])+'">'+label+' →</a>').join("")+'</div></section>':'');
-    root.innerHTML=back+'<header class="project-heading">'+icon(m)+'<div><h1>'+esc(m.name)+'</h1><p>'+esc(m.summary||"")+'</p><span class="muted">by '+esc(m.author||"Unknown creator")+'</span></div>'+download(latest)+'</header><nav class="project-tabs" aria-label="Project sections"><button type="button" data-section="overview">Overview</button><button type="button" data-section="versions">Versions ('+versions.length+')</button><button type="button" data-section="changelog">Changelog</button><button type="button" data-section="gallery">Gallery</button></nav><div class="project-layout"><div><section id="project-content" class="project-content"></section></div><aside class="project-aside"><section><h3>Compatibility</h3><h4>Game versions</h4><div class="catalog-tags">'+(tags(games,gameLabel)||"No releases yet")+'</div><h4>Environment</h4><p>'+esc(platform(m.side))+'</p><h4>Platforms</h4><div class="catalog-tags">'+tags(m.platforms,platform)+'</div></section><section><h3>Project information</h3><dl><dt>Downloads</dt><dd>'+count(m.downloads)+'</dd><dt>License</dt><dd>'+esc(m.license||"Not specified")+'</dd><dt>Published</dt><dd>'+date(m.createdAt)+'</dd><dt>Updated</dt><dd>'+date(m.updatedAt)+'</dd></dl>'+(source?'<a href="'+source+'">Source code →</a>':'')+'</section><section><h3>Creator</h3><p>'+esc(m.author||"Unknown creator")+'</p></section>'+projectMetaBlock+'</aside></div>';
+    root.innerHTML=back+'<header class="project-heading">'+icon(m)+'<div><h1>'+esc(m.name)+'</h1><p>'+esc(m.summary||"")+'</p><span class="muted">by '+esc(m.author||"Unknown creator")+'</span></div><div class="project-get"><label>Game version <select id="project-game">'+gameOptions()+'</select></label>'+(latest?download(latest)+'<small>Version '+esc(latest.version)+'</small>':'<small role="status">'+(versions.length?'No release for this game version':'No releases yet')+'</small>')+'</div></header><nav class="project-tabs" aria-label="Project sections"><button type="button" data-section="overview">Overview</button><button type="button" data-section="versions">Versions ('+versions.length+')</button><button type="button" data-section="changelog">Changelog</button><button type="button" data-section="gallery">Gallery</button></nav><div class="project-layout"><div><section id="project-content" class="project-content"></section></div><aside class="project-aside"><section><h3>Compatibility</h3><h4>Game versions</h4><div class="catalog-tags">'+(tags(madeFor,gameLabel)||"No releases yet")+'</div><h4>Environment</h4><p>'+esc(platform(m.side))+'</p><h4>Platforms</h4><div class="catalog-tags">'+tags(m.platforms,platform)+'</div></section><section><h3>Project information</h3><dl><dt>Downloads</dt><dd>'+count(m.downloads)+'</dd><dt>License</dt><dd>'+esc(m.license||"Not specified")+'</dd><dt>Published</dt><dd>'+date(m.createdAt)+'</dd><dt>Updated</dt><dd>'+date(m.updatedAt)+'</dd></dl>'+(source?'<a href="'+source+'">Source code →</a>':'')+'</section><section><h3>Creator</h3><p>'+esc(m.author||"Unknown creator")+'</p></section>'+projectMetaBlock+'</aside></div>';
     function tab(name){root.querySelectorAll("[data-section]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.section===name)));const content=$("project-content");
-      if(name==="overview"){content.innerHTML='<h2>About this mod</h2><div class="project-description">'+(md(m.description)||'<p>No description provided.</p>')+'</div><div class="project-install"><h3>Install with the server console</h3><pre><code>mods install '+esc(m.slug)+'</code></pre></div>';return}
+      if(name==="overview"){content.innerHTML='<h2>About this mod</h2><div class="project-description">'+(md(m.description)||'<p>No description provided.</p>')+'</div><div class="project-install"><h3>Install with the server console</h3><pre><code>mods install '+esc(m.slug)+(latest&&want!==games.current?' '+esc(latest.id):'')+'</code></pre></div>';return}
       if(name==="gallery"){
         content.innerHTML='<h2>Gallery</h2><p role="status">Loading screenshots...</p>';
         json("/v1/mods/"+encodeURIComponent(slug)+"/gallery").then(data=>{
@@ -92,8 +104,8 @@ async function showProject(slug){
         }).catch(e=>{if(id===projectSerial&&root.querySelector('[data-section="gallery"]').getAttribute("aria-pressed")==="true")content.innerHTML='<h2>Gallery</h2><p>'+esc(e.message)+'</p>'});return
       }
       if(name==="changelog"){content.innerHTML='<h2>Changelog</h2>'+(versions.length?versions.map(v=>'<article class="changelog-entry"><h3>'+esc(v.version)+'</h3><p class="muted">'+date(v.createdAt)+'</p>'+(md(v.changelog)||'<p>No changelog provided.</p>')+'</article>').join(""):'<p>No releases yet.</p>');return}
-      content.innerHTML='<div class="version-filter"><h2>Versions</h2><label>Game version <select id="version-game"><option value="">All versions</option>'+games.map(g=>'<option value="'+esc(g)+'">'+esc(gameLabel(g))+'</option>').join("")+'</select></label></div><div id="version-list"></div>';
-      const render=()=>{$("version-list").innerHTML=versions.filter(v=>!$("version-game").value||(v.gameVersions||[]).includes($("version-game").value)).map(versionCard).join("")||'<p>No matching releases.</p>'};$("version-game").onchange=render;render();
-    }root.querySelectorAll("[data-section]").forEach(b=>b.onclick=()=>tab(b.dataset.section));tab("overview");
+      content.innerHTML='<div class="version-filter"><h2>Versions</h2><label>Show <select id="version-game">'+(want&&want!=="any"?'<option value="fits">Releases for '+esc(gameLabel(want))+'</option>':'')+'<option value="">All releases</option></select></label></div><div id="version-list"></div>';
+      const render=()=>{$("version-list").innerHTML=($("version-game").value==="fits"?matching:versions).map(versionCard).join("")||'<p>No matching releases.</p>'};$("version-game").onchange=render;render();
+    }root.querySelectorAll("[data-section]").forEach(b=>b.onclick=()=>tab(b.dataset.section));$("project-game").value=want||"any";$("project-game").onchange=()=>{game=$("project-game").value;showProject(slug,root.querySelector('[data-section][aria-pressed="true"]')?.dataset.section)};tab(section);
   }catch(e){if(id===projectSerial)root.innerHTML=back+'<div class="catalog-empty"><h2>Project unavailable</h2><p>'+esc(e.message)+'</p></div>'}
 }
