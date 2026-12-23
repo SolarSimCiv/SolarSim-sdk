@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Extension Contracts | SolarSim Modding SDK</title>
-  <meta name="description" content="API compatibility, extension ownership, and state migration policies for the next SolarSim Modding SDK.">
+  <meta name="description" content="API compatibility, extension ownership, and state migration policies for the SolarSim Modding SDK.">
   <link rel="icon" href="/images/favicon.ico">
   <meta name="theme-color" content="#0a0c28">
   <link rel="stylesheet" href="/styles.css?v=mobile-sites-20261220">
-  <link rel="stylesheet" href="/roadmap.css?v=1">
+  <link rel="stylesheet" href="/roadmap.css?v=2">
   <script src="/nav.js?v=mobile-sites-20261220"></script>
-  <script type="module" src="/roadmap.js?v=1"></script>
+  <script type="module" src="/roadmap.js?v=4"></script>
 </head>
 <body data-page="sdk-contracts">
   <div id="site-nav"></div><script src="/chrome.js?v=mobile-sites-20261220"></script>
   <main class="roadmap-page">
     <header class="roadmap-heading">
       <a class="roadmap-back" href="/roadmap.html">&larr; SDK roadmap</a>
-      <p class="roadmap-eyebrow">SDK v0.2.0 foundation &middot; locally verified, not released</p>
+      <p class="roadmap-eyebrow">SDK v0.2.0 foundation &middot; reference helpers published in SDK 0.1.1</p>
       <h1>Extension contracts and compatibility</h1>
-      <p>The next SDK defines how extensions register and coexist, how supported versions are negotiated, and how mod-owned data migrates without silently replacing or destroying existing state. The released SDK is v0.1.1-0.8.8c8.7-snapshot1.</p>
+      <p>These contracts define how extensions register and coexist, how supported versions are negotiated, and how mod-owned data migrates without silently replacing or destroying existing state. The reference helpers ship in SDK v0.1.1-0.8.8c8.7-snapshot1. The game loader does not enforce them yet.</p>
     </header>
     <div class="roadmap-grid">
       <section class="roadmap-card">
@@ -30,7 +30,7 @@
       <section class="roadmap-card">
         <h2>Registration and ownership</h2>
         <p>Mods own their namespace; <code>solarsim</code> is reserved. Ordinary registration rejects foreign IDs and duplicate entries, including duplicates within one mod. Read-only lookups can cross namespaces. <code>OwnedRegistry</code> provides a reference facade.</p>
-        <p>Explicit patching or replacement is a separate host-approved operation. Dependency resolution precedes activation; independent extensions use stable ID order. Failed activation must roll back registrations, and unloading must release all owned handles. Those host integrations are separate roadmap work.</p>
+        <p>Explicit patching or replacement is a separate host-approved operation. The snapshot implements this for a fixed set of vanilla values; see <a href="/#registry-overrides">Vanilla Overrides</a>. Dependency resolution precedes activation; independent extensions use stable ID order. Failed activation must roll back registrations, and unloading must release all owned handles. Those host integrations are separate roadmap work.</p>
       </section>
       <section class="roadmap-card">
         <h2>API version compatibility</h2>
@@ -49,8 +49,8 @@
       </section>
       <section class="roadmap-card">
         <h2>Implementation and release gates</h2>
-        <p>These SDK contracts, reference helpers and regression tests are verified locally. Runtime preflight, lifecycle rollback, explicit replacement permissions, dependency resolution, durable save migration and native platform adapters still require integration and gameplay tests.</p>
-        <p>When released, a matching game and SDK must pass API regression, mod integration, save migration, platform compatibility and security checks. Documentation and downloads must reflect actual supported capabilities.</p>
+        <p>The SDK contracts, reference helpers and regression tests are published in SDK 0.1.1. The snapshot game adds owner-scoped registration and approval for a limited set of vanilla overrides. Runtime preflight, lifecycle rollback, general replacement permissions, dependency resolution, durable save migration and native platform adapters still require integration and gameplay tests.</p>
+        <p>Before v0.2.0 is released, a matching game and SDK must pass API regression, mod integration, save migration, platform compatibility and security checks. Documentation and downloads must reflect actual supported capabilities.</p>
       </section>
     </div>
   </main>

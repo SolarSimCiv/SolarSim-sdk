@@ -6,6 +6,7 @@ export const DOC_SECTIONS = [
     summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
     body: `
 <div class="callout callout-info"><strong>[CURRENTLY BROKEN] Release status:</strong> SolarSim Civ Alpha 0.8.8c8.6 (protocol 78) introduces official mod support and the SolarSim SDK. Platform compatibility and mod capabilities may vary by runtime.</div>
+<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot1</code> (protocol 79) is available for testing. See <a href="#snapshot">what's new</a>.</div>
 <h3>Platform families</h3>
 <table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
 <tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
@@ -21,12 +22,47 @@ export const DOC_SECTIONS = [
 <h3>Choosing a portable mod</h3>
 <p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
 <h3>Multiplayer and saves</h3>
-<p>Clients and servers must use compatible network protocols. A c8.5 client cannot be assumed compatible with a protocol-78 server. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
+<p>Clients and servers must use compatible network protocols. A c8.6 client (protocol 78) cannot join a c8.7-snapshot1 server (protocol 79), or the other way round. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
 <h3>Input, rendering and resource budgets</h3>
 <p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
 <h3>Platform validation</h3>
-<p>Alpha 0.8.8c8.6 builds are available through the official downloads page. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
+<p>Alpha 0.8.8c8.6 builds are available through the official downloads page, and <a href="#snapshot">0.8.8c8.7-snapshot1</a> builds are published for testing. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
 <p>Use <a href="https://solarsim.fun/downloads">official downloads</a> for released builds and <a href="https://mods.solarsim.fun">the mod hub</a> for published mod compatibility. No retail console store availability is implied.</p>`,
+  },
+  {
+    id: "snapshot",
+    group: "Getting Started",
+    title: "What's New in 0.8.8c8.7-snapshot1",
+    summary: "What the latest snapshot adds for mods, how to get it, and what still has limits.",
+    body: `
+<div class="callout"><strong>Testing build.</strong> SolarSim Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>) was published on 2026-12-22 and pairs with SDK <code>0.1.1-0.8.8c8.7-snapshot1</code>. The default download is still <code>0.8.8c8.6</code> (protocol 78). The two cannot play together online. Back up your saves first.</div>
+<h3>Get the snapshot</h3>
+<p>Choose it by version in the SolarSim launcher, where it is marked as a test build. Android, Apple mobile and server files are on the <a href="https://github.com/SolarSimCiv/game/releases/tag/v0.8.8c8.7-snapshot1">GitHub release</a>.</p>
+<h3>New for mods</h3>
+<table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
+<tr><td>Species</td><td>Pick a mod species when creating a galaxy. Its habitability and modifiers apply in play.</td><td><a href="#registry-species-events-lore">Species</a></td></tr>
+<tr><td>Resources</td><td>Daily colony income, HUD display, and buying and selling at the home spaceport.</td><td><a href="#registry-resources">Resources</a></td></tr>
+<tr><td>Research</td><td>Mod technologies appear in the Research panel and on the technology atlas, with prerequisites, PNG icons, modifiers and craft unlocks.</td><td><a href="#registry-techs">Technologies</a></td></tr>
+<tr><td>Spacecraft</td><td>Build, launch, orbit, travel, upkeep, production and war-front combat.</td><td><a href="#registry-craft">Craft</a></td></tr>
+<tr><td>Exploration events</td><td>Exploring a new system can offer a choice with resource and technology rewards.</td><td><a href="#registry-species-events-lore">Events</a></td></tr>
+<tr><td>Vanilla overrides</td><td>Propose changes to costs, buildings, output, trade and vanilla species. The save owner or server operator approves each one.</td><td><a href="#registry-overrides">Overrides</a></td></tr>
+<tr><td>Safer registries</td><td>A mod can only register IDs in its own namespace. Duplicate and <code>solarsim:</code> IDs are rejected.</td><td><a href="/extension-contracts.html">Extension contracts</a></td></tr>
+</tbody></table>
+<p>All of this content is stored with the save. If you disable a mod, its craft and state are kept but stay inactive until you enable it again.</p>
+<h3>Also in this snapshot</h3>
+<ul>
+  <li>Spacecraft follow their true orbits, including very elliptical ones, and no longer drift or jump back in co-op.</li>
+  <li>The launcher can list and install snapshot builds.</li>
+  <li>SDK 0.1.1 adds hybrid JSON project templates, a build check that native targets include JSON content, and the <a href="/extension-contracts.html">extension contract</a> helpers.</li>
+</ul>
+<h3>Current limits</h3>
+<ul>
+  <li><strong>Multiplayer:</strong> in co-op, only the host can research, build, trade or choose events for mod content. These actions are not yet available to players on dedicated servers or in Versus.</li>
+  <li><strong>Icons:</strong> only technology icons are drawn. Resource and craft <code>icon</code> values are not shown yet.</li>
+  <li><strong>macOS:</strong> startup on real Apple Silicon hardware and native signing are still to be tested.</li>
+  <li><strong>Apple mobile and consoles:</strong> builds are sideload packages and still need testing on devices.</li>
+</ul>
+<p>See the <a href="/roadmap.html">roadmap</a> for what is finished and what comes next.</p>`,
   },
   {
     id: "quickstart",
@@ -36,7 +72,7 @@ export const DOC_SECTIONS = [
     body: `
 <p>The <strong>SolarSim Modding SDK</strong> packages a hybrid <code>.ssmod</code>: declarative JSON (and assets) for every advertised platform, plus optional Java 17 bytecode (JVM <code>.class</code> + Android <code>classes.dex</code>) for Android, Desktop, and Dedicated Server — with <strong>zero Android SDK required</strong>.</p>
 <div class="callout"><strong>Public game release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) remains the default download. Older game versions cannot load mods.</div>
-<div class="callout"><strong>SDK latest:</strong> SDK <code>0.1.1-0.8.8c8.7-snapshot1</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>). The New Project wizard lists that snapshot. The launcher can install the snapshot as a test build; it is not the default game latest.</div>
+<div class="callout"><strong>SDK latest:</strong> SDK <code>0.1.1-0.8.8c8.7-snapshot1</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>). The New Project wizard lists that snapshot. The launcher can install the snapshot as a test build; it is not the default game latest. See <a href="#snapshot">what's new in the snapshot</a>.</div>
 <p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
   <li><strong>JDK 17+</strong> (JDK 21 recommended for the IntelliJ plugin; compiled mod bytecode always targets Java 17).</li>
@@ -275,7 +311,7 @@ solarsim {
     <tr><td><code>scheduler()</code></td><td><code>ModScheduler</code></td><td>Auto-cancelled tick &amp; async tasks.</td></tr>
     <tr><td><code>assets()</code></td><td><code>ModAssets</code></td><td>Read packaged <code>assets/*</code> files safely.</td></tr>
     <tr><td><code>server()</code></td><td><code>Optional&lt;ServerHandle&gt;</code></td><td>Present on Dedicated Servers and hosting peers.</td></tr>
-    <tr><td><code>client()</code></td><td><code>Optional&lt;ClientHandle&gt;</code></td><td>Present on Android and Desktop clients.</td></tr>
+    <tr><td><code>client()</code></td><td><code>Optional&lt;ClientHandle&gt;</code></td><td>Present on Android and Desktop clients from snapshot2. Always empty in <code>0.8.8c8.7-snapshot1</code>.</td></tr>
   </tbody>
 </table>
 <h3><code>ModPlatform</code> &amp; <code>ModSide</code> Enums</h3>
@@ -512,7 +548,14 @@ ctx.commands().unregister("motd");</code></pre>
     <tr><td><code>hudVisible</code></td><td>boolean</td><td>No</td><td>Display in empire resource HUD strip.</td></tr>
     <tr><td><code>defaultDailyPerColony</code></td><td>number</td><td>No</td><td>Daily income automatically added per colony.</td></tr>
   </tbody>
-</table>`,
+</table>
+<h3>In the game</h3>
+<p><em>Works in <code>0.8.8c8.7-snapshot1</code>.</em></p>
+<ul>
+  <li><strong>HUD:</strong> up to three resources with <code>hudVisible</code> are shown, if the screen has room. The Empire panel lists all of them.</li>
+  <li><strong>Trading:</strong> with a spaceport in the home system, players buy or sell one unit at a time for <code>tradeValue</code> credits.</li>
+  <li><strong>Spending:</strong> craft costs, upkeep, production and event choices can all use mod resources.</li>
+</ul>`,
   },
   {
     id: "registry-techs",
@@ -546,7 +589,14 @@ ctx.commands().unregister("motd");</code></pre>
     <tr><td><code>modifiers</code></td><td>map</td><td>No</td><td><code>ModifierKey</code> &rarr; multiplier map (e.g. <code>1.4</code> = +40%).</td></tr>
     <tr><td><code>icon</code></td><td>string</td><td>No</td><td>Optional icon asset path.</td></tr>
   </tbody>
-</table>`,
+</table>
+<h3>In the game</h3>
+<p><em>Works in <code>0.8.8c8.7-snapshot1</code>.</em></p>
+<ul>
+  <li>Technologies appear under <strong>Mod research</strong> and as outer nodes on the technology atlas, linked to their prerequisites.</li>
+  <li>Research completes at once and spends <code>scienceCost</code>. It needs every prerequisite and a civilization age of at least <code>era</code>.</li>
+  <li><code>icon</code> is a PNG path inside <code>assets/</code>, for example <code>icons/drive.png</code>. The limit is 256 &times; 256 pixels and 256 KB. Without a valid icon, the game draws a flask.</li>
+</ul>`,
   },
   {
     id: "registry-craft",
@@ -583,10 +633,20 @@ ctx.commands().unregister("motd");</code></pre>
     <tr><td><code>hull</code></td><td>number (&ge;1)</td><td>No</td><td>Base hit points.</td></tr>
     <tr><td><code>speed</code></td><td>number (&ge;0.1)</td><td>No</td><td>Base travel speed.</td></tr>
     <tr><td><code>orbitalStation</code></td><td>boolean</td><td>No</td><td><code>true</code> for fixed orbital stations.</td></tr>
+    <tr><td><code>combat.attackPower</code></td><td>number (0&ndash;1000)</td><td>No</td><td>Strength at a war front; default <code>0</code> (unarmed). Experimental, requires <code>0.8.8c8.7-snapshot1</code>.</td></tr>
     <tr><td><code>costs</code> / <code>upkeep</code> / <code>dailyProduction</code></td><td>map</td><td>No</td><td>Resource ID &rarr; amount (supports both vanilla &amp; custom mod resources!).</td></tr>
     <tr><td><code>icon</code></td><td>string</td><td>No</td><td>Optional icon asset path.</td></tr>
   </tbody>
-</table>`,
+</table>
+<h3>In the game</h3>
+<p><em>Works in <code>0.8.8c8.7-snapshot1</code>.</em></p>
+<ul>
+  <li><strong>Build and launch:</strong> from the Empire panel, at the home spaceport. The craft then becomes a real body in orbit. A save can hold 1,000 mod craft.</li>
+  <li><strong>Travel:</strong> <code>speed</code> is hyperlane jumps per day, and the shortest trip is a quarter of a day. Orbital stations cannot travel.</li>
+  <li><strong>Upkeep and production:</strong> both run daily. If the civilization cannot pay upkeep, the craft stops producing, travelling and fighting. Nothing is produced in transit.</li>
+  <li><strong>Combat:</strong> an armed craft fights at a war front in its own system. It loses hull in battle, gets weaker as hull falls, and is destroyed at zero. 100 hull equals one standard fleet ship.</li>
+</ul>
+<pre><code>"combat": { "attackPower": 5 }</code></pre>`,
   },
   {
     id: "registry-species-events-lore",
@@ -632,7 +692,149 @@ ctx.commands().unregister("motd");</code></pre>
 <pre><code>ctx.registries().lore().register(
     ModId.of("mymod:antimatter_guide"),
     new LoreDef(ModId.of("mymod:antimatter_guide"), "Resources", "Antimatter", "Harvested near high-energy stars.")
-);</code></pre>`,
+);</code></pre>
+<h3>In the game</h3>
+<p><em>Works in <code>0.8.8c8.7-snapshot1</code>.</em></p>
+<ul>
+  <li><strong>Species</strong> from enabled mods appear in the species picker when you create a galaxy. A world can be settled at a fit of 0.5 or more, or at any fit above 0 with the Habitat Domes technology. World types you leave out use the Terrestrial values.</li>
+  <li><strong>Events</strong> can appear when a new system is explored on or after <code>minDay</code>, chosen by <code>weight</code>. The player answers in the Empire panel. Each event happens once per save, and only one waits at a time.</li>
+  <li><strong>Choices</strong> can use negative <code>resourceDeltas</code> as a cost. A choice the player cannot afford is refused.</li>
+</ul>`,
+  },
+  {
+    id: "registry-overrides",
+    group: "Content Registries & JSON",
+    title: "Vanilla Overrides (data/overrides/**/*.json)",
+    summary: "Propose changes to vanilla costs, buildings, output, trade and species, and approve them per save or per server.",
+    body: `
+<div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot1</code>.</strong> Set <code>minGameVersion</code> to that version. This format is experimental and may change before SDK 0.2.0.</div>
+<p>An override file is only a proposal. It does nothing until the save owner or server operator approves it. Each file changes one vanilla target.</p>
+<h3>Cost overrides</h3>
+<pre><code>// data/overrides/craft/station.json
+{ "target": "solarsim:station", "buildCosts": { "solarsim:credits": 12 } }
+
+// data/overrides/tech/habitat_domes.json
+{ "target": "solarsim:habitat_domes", "scienceCost": 42 }</code></pre>
+<p>Remove the <code>//</code> lines from real files. Craft costs accept credits, food, structurals, volatiles and exotics; any you leave out keep their normal cost. All costs must be from 0 to 1,000,000,000. A technology ID is its English name in lowercase with underscores.</p>
+<p>Craft targets: <code>station</code>, <code>survey</code>, <code>lab</code>, <code>relay</code>, <code>harvester</code>, <code>solar_mirror</code>, <code>ring_habitat</code>, <code>terraformer</code>, <code>dyson_collector</code>, <code>ascension_gate</code>, <code>starship</code>, <code>hyperspectral_imager</code>, <code>orbital_imager</code>, <code>ring_surveyor</code>, <code>subsurface_radar</code>, <code>starbase</code>, <code>defense_platform</code> (all in the <code>solarsim:</code> namespace).</p>
+<h3>Property overrides</h3>
+<pre><code>{
+  "target": "solarsim:farm",
+  "properties": { "creditsPerLevel": 20, "outputMultiplier": 1.5 }
+}</code></pre>
+<table><thead><tr><th>Folder</th><th>Targets</th><th>Properties</th><th>Range</th></tr></thead><tbody>
+<tr><td><code>overrides/building/</code></td><td><code>solarsim:farm</code>, <code>solarsim:mine</code></td><td><code>creditsPerLevel</code>, <code>structuralsPerLevel</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/building/</code></td><td><code>solarsim:farm</code>, <code>solarsim:mine</code></td><td><code>outputMultiplier</code>, <code>upkeepMultiplier</code></td><td>0 to 100</td></tr>
+<tr><td><code>overrides/resource/</code></td><td>Any vanilla resource</td><td><code>colonyOutputMultiplier</code></td><td>0 to 100</td></tr>
+<tr><td><code>overrides/economy/</code></td><td><code>solarsim:food</code>, <code>structurals</code>, <code>volatiles</code>, <code>exotics</code></td><td><code>tradeMultiplier</code></td><td>0.01 to 100</td></tr>
+<tr><td><code>overrides/species/</code></td><td><code>solarsim:aquatic</code>, <code>terrestrial</code>, <code>robotic</code></td><td><code>oceanFit</code>, <code>landFit</code>, <code>rockFit</code>, and <code>world_</code> plus <code>rocky</code>, <code>desert</code>, <code>ocean</code>, <code>terran</code>, <code>ice</code>, <code>lava</code>, <code>toxic</code>, <code>gas</code>, <code>ice_giant</code>, <code>comet</code> or <code>bio</code></td><td>0 to 1</td></tr>
+</tbody></table>
+<p>An unknown target or property, or a value out of range, stops the whole mod from loading.</p>
+<h3>Coming in snapshot2</h3>
+<div class="callout"><strong>Not released yet.</strong> These folders are in development for <code>0.8.8c8.7-snapshot2</code>. Snapshot1 ignores them, and they may change before release.</div>
+<table><thead><tr><th>Folder</th><th>Targets</th><th>Properties</th><th>Range</th></tr></thead><tbody>
+<tr><td><code>overrides/spacecraft/</code></td><td>Any craft target listed above</td><td><code>upkeepPerDay</code></td><td>0 to 1,000,000</td></tr>
+<tr><td><code>overrides/spacecraft/</code></td><td>Any craft target listed above</td><td><code>launchMass</code> (sets launch fuel)</td><td>0.01 to 1,000</td></tr>
+<tr><td><code>overrides/payload/</code></td><td><code>solarsim:mining_rig</code>, <code>settlement_pod</code>, <code>spaceport</code>, <code>telescope_base</code></td><td><code>creditsCost</code>, <code>foodCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code>, <code>exoticsCost</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/payload/</code></td><td><code>solarsim:telescope_base</code></td><td><code>sciencePerDay</code>, <code>upkeepPerDay</code></td><td>0 to 1,000,000</td></tr>
+<tr><td><code>overrides/operation/</code></td><td><code>solarsim:magma_tap</code>, <code>ice_core_drill</code>, <code>deuterium_skimmer</code>, <code>helium_3_scoop</code>, <code>chem_refinery</code>, <code>ring_miner</code>, <code>deep_core_bore</code></td><td><code>creditsCost</code>, <code>foodCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code>, <code>exoticsCost</code> (level 1; each level doubles it)</td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/operation/</code></td><td>Same as above</td><td><code>creditsPerDay</code>, <code>foodPerDay</code>, <code>structuralsPerDay</code>, <code>volatilesPerDay</code>, <code>exoticsPerDay</code>, <code>sciencePerDay</code>, <code>upkeepPerLevel</code></td><td>0 to 1,000,000</td></tr>
+<tr><td><code>overrides/warship/</code></td><td><code>solarsim:warship</code></td><td><code>creditsCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code> (before weapon choice)</td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/warship/</code></td><td><code>solarsim:warship</code></td><td><code>creditsPerDay</code>, <code>volatilesPerDay</code> (upkeep)</td><td>0 to 1,000,000</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>giftCredits</code>, <code>chartsCredits</code>, <code>instituteCredits</code>, <code>instituteStructurals</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>instituteResearchBonus</code> (0.08 is 8%)</td><td>0 to 10</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>growthPerDay</code></td><td>0 to 0.1</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>homePopulation</code>, <code>settlerPopulation</code> (millions)</td><td>1 to 1,000,000; 1 to 100,000</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>progressMultiplier</code>, <code>fleetMultiplier</code>, <code>warChanceMultiplier</code></td><td>0 to 100</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>expansionIntervalMultiplier</code></td><td>0.1 to 100</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>maxWorldsBase</code>, <code>maxWorldsPerAge</code></td><td>0 to 100; 0 to 20</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:pirates</code></td><td><code>firstDay</code>, <code>launchIntervalDays</code></td><td>0 to 1,000,000; 1 to 10,000</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:pirates</code></td><td><code>maxRaiders</code>, <code>baseDefense</code></td><td>0 to 20; 0.1 to 10,000</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:pirates</code></td><td><code>raiderBounty</code>, <code>baseBounty</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/spacecraft/</code></td><td>Any craft target that needs research</td><td><code>requiresResearch</code> (below 0.5 unlocks it from the start)</td><td>0 to 1</td></tr>
+<tr><td><code>overrides/spacecraft</code>, <code>payload/</code></td><td>Same targets as above</td><td><code>ironMaterial</code>, <code>titaniumMaterial</code>, <code>silicatesMaterial</code>, <code>rareMetalsMaterial</code>, <code>waterMaterial</code>, <code>helium3Material</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/vessel/</code></td><td><code>solarsim:freighter</code>, <code>tanker</code>, <code>miner</code>, <code>escort</code></td><td><code>creditsCost</code>, <code>foodCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code>, <code>exoticsCost</code>; the six material properties</td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/vessel/</code></td><td>Same as above</td><td><code>mass</code></td><td>0.01 to 1,000</td></tr>
+<tr><td><code>overrides/hull/</code></td><td><code>solarsim:iron_hull</code>, <code>titanium_hull</code>, <code>composite_hull</code>, <code>rare_metal_hull</code></td><td><code>cargoMultiplier</code>, <code>toughness</code>, <code>massMultiplier</code></td><td>0.01 to 100</td></tr>
+<tr><td><code>overrides/weapon/</code></td><td><code>solarsim:point_defence</code>, <code>railgun</code>, <code>missiles</code></td><td><code>creditsCost</code>, <code>foodCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code>, <code>exoticsCost</code>; the six material properties</td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/weapon/</code></td><td>Same as above</td><td><code>strength</code>; <code>cargoMultiplier</code>; <code>addedMass</code>; <code>raidRiskMultiplier</code>, <code>beltRiskMultiplier</code></td><td>0.01 to 1,000; 0.01 to 100; 0 to 100; 0 to 10</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>Any vanilla technology</td><td><code>exoticsCost</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>Technologies with a standard percentage or level effect</td><td><code>effectValue</code> (0.1 is 10% for percentages)</td><td>0 to 100; at most 0.95 for reductions</td></tr>
+<tr><td><code>overrides/technology/</code></td><td>See the bonus list below</td><td>A named bonus</td><td>0.01 to 100; 0 to 1,000 for delta-v</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>tradeAttitude</code>, <code>cohabitationAttitude</code>, <code>leaseAttitude</code>, <code>chartsAttitude</code>, <code>instituteAttitude</code>, <code>migrationAttitude</code>, <code>passageAttitude</code>, <code>passageSaleAttitude</code></td><td>-100 to 100</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>minCount</code>, <code>maxCount</code>; <code>starsPerRival</code></td><td>0 to 20; 1 to 10,000</td></tr>
+<tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>reachBase</code> (jumps); <code>crowdingToExpand</code>; <code>minWorldCapacity</code> (millions); <code>lifelessWorldsAge</code></td><td>0 to 50; 0 to 1; 0 to 1,000,000; 0 to 100</td></tr>
+</tbody></table>
+<h4>Technology bonuses</h4>
+<p>These technologies have a bonus of their own. Use the technology's normal ID as the target.</p>
+<ul>
+  <li><code>solarsim:reusable_boosters</code>: <code>launchFuelMultiplier</code> (0.65)</li>
+  <li><code>solarsim:space_elevator</code>: <code>launchFuelMultiplier</code> (0.5)</li>
+  <li><code>solarsim:nanofabrication</code>: <code>structuralsCostMultiplier</code> (0.7), <code>materialsMultiplier</code> (0.7)</li>
+  <li><code>solarsim:self_replication</code>: <code>structuralsCostMultiplier</code> (0.8), <code>materialsMultiplier</code> (0.8)</li>
+  <li><code>solarsim:interplanetary_commerce</code>: <code>creditsMultiplier</code> (1.15), <code>sellPriceMultiplier</code> (0.95)</li>
+  <li><code>solarsim:quantum_computing</code>: <code>scienceMultiplier</code> (1.5)</li>
+  <li><code>solarsim:automation</code>: <code>upkeepMultiplier</code> (0.7)</li>
+  <li><code>solarsim:hydroponics</code>: <code>foodMultiplier</code> (1.25)</li>
+  <li><code>solarsim:crop_genetics</code>: <code>foodMultiplier</code> (1.3)</li>
+  <li><code>solarsim:habitat_domes</code>: <code>foodMultiplier</code> (1.2)</li>
+  <li><code>solarsim:deep_core_mining</code>: <code>structuralsMultiplier</code> (1.4)</li>
+  <li><code>solarsim:prospecting_sensors</code>: <code>mineMultiplier</code> (1.25)</li>
+  <li><code>solarsim:fuel_refining</code>: <code>volatilesMultiplier</code> (1.4)</li>
+  <li><code>solarsim:vertical_farms</code>: <code>farmUpkeepMultiplier</code> (0.5)</li>
+  <li><code>solarsim:synthetic_food</code>: <code>foodNeedMultiplier</code> (0.7)</li>
+  <li><code>solarsim:overclocking</code>: <code>foodNeedMultiplier</code> (1.1)</li>
+  <li><code>solarsim:arcologies</code>: <code>capacityMultiplier</code> (1.5)</li>
+  <li><code>solarsim:gene_adaptation</code>: <code>capacityMultiplier</code> (1.25), <code>growthMultiplier</code> (2)</li>
+  <li><code>solarsim:advanced_medicine</code>: <code>growthMultiplier</code> (1.5)</li>
+  <li><code>solarsim:terrace_farming</code>: <code>growthMultiplier</code> (1.1)</li>
+  <li><code>solarsim:nuclear_thermal_rockets</code>: <code>launchDeltaV</code> (8)</li>
+  <li><code>solarsim:fusion_torch</code>: <code>launchDeltaV</code> (13), <code>craftDeltaV</code> (4)</li>
+  <li><code>solarsim:antimatter_catapult</code>: <code>launchDeltaV</code> (20)</li>
+  <li><code>solarsim:ion_drives</code>: <code>craftDeltaV</code> (3)</li>
+  <li><code>solarsim:living_ships</code>: <code>craftDeltaV</code> (2)</li>
+</ul>
+<h4>Custom buildings</h4>
+<p>Buildings are new content, so they need no approval. They appear under <strong>Mod buildings</strong> in the Empire panel, once for each settled world.</p>
+<pre><code>// data/buildings/smelter.json
+{
+  "id": "mymod:smelter",
+  "name": "Orbital Smelter",
+  "description": "Turns power into structurals.",
+  "costs": { "solarsim:credits": 40 },
+  "upkeep": { "solarsim:credits": 1 },
+  "dailyProduction": { "solarsim:structurals": 2 },
+  "requiredTech": "mymod:smelting",
+  "maxLevel": 3
+}</code></pre>
+<ul>
+  <li><code>maxLevel</code> is a whole number from 1 to 20 (default 1). Level 2 costs twice as much as level 1, level 3 three times, and so on. Upkeep and output grow the same way.</li>
+  <li>A building that cannot pay its full upkeep makes nothing that day. It never puts the player in debt.</li>
+  <li>Buildings are saved with the galaxy. They stop while the mod is disabled and are removed if the world is lost.</li>
+  <li>In co-op only the host can build them. They cannot be built in Versus.</li>
+  <li>There is no Java type for buildings in the SDK yet. Use JSON.</li>
+</ul>
+<ul>
+  <li>Research and doctrine bonuses still apply on top of an overridden value.</li>
+  <li><code>homePopulation</code>, <code>minCount</code>, <code>maxCount</code> and <code>starsPerRival</code> only matter when rivals are first placed, so approve them on the server before starting a new galaxy. They do not change rivals already in a save.</li>
+  <li>An unused material property defaults to 0. A warship's price includes the standard railgun, so a cheaper <code>railgun</code> lowers it, but never below 0.</li>
+  <li>In Versus, every player uses the overrides the host approved. A player without the mod keeps the normal values.</li>
+  <li>Starting materials, technology prerequisites, one-off technology rules (such as extra mine levels) and native species traits cannot be overridden.</li>
+  <li>Rival and pirate rules do not change players in Versus.</li>
+</ul>
+<h3>Approve in a save</h3>
+<p>In single-player or as the co-op host, open the <strong>Empire</strong> panel and find <strong>Mod overrides</strong>. Approval applies to that save only.</p>
+<h3>Approve on a dedicated server</h3>
+<pre><code>mods override list
+mods override approve &lt;modId&gt; &lt;category|target&gt; &lt;sha256&gt;
+mods override revoke &lt;category|target&gt;</code></pre>
+<p>Copy the key and fingerprint exactly as <code>list</code> prints them. Cost overrides use the categories <code>craft_cost</code> and <code>tech_cost</code>. The server policy applies to every civilization, replaces any per-save approvals, and is kept across restarts.</p>
+<h3>Approval rules</h3>
+<ul>
+  <li>Only one mod can hold a given category and target. Revoke the current approval before approving another.</li>
+  <li>Approval is tied to the file's SHA-256 fingerprint. If the mod author changes the file, revoke the old approval and approve the new version.</li>
+  <li>Revoking an override or disabling its mod restores the vanilla value.</li>
+</ul>`,
   },
   {
     id: "client-ui-audio",
@@ -641,6 +843,18 @@ ctx.commands().unregister("motd");</code></pre>
     summary: "Platform-neutral UI widgets, panels, body actions, galaxy map layers, 2D canvas drawing, OGG audio, and assets.",
     body: `
 <p>All client APIs are <strong>platform-neutral</strong> — they run identically on Android <code>Canvas</code> and Desktop Java2D with zero <code>android.*</code> or <code>java.awt.*</code> imports.</p>
+<div class="callout"><strong>Not connected in <code>0.8.8c8.7-snapshot1</code> or earlier.</strong> There, <code>ctx.client()</code> is always empty, so none of this page works. Widgets, panels, planet buttons, map overlays and the events below are in development for snapshot2. Sound, music, <code>drawImage</code> (it draws only an outline), <code>InputKeyEvent</code>, <code>SoundPlayEvent</code>, <code>galaxy()</code> and <code>primaryEmpire()</code> are still not connected there.</div>
+<h3>How it behaves in snapshot2</h3>
+<ul>
+  <li><strong>IDs</strong> must use your mod's own namespace. Any other namespace throws <code>IllegalArgumentException</code>.</li>
+  <li><strong>Widgets</strong> show in a galaxy while no game menu or window is open. Widgets in the same corner stack. Drawing is cut off at the widget's edges. Coordinates passed to <code>render</code> are screen positions; those passed to <code>onTap</code> start at the widget's top left.</li>
+  <li><strong>Taps</strong> are sent when the finger or mouse goes down. Return <code>true</code> to keep the tap, or <code>false</code> to let the game have it.</li>
+  <li><strong>Panels</strong> get a title bar and close button from the game. The player can also close one with Back or by tapping outside it. One panel can be open at a time, and it closes when the screen changes.</li>
+  <li><strong>Planet buttons</strong> appear in a row under the game's own, at most four. <code>bodyIndex</code> identifies a planet within its system and is not its distance from the star. It is -1 for stars and moons. The accent color is not used yet.</li>
+  <li><strong>Galaxy overlays</strong>: a map point is at <code>(x - panX) * zoom + width / 2</code> on screen, and the same for <code>y</code> with <code>height</code>. The map rotates slowly.</li>
+  <li><strong>Events</strong>: <code>ClientStartedEvent</code>, <code>ScreenChangedEvent</code>, <code>HudRenderEvent</code>, <code>WorldRenderEvent</code>, <code>GalaxyMapRenderEvent</code> and <code>InputPointerEvent</code>. Cancel an <code>ACTION_DOWN</code> to keep the whole press from the game. Cancelling a move or release does nothing.</li>
+  <li><strong>Errors</strong>: a panel that fails to draw is closed. A widget or overlay that fails five times in a row is removed.</li>
+</ul>
 <h3><code>ClientHandle</code> &amp; <code>ModUi</code></h3>
 <ul>
   <li><code>ClientHandle</code>: <code>currentScreen()</code>, <code>galaxy()</code>, <code>primaryEmpire()</code>, <code>ui()</code>, <code>audio()</code>.</li>
@@ -720,6 +934,7 @@ ctx.commands().unregister("motd");</code></pre>
       <li><code>MOD_READY</code> — ephemeral session folder is <strong>automatically wiped on disconnect</strong>.</li>
     </ol>
   </li>
+  <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions yet. The host sends mod resources, research, events and approved overrides to clients.</li>
   <li><strong>Per-Save Mod Picker (Hytale-style):</strong> Each save slot records its own enabled mod IDs in <code>mods.slot.&lt;id&gt;</code> and custom state in <code>civ.mods.&lt;id&gt;</code>.</li>
   <li><strong>In-Game Mods Manager:</strong> Supports Desktop file picker, Android SAF <code>.ssmod</code>/<code>.jar</code> import, and Browse Online (filtered automatically to the current platform via <code>mods.solarsim.fun</code>).</li>
 </ul>`,
@@ -786,7 +1001,13 @@ java -jar SolarSimServer.jar mods sync antimatter_frontier,example_server_admin
 
 # Live inside the running server console:
 mods list
-mods reload</code></pre>
+mods reload
+
+# 0.8.8c8.7-snapshot1 and later:
+mods override list
+mods override approve &lt;modId&gt; &lt;category|target&gt; &lt;sha256&gt;
+mods override revoke &lt;category|target&gt;</code></pre>
+<p>See <a href="#registry-overrides">Vanilla Overrides</a> for how approval works.</p>
 <h3>Complete Example 1: Server Admin Mod</h3>
 <pre><code>public class ServerAdminMod implements SolarSimMod {
     @Override
@@ -831,8 +1052,8 @@ mods reload</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>In development:</strong> Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>) with SDK <code>0.1.1</code> is the hybrid JSON wizard target — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
-<div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>) and <code>assets/*</code> — zero dynamic code execution.</div>
+<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>Latest snapshot:</strong> Civ <code>0.8.8c8.7-snapshot1</code> (<code>Net.PROTO = 79</code>) with SDK <code>0.1.1</code> is published for testing and is the hybrid JSON wizard target — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
+<div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>, plus <code>data/overrides/**/*.json</code> in the snapshot) and <code>assets/*</code> — zero dynamic code execution.</div>
 <h3>Granular 8-Platform Matrix</h3>
 <table>
   <thead><tr><th>Platform ID</th><th>Runtime</th><th>Execution Model</th><th>Persistent <code>mods/</code> Path</th><th>Max Decompressed Mod Heap Budget</th></tr></thead>

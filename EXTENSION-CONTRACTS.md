@@ -1,9 +1,9 @@
 # SolarSim Modding SDK extension contracts
 
-Status: **v0.2.0 foundation, locally validated before release.** This document
+Status: **v0.2.0 foundation; reference helpers published in SDK 0.1.1.** This document
 defines the contract for new extension points. It does not imply every
-0.1.0 runtime system already implements these contracts. The released
-SDK remains v0.1.0-0.8.8c8.6 until a matching game and SDK are published.
+runtime system already implements these contracts. The current
+SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet.
 
 ## 1. Identity, ownership and extension lifecycle
 
