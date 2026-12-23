@@ -50,12 +50,12 @@ export const milestones = [
     ["verified", "Support navigation hooks, dialogs, screen transitions and safe restoration after unloading. In development for snapshot2, and tested on desktop with a real Java mod."]
   ] },
   { id: "assets", title: "Assets and rendering", short: "Assets", tasks: [
-    ["partial", "Expand existing asset, canvas and audio interfaces into a validated runtime asset pipeline."],
-    ["planned", "Support custom ship geometry, sprites, models, textures and animations."],
-    ["partial", "Support icons for technologies, resources, species, ships and UI. The snapshot shows PNG icons for technologies only."],
-    ["planned", "Support audio, music, fonts, effects and localization assets."],
-    ["planned", "Add import, override, caching, fallback, memory budgets and unload lifecycle."],
-    ["planned", "Validate rendering and asset formats on each supported client."]
+    ["verified", "Expand existing asset, canvas and audio interfaces into a validated runtime asset pipeline. In development for snapshot2, and tested on desktop with a real Java mod."],
+    ["verified", "Support custom ship geometry, sprites, models, textures and animations. In development for snapshot2. Models are drawn as shaded pictures, without bones or live 3D."],
+    ["verified", "Support icons for technologies, resources, species, ships and UI. In development for snapshot2; snapshot1 shows PNG icons for technologies only."],
+    ["verified", "Support audio, music, fonts, effects and localization assets. In development for snapshot2. Fonts and effects need Java, so they work on Android and desktop only."],
+    ["verified", "Add import, override, caching, fallback, memory budgets and unload lifecycle. In development for snapshot2, and tested on desktop with a real Java mod."],
+    ["partial", "Validate rendering and asset formats on each supported client. Tested on desktop and in a test build of the console and Apple game. Real phones, consoles and Apple devices remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
     ["partial", "Expand existing simulation events and handles into cancellable, replaceable system contracts."],
