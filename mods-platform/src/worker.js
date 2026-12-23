@@ -7,6 +7,7 @@
  *   - CubeCoders AMP Store (Beta) manifest (/amp/store.json)
  *   - Not a Glitch OAuth (/auth/nag/*) & scoped Bearer API tokens (/v1/tokens)
  */
+import { cleanGameVersion, compareGameVersions, newestGameVersion, parseGameVersion, runsOn } from "./game-versions.js";
 
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024; // 64 MB max .ssmod / .jar
 const SLUG_RE = /^[a-z][a-z0-9_.-]{1,47}$/;
@@ -130,7 +131,7 @@ function normalizePlatforms(input, side = "universal") {
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...BASE_HEADERS, ...extraHeaders },
+    headers: { "Content-Type": "application/json", "Vary": "X-SolarSim-Game-Version", ...BASE_HEADERS, ...extraHeaders },
   });
 }
 
@@ -213,10 +214,44 @@ function formatVersionV1(v, slug) {
   };
 }
 
-function formatModV2(row, versions = [], baseUrl = "https://mods.solarsim.fun") {
+/** The game version players get by default. The pluto server reads it from the CDN. */
+function currentGameVersion(env) {
+  const v = cleanGameVersion(env.CURRENT_GAME_VERSION);
+  return parseGameVersion(v) ? v : DEFAULT_GAME_VERSION;
+}
+
+/**
+ * The game version a request is for, from ?gameVersion= or the X-SolarSim-Game-Version header.
+ * Games up to 0.8.8c8.7-snapshot2 send neither, so they are treated as the current release: a mod made for
+ * something newer must not reach them. "any" turns the check off.
+ */
+function requestedGameVersion(request, url, env) {
+  const raw = cleanGameVersion(url.searchParams.get("gameVersion") || request.headers.get("X-SolarSim-Game-Version"));
+  if (/^(any|all)$/i.test(raw)) return { version: null, explicit: false };
+  return raw ? { version: raw, explicit: true } : { version: currentGameVersion(env), explicit: false };
+}
+
+/** Newest first, only the releases that run on `game` (null = every release). */
+async function listVersions(env, modId, game = null) {
+  const rows = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(modId).all();
+  const all = rows.results || [];
+  return game ? all.filter((v) => runsOn(parseJsonSafe(v.game_versions_json, [DEFAULT_GAME_VERSION]), game)) : all;
+}
+
+/**
+ * The release to offer for `game`: of those that run on it, the one made for the newest game version, then the
+ * newest upload. So a late fix for an old game version doesn't replace the newer release on newer games.
+ */
+async function latestFor(env, modId, game = null) {
+  const list = await listVersions(env, modId, game);
+  if (!game) return list[0] || null;
+  const madeFor = (v) => newestGameVersion(parseJsonSafe(v.game_versions_json, [DEFAULT_GAME_VERSION]));
+  return list.reduce((best, v) => (best && !(compareGameVersions(madeFor(v), madeFor(best)) > 0) ? best : v), null);
+}
+
+function formatModV2(row, versions = [], baseUrl = "https://mods.solarsim.fun", latest = versions[0] || null) {
   const { client_side, server_side } = sidesToModrinth(row.side);
   const categories = parseJsonSafe(row.categories_json, []);
-  const latest = versions[0] || null;
   return {
     id: row.id,
     project_id: row.id,
@@ -407,7 +442,8 @@ async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun",
   };
 }
 
-async function searchMods(env, { q, side, platform, category, gameVersion, sort, limit, offset }) {
+/** `gameVersion` picks each mod's release; with `onlyCompatible`, mods that have none for it are left out. */
+async function searchMods(env, { q, side, platform, category, gameVersion = null, onlyCompatible = false, sort, limit, offset }) {
   const conditions = ["m.status = 'published'"];
   const params = [];
   if (q) {
@@ -427,10 +463,6 @@ async function searchMods(env, { q, side, platform, category, gameVersion, sort,
     conditions.push("LOWER(m.categories_json) LIKE ?");
     params.push(`%"${category.toLowerCase()}"%`);
   }
-  if (gameVersion) {
-    conditions.push("EXISTS (SELECT 1 FROM mod_versions mv, json_each(mv.game_versions_json) gv WHERE mv.mod_id = m.id AND gv.value = ?)");
-    params.push(gameVersion);
-  }
   const order =
     sort === "updated" ? "m.updated_at DESC"
     : sort === "newest" ? "m.created_at DESC"
@@ -438,6 +470,16 @@ async function searchMods(env, { q, side, platform, category, gameVersion, sort,
     : "m.downloads DESC, m.updated_at DESC";
 
   const where = conditions.join(" AND ");
+  if (onlyCompatible) {
+    // Version order can't be expressed in SQL, so these are matched here and then paged.
+    const rows = await env.DB.prepare(`SELECT m.* FROM mods m WHERE ${where} ORDER BY ${order}`).bind(...params).all();
+    const latestMap = new Map(), matching = [];
+    for (const m of rows.results || []) {
+      const v = await latestFor(env, m.id, gameVersion);
+      if (v) { latestMap.set(m.id, v); matching.push(m); }
+    }
+    return { total: matching.length, items: matching.slice(offset, offset + limit), latestMap };
+  }
   const countRow = await env.DB.prepare(`SELECT COUNT(*) AS n FROM mods m WHERE ${where}`).bind(...params).first();
   const rows = await env.DB.prepare(
     `SELECT m.* FROM mods m WHERE ${where} ORDER BY ${order} LIMIT ? OFFSET ?`
@@ -448,11 +490,7 @@ async function searchMods(env, { q, side, platform, category, gameVersion, sort,
   const items = rows.results || [];
   const latestMap = new Map();
   for (const m of items) {
-    const v = await env.DB.prepare(
-      "SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC LIMIT 1"
-    )
-      .bind(m.id)
-      .first();
+    const v = await latestFor(env, m.id, gameVersion);
     if (v) latestMap.set(m.id, v);
   }
   return { total: Number(countRow?.n || 0), items, latestMap };
@@ -634,14 +672,24 @@ export default {
         const sort = (url.searchParams.get("sort") || "downloads").trim().toLowerCase();
         const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
         const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
-        const gameVersion = (url.searchParams.get("gameVersion") || "").trim().slice(0, 80);
-        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, gameVersion, sort, limit, offset });
+        const game = requestedGameVersion(request, url, env);
+        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, gameVersion: game.version, onlyCompatible: game.explicit, sort, limit, offset });
         return json({
           hits: items.map((m) => formatModV1(m, latestMap.get(m.id) || null)),
           total,
           limit,
           offset,
+          gameVersion: game.version,
         });
+      }
+
+      // --- Game versions the catalog can be filtered by ---
+      if (path === "/v1/game-versions" && request.method === "GET") {
+        const rows = await env.DB.prepare("SELECT DISTINCT v.game_versions_json FROM mod_versions v JOIN mods m ON m.id = v.mod_id WHERE m.status = 'published'").all();
+        const current = currentGameVersion(env);
+        const known = new Set([current]);
+        for (const r of rows.results || []) for (const v of parseJsonSafe(r.game_versions_json, [])) if (parseGameVersion(v)) known.add(cleanGameVersion(v));
+        return json({ current, versions: [...known].sort((a, b) => compareGameVersions(b, a)) });
       }
 
       // --- Modrinth v2-Compatible Search (used by AMP Store Beta & launchers) ---
@@ -651,7 +699,7 @@ export default {
         const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
         const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
         const sort = idx === "newest" ? "newest" : idx === "updated" ? "updated" : "downloads";
-        const { total, items, latestMap } = await searchMods(env, { q, side: "", category: "", sort, limit, offset });
+        const { total, items, latestMap } = await searchMods(env, { q, side: "", category: "", gameVersion: requestedGameVersion(request, url, env).version, sort, limit, offset });
         return json({
           hits: items.map((m) => {
             const lv = latestMap.get(m.id);
@@ -665,7 +713,7 @@ export default {
 
       // --- CubeCoders AMP Store (Beta) Catalog Manifest ---
       if (path === "/amp/store.json" && request.method === "GET") {
-        const { items, latestMap } = await searchMods(env, { q: "", side: "", category: "", sort: "downloads", limit: 100, offset: 0 });
+        const { items, latestMap } = await searchMods(env, { q: "", side: "", category: "", gameVersion: requestedGameVersion(request, url, env).version, sort: "downloads", limit: 100, offset: 0 });
         const packages = [];
         for (const m of items) {
           const lv = latestMap.get(m.id);
@@ -706,8 +754,8 @@ export default {
         const key = decodeURIComponent(v2ProjectMatch[1]);
         const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
         if (!row) return err("Project not found", 404);
-        const vers = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(row.id).all();
-        return json(formatModV2(row, vers.results || [], baseUrl));
+        const latest = await latestFor(env, row.id, requestedGameVersion(request, url, env).version);
+        return json(formatModV2(row, await listVersions(env, row.id), baseUrl, latest));
       }
 
       const v2ProjVersMatch = path.match(/^\/v2\/project\/([^/]+)\/version$/);
@@ -715,8 +763,10 @@ export default {
         const key = decodeURIComponent(v2ProjVersMatch[1]);
         const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
         if (!row) return err("Project not found", 404);
-        const vers = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(row.id).all();
-        return json((vers.results || []).map((v) => formatVersionV2(v, baseUrl)));
+        const wanted = parseJsonSafe(url.searchParams.get("game_versions"), []); // Modrinth's filter: a JSON list
+        const vers = (await listVersions(env, row.id)).filter((v) => !Array.isArray(wanted) || !wanted.length
+          || wanted.some((g) => runsOn(parseJsonSafe(v.game_versions_json, [DEFAULT_GAME_VERSION]), g)));
+        return json(vers.map((v) => formatVersionV2(v, baseUrl)));
       }
 
       const v2VerMatch = path.match(/^\/v2\/version\/([^/]+)$/);
@@ -823,8 +873,9 @@ export default {
         if (request.method === "GET") {
           const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
           if (!row) return err("Mod not found", 404);
-          const latest = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC LIMIT 1").bind(row.id).first();
-          return json(formatModV1(row, latest || null));
+          const game = requestedGameVersion(request, url, env).version;
+          const latest = await latestFor(env, row.id, game);
+          return json({ ...formatModV1(row, latest), gameVersion: game });
         }
         if (request.method === "PATCH") {
           const user = await authenticate(request, env, baseUrl);
@@ -930,8 +981,9 @@ export default {
         const mod = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
         if (!mod) return err("Mod not found", 404);
         if (request.method === "GET") {
-          const rows = await env.DB.prepare("SELECT * FROM mod_versions WHERE mod_id = ? ORDER BY created_at DESC").bind(mod.id).all();
-          return json({ versions: (rows.results || []).map((v) => formatVersionV1(v, mod.slug)) });
+          const game = requestedGameVersion(request, url, env); // every release, unless a game version is named
+          const vers = await listVersions(env, mod.id, game.explicit ? game.version : null);
+          return json({ versions: vers.map((v) => formatVersionV1(v, mod.slug)) });
         }
         if (request.method === "POST") {
           const user = await authenticate(request, env, baseUrl);
@@ -942,6 +994,8 @@ export default {
           const version = (request.headers.get("X-SolarSim-Version") || url.searchParams.get("version") || "").trim();
           const apiVersion = (request.headers.get("X-SolarSim-Api-Version") || "0.1.0").trim();
           if (!version || version.length > 40) return err("X-SolarSim-Version header is required");
+          const gameVersionHeader = cleanGameVersion(request.headers.get("X-SolarSim-Game-Version") || currentGameVersion(env));
+          if (!parseGameVersion(gameVersionHeader)) return err("Game version must look like 0.8.8c8.6 or 0.8.8c8.7-snapshot2");
           let changelog = "";
           try { changelog = decodeURIComponent(request.headers.get("X-SolarSim-Changelog") || "").slice(0, 1000); } catch { return err("Invalid changelog encoding"); }
           const rawFile = (request.headers.get("X-SolarSim-Filename") || `${mod.slug}-${version}.ssmod`).replace(/[^a-zA-Z0-9_.-]/g, "_");
@@ -961,7 +1015,6 @@ export default {
           });
           const now = Date.now();
           const signed = request.headers.get("X-SolarSim-Signed") === "true" ? 1 : 0;
-          const gameVersionHeader = (request.headers.get("X-SolarSim-Game-Version") || DEFAULT_GAME_VERSION).trim();
           const verPlatformsHeader = request.headers.get("X-SolarSim-Platforms");
           const verPlatforms = verPlatformsHeader
             ? normalizePlatforms(verPlatformsHeader, mod.side)

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import worker from "../src/worker.js";
+import { compareGameVersions, runsOn } from "../src/game-versions.js";
 
 function createMockEnv() {
   const tables = { users: [], mods: [], mod_versions: [], api_tokens: [] };
@@ -26,7 +27,7 @@ function createMockEnv() {
           if (sql.startsWith("SELECT COUNT(*) AS n FROM mods")) {
             let list = [...tables.mods];
             for (const a of args) {
-              if (sql.includes("gv.value = ?") && /^0\./.test(a)) { list = list.filter(m => tables.mod_versions.some(v => v.mod_id === m.id && JSON.parse(v.game_versions_json).includes(a))); } else if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
+              if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
                 const needle = a.slice(1, -1).toLowerCase();
                 list = list.filter((m) => (m.platforms_json || "").toLowerCase().includes(needle) || (m.categories_json || "").toLowerCase().includes(needle));
               } else if (typeof a === "string" && a.startsWith("%") && a.endsWith("%")) {
@@ -39,7 +40,7 @@ function createMockEnv() {
           if (sql.includes("FROM mods m WHERE")) {
             let list = [...tables.mods];
             for (const a of args) {
-              if (sql.includes("gv.value = ?") && /^0\./.test(a)) { list = list.filter(m => tables.mod_versions.some(v => v.mod_id === m.id && JSON.parse(v.game_versions_json).includes(a))); } else if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
+              if (typeof a === "string" && a.startsWith('%"') && a.endsWith('"%')) {
                 const needle = a.slice(1, -1).toLowerCase();
                 list = list.filter((m) => (m.platforms_json || "").toLowerCase().includes(needle) || (m.categories_json || "").toLowerCase().includes(needle));
               } else if (typeof a === "string" && a.startsWith("%") && a.endsWith("%")) {
@@ -164,7 +165,7 @@ test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup
   assert.equal(ver.sha256, expectedSha256);
   assert.equal(ver.changelog, "New feature ✨");
   const match = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?gameVersion=0.8.8c8.6"), env)).json(); assert.equal(match.total, 1);
-  const missing = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?gameVersion=0.9.0"), env)).json(); assert.equal(missing.total, 0);
+  const missing = await (await worker.fetch(new Request("https://mods.solarsim.fun/v1/search?gameVersion=0.8.8c8.5"), env)).json(); assert.equal(missing.total, 0);
   const editUrl = "https://mods.solarsim.fun/v1/mods/antimatter";
   assert.equal((await worker.fetch(new Request(editUrl,{method:"PATCH",body:"{}"}),env)).status,401);
   const editRes = await worker.fetch(new Request(editUrl,{method:"PATCH",headers:{...authHeaders,"Content-Type":"application/json"},body:JSON.stringify({description:"Updated overview"})}),env); assert.equal(editRes.status,200); assert.equal((await editRes.json()).description,"Updated overview");
@@ -246,4 +247,12 @@ test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup
   const delRes = await worker.fetch(new Request("https://mods.solarsim.fun/v1/mods/antimatter", { method: "DELETE", headers: authHeaders }), env);
   assert.equal(delRes.status, 200);
   assert.equal(r2.size, 0);
+});
+
+test("game versions are ordered with hotfixes after and snapshots before their release", () => {
+  const order = ["0.8.8", "0.8.8c8", "0.8.8c8.6", "0.8.8c8.6-1", "0.8.8c8.7-snapshot1", "0.8.8c8.7-snapshot2", "0.8.8c8.7-snapshot10", "0.8.8c8.7", "0.8.8c8.10", "0.9.0"];
+  for (let i = 1; i < order.length; i++) assert.ok(compareGameVersions(order[i - 1], order[i]) < 0, order[i - 1] + " < " + order[i]);
+  assert.ok(runsOn(["0.8.8c8.6"], "Alpha 0.8.8c8.7-snapshot2"));
+  assert.ok(!runsOn(["0.8.8c8.7-snapshot2"], "0.8.8c8.7-snapshot1"));
+  assert.ok(runsOn(["custom"], "custom") && !runsOn(["custom"], "0.8.8c8.6") && !runsOn(["0.8.8c8.6"], "custom") && !runsOn(null, "0.8.8c8.6"));
 });

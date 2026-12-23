@@ -1,4 +1,4 @@
-import { updated, target, snapshot, milestones, measured, percentage } from "./roadmap-data.js?v=8";
+import { updated, target, snapshot, milestones, measured, percentage } from "./roadmap-data.js?v=9";
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);
@@ -51,7 +51,7 @@ function mountSnapshot() {
     column.append(element("h3", "", title), list); columns.append(column);
   }
   const links = element("p", "roadmap-snapshot-links");
-  for (const [label, href] of [["Read the snapshot guide", snapshot.docs], ["View the game release", snapshot.release]]) {
+  for (const [label, href] of [["Read the snapshot guide", snapshot.docs], ["Read the patch notes", snapshot.release]]) {
     const link = element("a", "", label); link.href = href; links.append(link);
   }
   root.append(columns, links);

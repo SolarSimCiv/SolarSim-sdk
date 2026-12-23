@@ -79,7 +79,7 @@ Supported property sets:
 - economy: Food, Structurals, Volatiles, Exotics; tradeMultiplier (0.01..100). Changes merchant and market quotes without rewriting saved price history.
 - species: vanilla species IDs, oceanFit, landFit, rockFit, and world_rocky, world_desert, world_ocean, world_terran, world_ice, world_lava, world_toxic, world_gas, world_ice_giant, world_comet, world_bio (0..1). Changes population habitability; settlement eligibility, native species mechanics and NPC allocation rules are separate.
 
-Added for 0.8.8c8.7-snapshot2 (development, unreleased):
+Added for 0.8.8c8.7-snapshot2, published 2026-12-23:
 - spacecraft: vanilla craft IDs; upkeepPerDay, launchMass.
 - payload: mining_rig, settlement_pod, spaceport, telescope_base; five base costs; telescope sciencePerDay and upkeepPerDay.
 - operation: the seven world operations; five level-1 costs, six daily outputs, upkeepPerLevel.
@@ -107,7 +107,7 @@ mods override revoke <category|target>
 ```
 Use the exact proposal key and fingerprint shown in list (craft_cost and tech_cost are also valid categories). A stale grant requires explicit revocation and approval. `OverrideMultiplayerTest` covers a dedicated host with separate client processes in co-op and Versus. Platform parity and custom behavior are still separate acceptance gates.
 
-### Client interfaces (0.8.8c8.7-snapshot2, development, unreleased)
+### Client interfaces (added in 0.8.8c8.7-snapshot2)
 `ModScreen` is the SDK-free hook the game's screen calls; `mods/ModUiBridge` implements it for builds that run mod code. Connected: HUD widgets, panels, planet buttons, system and galaxy overlays, and the started, screen, HUD, world, galaxy map and pointer events. `ModInterfaceTest` (desktop) runs a sandboxed Java mod through all of them with real input. Not connected: audio, the sound event, and the galaxy and empire handles.
 
 `mods/ModScreens` adds whole screens, replacements of the game's screens, dialogs, menu buttons, themes and input actions; `mods/ModSurface` lays out and draws them. Screens and menu items cross `ModScreen` by the names in `GameScreen` and `GameMenuItem`, so builds that run no mod code need no SDK types. `ModScreensTest` (desktop) covers them with touch, keyboard and controller input. Phones, consoles and VR headsets are still to be tried.
