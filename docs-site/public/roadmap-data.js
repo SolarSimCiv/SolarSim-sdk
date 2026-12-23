@@ -44,10 +44,10 @@ export const milestones = [
   ] },
   { id: "ui", title: "Full interface modding", short: "UI", tasks: [
     ["verified", "Connect and validate the existing HUD, overlay, panel and action interfaces end to end. They were not connected in snapshot1. In development for snapshot2, and tested on desktop with a real Java mod."],
-    ["planned", "Create, replace, extend and remove main menu and in-game screens."],
-    ["planned", "Expose widget layout, themes, localization, accessibility and responsive scaling."],
-    ["planned", "Expose input actions for touch, mouse, keyboard, controller and VR where applicable."],
-    ["planned", "Support navigation hooks, dialogs, screen transitions and safe restoration after unloading."]
+    ["verified", "Create, replace, extend and remove main menu and in-game screens. In development for snapshot2, and tested on desktop with a real Java mod. The two maps are extended with widgets and overlays rather than replaced."],
+    ["verified", "Expose widget layout, themes, localization, accessibility and responsive scaling. In development for snapshot2, and tested on desktop with a real Java mod. Themes recolor mod screens and many game menus. Screen readers are not supported."],
+    ["verified", "Expose input actions for touch, mouse, keyboard, controller and VR where applicable. In development for snapshot2, and tested on desktop with a real Java mod and simulated input. VR controllers count as controllers and are still to be tried on a headset."],
+    ["verified", "Support navigation hooks, dialogs, screen transitions and safe restoration after unloading. In development for snapshot2, and tested on desktop with a real Java mod."]
   ] },
   { id: "assets", title: "Assets and rendering", short: "Assets", tasks: [
     ["partial", "Expand existing asset, canvas and audio interfaces into a validated runtime asset pipeline."],

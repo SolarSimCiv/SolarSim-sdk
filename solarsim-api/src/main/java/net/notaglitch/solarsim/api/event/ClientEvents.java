@@ -2,6 +2,7 @@ package net.notaglitch.solarsim.api.event;
 
 import net.notaglitch.solarsim.api.ModId;
 import net.notaglitch.solarsim.api.client.ClientHandle;
+import net.notaglitch.solarsim.api.client.GameScreen;
 import net.notaglitch.solarsim.api.client.ModCanvas;
 
 /** Client-side lifecycle, screen, rendering, input, and audio events. */
@@ -19,6 +20,19 @@ public final class ClientEvents {
         public ScreenChangedEvent(int previousScreen, int newScreen) {
             this.previousScreen = previousScreen;
             this.newScreen = newScreen;
+        }
+    }
+
+    /**
+     * The game is about to show another of its screens. Cancelling keeps the player where they were; the title screen, the
+     * game itself, the pause menu and Options always open. Since 0.8.8c8.7-snapshot2
+     */
+    public static final class ScreenOpeningEvent extends CancellableEvent {
+        public final GameScreen from;
+        public final GameScreen to;
+        public ScreenOpeningEvent(GameScreen from, GameScreen to) {
+            this.from = from;
+            this.to = to;
         }
     }
 

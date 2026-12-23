@@ -338,7 +338,7 @@ solarsim {
   {
     id: "events",
     group: "Core Java 17 API",
-    title: "Event System (All 38 Events)",
+    title: "Event System (All 39 Events)",
     summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 21 SimulationEvents, and 8 ClientEvents.",
     body: `
 <h3><code>EventBus</code> &amp; <code>EventPriority</code></h3>
@@ -401,6 +401,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>HudRenderEvent</code></td><td>No</td><td><code>ModCanvas canvas</code>, <code>float width</code>, <code>float height</code>, <code>float density</code></td></tr>
     <tr><td><code>WorldRenderEvent</code></td><td>No</td><td><code>ModCanvas canvas</code>, <code>float width</code>, <code>float height</code>, <code>int currentSystemId</code></td></tr>
     <tr><td><code>GalaxyMapRenderEvent</code></td><td>No</td><td><code>ModCanvas canvas</code>, <code>float width</code>, <code>float height</code>, <code>float panX</code>, <code>float panY</code>, <code>float zoom</code></td></tr>
+    <tr><td><code>ScreenOpeningEvent</code> (snapshot2)</td><td>Yes</td><td><code>GameScreen from</code>, <code>GameScreen to</code></td></tr>
     <tr><td><code>InputKeyEvent</code></td><td>Yes</td><td><code>int keyCode</code>, <code>char keyChar</code>, <code>boolean pressed</code></td></tr>
     <tr><td><code>InputPointerEvent</code></td><td>Yes</td><td><code>int action</code> (<code>ACTION_DOWN=0</code>, <code>ACTION_MOVE=1</code>, <code>ACTION_UP=2</code>), <code>float x</code>, <code>float y</code>, <code>int pointerId</code></td></tr>
     <tr><td><code>SoundPlayEvent</code></td><td>Yes</td><td><code>soundId()</code>, <code>setSoundId(id)</code>, <code>volume()</code>, <code>setVolume(0..2)</code></td></tr>
@@ -899,7 +900,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     summary: "Platform-neutral UI widgets, panels, body actions, galaxy map layers, 2D canvas drawing, OGG audio, and assets.",
     body: `
 <p>All client APIs are <strong>platform-neutral</strong> — they run identically on Android <code>Canvas</code> and Desktop Java2D with zero <code>android.*</code> or <code>java.awt.*</code> imports.</p>
-<div class="callout"><strong>Not connected in <code>0.8.8c8.7-snapshot1</code> or earlier.</strong> There, <code>ctx.client()</code> is always empty, so none of this page works. Widgets, panels, planet buttons, map overlays and the events below are in development for snapshot2. Sound, music, <code>drawImage</code> (it draws only an outline), <code>InputKeyEvent</code>, <code>SoundPlayEvent</code>, <code>galaxy()</code> and <code>primaryEmpire()</code> are still not connected there.</div>
+<div class="callout"><strong>Not connected in <code>0.8.8c8.7-snapshot1</code> or earlier.</strong> There, <code>ctx.client()</code> is always empty, so none of this page works. Widgets, panels, planet buttons, map overlays, whole screens, input actions and the events below are in development for snapshot2. Sound, music, <code>SoundPlayEvent</code>, <code>galaxy()</code> and <code>primaryEmpire()</code> are still not connected there.</div>
 <h3>How it behaves in snapshot2</h3>
 <ul>
   <li><strong>IDs</strong> must use your mod's own namespace. Any other namespace throws <code>IllegalArgumentException</code>.</li>
@@ -911,9 +912,70 @@ mods override revoke &lt;category|target&gt;</code></pre>
   <li><strong>Events</strong>: <code>ClientStartedEvent</code>, <code>ScreenChangedEvent</code>, <code>HudRenderEvent</code>, <code>WorldRenderEvent</code>, <code>GalaxyMapRenderEvent</code> and <code>InputPointerEvent</code>. Cancel an <code>ACTION_DOWN</code> to keep the whole press from the game. Cancelling a move or release does nothing.</li>
   <li><strong>Errors</strong>: a panel that fails to draw is closed. A widget or overlay that fails five times in a row is removed.</li>
 </ul>
+<h3>Screens, menus, themes and input (snapshot2)</h3>
+<p>New in snapshot2 and tested on desktop. Set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot2</code>: older games throw <code>UnsupportedOperationException</code> for all of it. The game draws the frame, scrolling and close button, so a player can always get out of a mod's screen.</p>
+<pre><code>public class LabMod implements SolarSimMod {
+    private boolean autoFire;
+
+    @Override public void onLoad(ModContext ctx) {
+        ClientHandle client = ctx.client().orElse(null);
+        if (client == null) return; // a dedicated server
+        ModUi ui = client.ui();
+        ModTexts words = client.texts(); // assets/lang/en_us.json, de.json, ...
+
+        CustomScreen lab = new CustomScreen() {
+            @Override public ModId id() { return ModId.of("labmod:lab"); }
+            @Override public String title() { return words.get("lab.title"); }
+            @Override public void build(UiLayout u) { // called every frame
+                u.text(words.get("lab.intro"));
+                u.columns(220, List.of(
+                    c -&gt; c.card(k -&gt; k.progress("Charge", 0.4f)),
+                    c -&gt; c.card(k -&gt; k.toggle("auto", "Auto fire", autoFire, on -&gt; autoFire = on))));
+                u.button("fire", "Fire", UiLayout.ButtonStyle.PRIMARY, () -&gt; ui.showDialog(
+                    ModDialog.confirm(ModId.of("labmod:sure"), "Fire?", "", "Fire", () -&gt; ui.toast("Boom"), "Cancel")));
+            }
+        };
+        ui.addMenuButton(new ModMenuButton(ModId.of("labmod:tab"), GameScreen.GAME, "Lab", "", () -&gt; ui.openScreen(lab)));
+        ui.registerInput(new ModInputAction(ModId.of("labmod:open"), "Open lab", ModInputAction.Scope.MAPS,
+            ModKeys.function(9), ModInputAction.PadButton.P1, false, () -&gt; ui.openScreen(lab), null));
+    }
+}</code></pre>
+<h4>Screens</h4>
+<ul>
+  <li><code>openScreen</code> and <code>closeScreen</code> work as a stack for each mod. All mod screens close when the game changes screen.</li>
+  <li><code>replaceScreen(GameScreen, screen)</code> takes the place of <code>TITLE</code>, <code>CREATE</code>, <code>SAVES</code>, <code>OPTIONS</code>, <code>GUIDE</code>, <code>PAUSE</code>, <code>EMPIRE</code>, <code>FLEET</code>, <code>SUPPLY</code>, <code>RESEARCH</code>, <code>DIPLOMACY</code> or <code>GOALS</code>. The last mod to replace one wins. An <strong>Original screen</strong> button always brings the game's own back. Extend the maps with widgets and overlays instead.</li>
+  <li>On a replaced menu, <code>pressMenuItem(item)</code> does what the game's button does. It only works while the player is pressing something of your mod's.</li>
+  <li><code>openGameScreen(screen)</code> goes to one of the game's screens and returns <code>false</code> if it can't be reached. It never takes a player out of a galaxy.</li>
+  <li><code>transition()</code> is <code>FADE</code>, <code>SLIDE</code> or <code>NONE</code>. Override <code>onBack()</code> to handle Back yourself. The close button skips it.</li>
+</ul>
+<h4>Layout</h4>
+<p><code>UiLayout</code> has <code>heading</code>, <code>text</code>, <code>caption</code>, <code>space</code>, <code>divider</code>, <code>button</code>, <code>toggle</code>, <code>slider</code>, <code>textField</code>, <code>progress</code>, <code>image</code>, <code>canvas</code>, <code>card</code> and <code>columns</code>. Text wraps, columns move under each other on narrow screens, and everything follows the player's UI scale. Anything that can be pressed is at least 48 dp high and works with touch, mouse, keyboard and controller. Keep ids the same from frame to frame. <code>image</code> and <code>ModCanvas.drawImage</code> show PNG files from your assets, up to 2 MB and 2048 pixels a side.</p>
+<h4>Menus</h4>
+<ul>
+  <li><code>addMenuButton</code> adds a row to <code>TITLE</code>, <code>PAUSE</code> or <code>OPTIONS</code>, or a tab next to Empire and Research with <code>GAME</code>. At most six rows show in a menu and three tabs in a galaxy, for all mods together.</li>
+  <li><code>hideMenuItem</code> hides one of the game's buttons. Options, Mods, Quit, Resume and Save &amp; Quit can't be hidden.</li>
+  <li><strong>Client-only mods</strong> (<code>"side": "client"</code>) that are on for every galaxy also run on the title screen. If the game stops while they start, it leaves them off the next time.</li>
+</ul>
+<h4>Dialogs</h4>
+<p><code>showDialog</code> shows one box at a time, with up to three buttons and your own layout if you want. Every button closes it before its action runs. Back and the close button run <code>onDismiss</code>.</p>
+<h4>Themes, languages and accessibility</h4>
+<ul>
+  <li><code>setTheme</code> recolors mod screens and many of the game's menus and buttons. In-game panels keep most of their own colors. Text needs a contrast of 4.5 to 1, or <code>ModTheme</code> throws <code>IllegalArgumentException</code>. The last theme set wins.</li>
+  <li><code>client.texts()</code> reads <code>assets/lang/&lt;language&gt;.json</code>, such as <code>pt_br.json</code>, then <code>pt.json</code>, <code>en_us.json</code> and <code>en.json</code>. It follows the device's language. The game's own text stays English.</li>
+  <li><code>client.accessibility()</code> gives the UI scale and the new <strong>Reduce motion</strong> and <strong>High contrast</strong> options. Mod screens follow them by themselves. Screen readers are not supported.</li>
+</ul>
+<h4>Input actions</h4>
+<ul>
+  <li><code>registerInput</code> adds a named action to the controls page, where the player can change its key and controller button. The game's own controls come first: a default that is already used stays empty.</li>
+  <li>The scope is <code>MAPS</code>, <code>CUSTOM_SCREEN</code> (your own screens) or <code>BOTH</code>. <code>touchButton</code> adds an on-screen button to the maps for touch players, at most four for all mods.</li>
+  <li>VR controllers count as controllers. There are no motion or pointing inputs for mods.</li>
+  <li><code>InputKeyEvent</code> is sent for keys in a galaxy while no mod screen is open. Cancel it to keep the key from the game. Back and the game menu are never sent.</li>
+</ul>
+<h4>Navigation events and unloading</h4>
+<p>Cancel <code>ScreenOpeningEvent</code> to keep the player where they are. The title screen, the galaxy, the pause menu and Options always open. When a mod is turned off, its screens, dialogs, buttons, theme and controls go away and the game's own come back. A screen that fails is closed, and a failed replacement gives way to the original.</p>
 <h3><code>ClientHandle</code> &amp; <code>ModUi</code></h3>
 <ul>
-  <li><code>ClientHandle</code>: <code>currentScreen()</code>, <code>galaxy()</code>, <code>primaryEmpire()</code>, <code>ui()</code>, <code>audio()</code>.</li>
+  <li><code>ClientHandle</code>: <code>currentScreen()</code>, <code>galaxy()</code>, <code>primaryEmpire()</code>, <code>ui()</code>, <code>audio()</code>, and in snapshot2 <code>texts()</code> and <code>accessibility()</code>.</li>
   <li><code>ModUi</code>: <code>registerHudWidget(w)</code>, <code>unregisterHudWidget(id)</code>, <code>registerBodyAction(btn)</code>, <code>registerMapOverlay(layer)</code>, <code>openPanel(panel)</code>, <code>closePanel()</code>, <code>toast(msg)</code>.</li>
 </ul>
 <h3><code>ModHudWidget</code> Anchors</h3>
