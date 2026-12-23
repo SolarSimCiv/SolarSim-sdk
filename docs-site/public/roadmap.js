@@ -2,7 +2,7 @@ import { updated, target, snapshot, milestones, measured, percentage } from "./r
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);
-const labels = { released: "Released", snapshot: "In snapshot", verified: "Locally verified", partial: "In progress", planned: "Planned" };
+const labels = { released: "Released", snapshot: "In snapshot", verified: "Tested locally", partial: "In progress", planned: "Planned" };
 function element(tag, cls, text) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -35,7 +35,7 @@ function mountNav() {
 function summarize() {
   const count = status => all.filter(t => t[0] === status).length;
   const parts = [count("released") + " released", count("snapshot") + " in the latest snapshot"];
-  if (count("verified")) parts.push(count("verified") + " verified locally but not published");
+  if (count("verified")) parts.push(count("verified") + " tested locally but not released");
   return parts.join(", ");
 }
 function mountSnapshot() {
