@@ -20,4 +20,6 @@ public interface ClientHandle {
 
     /** Since 0.8.8c8.7-snapshot2 */
     default ModAccessibility accessibility() { throw new UnsupportedOperationException("Needs SolarSim Civ 0.8.8c8.7-snapshot2 or later"); }
+    /** Since 0.8.8c8.7-snapshot2 */
+    default ModVisuals visuals() { throw new UnsupportedOperationException("Needs SolarSim Civ 0.8.8c8.7-snapshot2 or later"); }
 }

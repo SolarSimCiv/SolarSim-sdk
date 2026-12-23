@@ -894,6 +894,81 @@ mods override revoke &lt;category|target&gt;</code></pre>
 </ul>`,
   },
   {
+    id: "visuals",
+    group: "Content Registries & JSON",
+    title: "Ship Art, Icons, Sound & Effects (data/visuals/*.json)",
+    summary: "Replace or add ship art, 3D models, animations, icons, sounds, music and particle effects with JSON and files in assets/.",
+    body: `
+<div class="callout"><strong>Not released yet.</strong> This is in development for <code>0.8.8c8.7-snapshot2</code> and does nothing in snapshot1. The format may change before SDK 0.2.0.</div>
+<p>A visuals file says which of your <code>assets/</code> files the game uses, and for what. It needs no Java, so it also works on Apple devices and consoles. A file holds one entry, or up to 512 as <code>{"visuals": [...]}</code>.</p>
+<pre><code>{
+  "visuals": [
+    { "type": "ship", "target": "solarsim:station", "layers": [
+      { "sprite": "ships/engine.png", "columns": 4, "rows": 1, "fps": 12, "x": -14, "width": 8, "movingOnly": true },
+      { "model": "ships/station.obj", "texture": "ships/hull.png", "width": 26, "spin": 20, "tilt": 25 }
+    ]},
+    { "type": "icon", "target": "solarsim:credits", "image": "icons/coin.png" },
+    { "type": "sound", "target": "solarsim:sfx/launch", "file": "sfx/launch.ogg", "volume": 0.8 },
+    { "type": "music", "target": "solarsim:music/galaxy", "intro": "music/in.ogg", "loop": "music/loop.ogg", "outro": "music/out.ogg" },
+    { "type": "effect", "id": "sparks", "count": 40, "seconds": 1, "speed": 120, "size": 5, "color": "#FFFFD060", "endColor": "#00FF4020" }
+  ]
+}</code></pre>
+<h3>What you can target</h3>
+<p>Use your own mod's ids or the game's. You can't change another mod's. If two mods change the same thing, the one loaded last wins, and the other's returns when that mod is unloaded.</p>
+<table>
+  <thead><tr><th><code>type</code></th><th>Game ids</th></tr></thead>
+  <tbody>
+    <tr><td><code>ship</code></td><td>Any craft, such as <code>solarsim:station</code> or <code>solarsim:survey</code>, plus <code>solarsim:freighter</code>, <code>tanker</code>, <code>miner</code>, <code>escort</code> and <code>warship</code></td></tr>
+    <tr><td><code>icon</code></td><td>Resources (<code>solarsim:credits</code>), technologies (<code>solarsim:orbital_rocketry</code>), species, craft and interface icons (<code>solarsim:ui/gear</code>, <code>solarsim:ui/rocket</code> and so on)</td></tr>
+    <tr><td><code>sound</code></td><td><code>solarsim:sfx/</code> followed by <code>launch</code>, <code>burn</code>, <code>orbit</code>, <code>drop</code>, <code>build</code>, <code>done</code>, <code>news</code> or <code>jump</code></td></tr>
+    <tr><td><code>music</code></td><td><code>solarsim:music/</code> followed by <code>default</code>, <code>galaxy</code>, <code>black_hole</code> or <code>alert</code></td></tr>
+    <tr><td><code>effect</code></td><td>Your own ids only. Java plays them, so they run on Android and desktop.</td></tr>
+  </tbody>
+</table>
+<p>The <code>icon</code> field of a mod's own resources, technologies, species and craft also works.</p>
+<h3>Ship layers</h3>
+<p>A ship has 1 to 16 layers, drawn back to front. Each layer is one <code>sprite</code>, <code>model</code> or <code>polygon</code>. Sizes are in ship units, and most ships are about 20 long. The nose points along +X.</p>
+<table>
+  <thead><tr><th>Field</th><th>Applies to</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>sprite</code>, <code>columns</code>, <code>rows</code>, <code>frames</code>, <code>fps</code></td><td>Sprites</td><td>A PNG, or a sheet of equal frames that plays in order</td></tr>
+    <tr><td><code>model</code>, <code>texture</code>, <code>materials</code>, <code>tilt</code></td><td>Models</td><td>An OBJ file with an optional PNG texture. <code>materials</code> gives each <code>usemtl</code> name a colour. +Z points towards the player.</td></tr>
+    <tr><td><code>polygon</code>, <code>fill</code>, <code>stroke</code>, <code>strokeWidth</code></td><td>Polygons</td><td>3 to 256 <code>x, y</code> pairs in one list</td></tr>
+    <tr><td><code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>, <code>rotation</code>, <code>alpha</code></td><td>All</td><td>Where and how the layer is drawn</td></tr>
+    <tr><td><code>spin</code>, <code>pulse</code></td><td>All</td><td>Degrees turned per second, and how strongly it fades in and out each second</td></tr>
+    <tr><td><code>movingOnly</code></td><td>All</td><td>Drawn only while the ship is under way, for engines</td></tr>
+  </tbody>
+</table>
+<p>Models are drawn as shaded 2D pictures from 24 angles, not as live 3D. There are no bones or model animations: use <code>spin</code>, <code>pulse</code> or a sprite sheet.</p>
+<h3>File formats and limits</h3>
+<table>
+  <thead><tr><th>File</th><th>Format</th><th>Limit</th></tr></thead>
+  <tbody>
+    <tr><td>Picture</td><td>PNG</td><td>2048 &times; 2048 and 4 MB; 1024 &times; 1024 on Wii</td></tr>
+    <tr><td>Icon</td><td>PNG</td><td>256 &times; 256 and 256 KB</td></tr>
+    <tr><td>Model</td><td>OBJ</td><td>2,000 triangles and 512 KB</td></tr>
+    <tr><td>Sound</td><td>Ogg Vorbis</td><td>1 MB; on Vita and Wii also about 6 seconds</td></tr>
+    <tr><td>Music</td><td>Ogg Vorbis</td><td>12 MB</td></tr>
+    <tr><td>Font</td><td>TTF or OTF</td><td>4 MB; Java drawing on Android and desktop only</td></tr>
+  </tbody>
+</table>
+<p>File names must be lowercase. The Gradle plugin's <code>verifyModSandbox</code> task checks every asset and visuals file, so most mistakes are found before you publish.</p>
+<h3>Loading, memory and fallback</h3>
+<ul>
+  <li>Files load when first needed. Loaded pictures may use 64 MB in total, 24 MB on Vita and 6 MB on Wii. The longest unused are let go first.</li>
+  <li>If a file is missing, damaged or too big, the game uses its own art or sound and writes the reason to the log once.</li>
+  <li>Unloading a mod removes its pictures, sounds, music and effects, and the game's own return.</li>
+</ul>
+<h3>From Java</h3>
+<ul>
+  <li><code>client.visuals()</code>: <code>playEffect(id, x, y)</code>, <code>preload(asset)</code>, <code>memoryUsed()</code> and <code>memoryBudget()</code>. Effects don't play while the player has Reduce motion on.</li>
+  <li><code>ModCanvas</code> adds <code>rotate</code>, <code>drawPolygon</code>, <code>drawSprite</code>, <code>drawShip</code>, and <code>drawText</code> and <code>measureText</code> with your own font.</li>
+  <li><code>client.audio()</code> now plays sounds and music. Alert music still takes priority over a mod's.</li>
+</ul>
+<h3>Where this has been tested</h3>
+<p>On desktop with a real Java mod, and with a data-only mod in a test build of the console and Apple game that draws at Wii, Vita and iPhone sizes. It hasn't been tried on a real phone, console or Apple device yet. The new-galaxy screen doesn't show mod species icons.</p>`,
+  },
+  {
     id: "client-ui-audio",
     group: "Client UI, Rendering & Audio",
     title: "Client UI, ModCanvas, Overlays, Audio & Assets",
@@ -986,7 +1061,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
   <li><code>ModActionButton</code>: adds contextual buttons on planets/bodies (<code>id()</code>, <code>label()</code>, <code>accentArgb()</code>, <code>visibleForBody(sysId, bodyIdx)</code>, <code>onClick(sysId, bodyIdx)</code>).</li>
   <li><code>MapOverlayLayer</code>: custom overlays on Galaxy or System maps (<code>renderGalaxyOverlay(...)</code>, <code>renderSystemOverlay(...)</code>, <code>onTapGalaxy(screenX, screenY)</code>).</li>
 </ul>
-<h3>All 12 <code>ModCanvas</code> Drawing Primitives</h3>
+<h3>Basic <code>ModCanvas</code> Drawing Primitives</h3>
 <ul>
   <li>State: <code>save()</code>, <code>restore()</code>, <code>translate(dx, dy)</code>, <code>scale(sx, sy)</code>, <code>clipRect(l, t, r, b)</code></li>
   <li>Shapes: <code>drawRect(l, t, r, b, argb, fill, strokeWidth)</code>, <code>drawRoundRect(l, t, r, b, radius, argb, fill, strokeWidth)</code>, <code>drawCircle(cx, cy, r, argb, fill, strokeWidth)</code>, <code>drawLine(x1, y1, x2, y2, argb, strokeWidth)</code></li>
@@ -996,7 +1071,8 @@ mods override revoke &lt;category|target&gt;</code></pre>
 <ul>
   <li><code>ModAudio</code>: <code>playSfx(soundId, volume)</code>, <code>playMusic(trackId, loop, volume)</code>, <code>stopMusic()</code>, <code>overrideSound(vanillaId, replacementAssetId)</code>.</li>
   <li><code>ModAssets</code>: <code>open(relPath)</code>, <code>readText(relPath)</code>, <code>readBytes(relPath)</code>, <code>assetId(relPath)</code> — reads from <code>assets/&lt;relPath&gt;</code> inside your <code>.ssmod</code>.</li>
-</ul>`,
+</ul>
+<p><code>ModAudio</code> isn't connected in snapshot1. It works from snapshot2, which isn't released yet. See <a href="#visuals">Ship Art, Icons, Sound &amp; Effects</a>.</p>`,
   },
   {
     id: "sandbox",

@@ -232,4 +232,51 @@ class SolarSimGradlePluginTest {
             .buildAndFail()
         assertTrue(result.output.contains("cannot run JVM/DEX bytecode"))
     }
+
+    @Test
+    fun badAssetsAndVisualsStopTheBuild() {
+        val dir = tmp.newFolder("art-mod")
+        File(dir, "settings.gradle.kts").writeText("rootProject.name = \"art-mod\"\n")
+        File(dir, "build.gradle.kts").writeText(
+            """
+            plugins {
+                id("net.notaglitch.solarsim.mod")
+            }
+            solarsim {
+                modId.set("art_mod")
+                modName.set("Art Mod")
+                modVersion.set("1.0.0")
+                side.set("universal")
+                platforms.set(listOf("ios", "wii"))
+                addApiDependency.set(false)
+            }
+            """.trimIndent()
+        )
+        val res = File(dir, "src/main/resources")
+        val visuals = File(res, "data/visuals/v.json")
+        val icon = File(res, "assets/coin.png")
+        visuals.parentFile.mkdirs()
+        icon.parentFile.mkdirs()
+        val png = java.io.ByteArrayOutputStream()
+        javax.imageio.ImageIO.write(java.awt.image.BufferedImage(32, 32, java.awt.image.BufferedImage.TYPE_INT_ARGB), "png", png)
+        fun run() = GradleRunner.create().withProjectDir(dir).withPluginClasspath().withArguments("verifyModSandbox")
+
+        icon.writeBytes(png.toByteArray())
+        visuals.writeText("""{"type":"icon","target":"solarsim:credits","image":"coin.png"}""")
+        val good = run().build().output
+        assertTrue(good, good.contains("1 asset(s)"))
+
+        visuals.writeText("""{"type":"icon","target":"solarsim:credits","image":"gone.png"}""")
+        val missing = run().buildAndFail().output
+        assertTrue(missing, missing.contains("assets/gone.png', which doesn't exist"))
+
+        visuals.writeText("""{"type":"hat","target":"solarsim:credits"}""")
+        val wrong = run().buildAndFail().output
+        assertTrue(wrong, wrong.contains("Invalid visuals file"))
+
+        visuals.delete()
+        icon.writeText("not a picture")
+        val damaged = run().buildAndFail().output
+        assertTrue(damaged, damaged.contains("assets/coin.png' can't be used"))
+    }
 }

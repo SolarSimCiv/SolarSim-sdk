@@ -6,6 +6,8 @@ import com.android.tools.r8.OutputMode
 import net.notaglitch.solarsim.api.ModManifest
 import net.notaglitch.solarsim.api.ModPlatform
 import net.notaglitch.solarsim.api.ModSide
+import net.notaglitch.solarsim.api.asset.AssetRules
+import net.notaglitch.solarsim.api.asset.VisualDef
 import net.notaglitch.solarsim.api.registry.RegistryJsonLoader
 import net.notaglitch.solarsim.sandbox.DexBytecodeVerifier
 import net.notaglitch.solarsim.sandbox.Ed25519Signer
@@ -143,6 +145,28 @@ abstract class VerifyModSandboxTask : DefaultTask() {
                 }
             }
         }
+        var assetsChecked = 0
+        for (resDir in resourceDirs.files) {
+            val assetsDir = File(resDir, "assets")
+            if (assetsDir.isDirectory) assetsDir.walkTopDown().filter { it.isFile }.forEach { af ->
+                val path = af.relativeTo(assetsDir).invariantSeparatorsPath
+                val problem = AssetRules.problem(path, af.readBytes())
+                if (problem != null) throw GradleException("Asset 'assets/$path' can't be used by the game: $problem")
+                assetsChecked++
+            }
+            val visualsDir = File(resDir, "data/visuals")
+            if (visualsDir.isDirectory) visualsDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { vf ->
+                val name = vf.relativeTo(resDir).invariantSeparatorsPath
+                val visuals = try {
+                    VisualDef.parse(vf.readText(StandardCharsets.UTF_8), ns)
+                } catch (e: IllegalArgumentException) {
+                    throw GradleException("Invalid visuals file '$name': ${e.message}", e)
+                }
+                for (v in visuals) for (path in v.files()) {
+                    if (resourceDirs.files.none { File(it, "assets/$path").isFile }) throw GradleException("'$name' uses 'assets/$path', which doesn't exist")
+                }
+            }
+        }
         val rawPlatforms = platforms.orNull?.filter { it.isNotBlank() } ?: emptyList()
         val parsedSide = side.orNull?.takeIf { it.isNotBlank() }?.let(ModSide::parse) ?: ModSide.UNIVERSAL
         val parsedPlatforms = if (rawPlatforms.isEmpty()) {
@@ -158,7 +182,7 @@ abstract class VerifyModSandboxTask : DefaultTask() {
                     "or drop those platforms from solarsim { platforms }."
             )
         }
-        logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s) and $rulesChecked rule file(s) with 0 violations.")
+        logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s), $rulesChecked rule file(s) and $assetsChecked asset(s) with 0 violations.")
     }
 }
 
