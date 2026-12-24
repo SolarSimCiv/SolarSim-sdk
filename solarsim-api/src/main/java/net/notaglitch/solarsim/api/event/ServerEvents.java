@@ -3,7 +3,9 @@ package net.notaglitch.solarsim.api.event;
 import net.notaglitch.solarsim.api.server.PlayerHandle;
 import net.notaglitch.solarsim.api.server.ServerHandle;
 
-/** Server lifecycle, player connection, chat, and command events. */
+/**
+ * What happens on a server, and in a game that a player hosts for others. Only the host's mods are told.
+ */
 public final class ServerEvents {
     private ServerEvents() {}
 
@@ -50,6 +52,16 @@ public final class ServerEvents {
         }
     }
 
+    /** The player's game now has the mods it needs, and packets to it arrive. Comes after {@link PlayerJoinEvent}. */
+    public static final class PlayerReadyEvent extends Event {
+        public final PlayerHandle player;
+        public final ServerHandle server;
+        public PlayerReadyEvent(PlayerHandle player, ServerHandle server) {
+            this.player = player;
+            this.server = server;
+        }
+    }
+
     public static final class PlayerLeaveEvent extends Event {
         public final PlayerHandle player;
         public final ServerHandle server;
@@ -76,6 +88,7 @@ public final class ServerEvents {
         public void setMessage(String message) { this.message = message == null ? "" : message; }
     }
 
+    /** A private message, on dedicated servers where players have accounts. */
     public static final class PrivateMessageEvent extends CancellableEvent {
         public final PlayerHandle sender;
         public final String targetName;
@@ -91,6 +104,7 @@ public final class ServerEvents {
         public void setMessage(String message) { this.message = message == null ? "" : message; }
     }
 
+    /** A player typed a command, one of the game's or a mod's. Cancel it with a reason, which the player is told. */
     public static final class CommandExecuteEvent extends CancellableEvent {
         public final PlayerHandle sender;
         public final String commandName;

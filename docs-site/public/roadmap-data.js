@@ -36,6 +36,9 @@ export const next = {
     "Mods can replace 16 of the game's calculations, from research and combat to orbits, prices and winning, once the owner allows it.",
     "A mod's saved data is upgraded when the mod changes its format, and server owners can replay a galaxy to check that it plays the same.",
     "In co-op, the host applies its mods' rules to every player, including those on consoles and Apple devices.",
+    "In Versus, the host's mods can now refuse what any player starts, such as research, launches and wars.",
+    "Mods start after the mods they need, and players get exactly the host's versions when they join.",
+    "Server owners can ban players, limit what mods may do, and choose who may use their commands.",
     "Players who join a co-op game share all of the civilization, including warships and launch orders."
   ]
 };
@@ -76,7 +79,7 @@ export const milestones = [
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
     ["verified", "Expand existing simulation events and handles into cancellable, replaceable system contracts. All 27 simulation events are sent, 11 can be cancelled, handles read and change the open galaxy, and approved mods can replace 16 of the game's calculations. Rivals' new demands can be stopped, watched and tuned. In co-op, the host's mods have the last word."],
     ["verified", "Expose deterministic simulation scheduling, physics, movement and orbital systems. Java mods can plan work by galaxy day, draw random numbers that repeat from the same save, add pulls and drag to star systems, read motion and orbits, push craft, and replace how fast everything orbits and travels."],
-    ["verified", "Expose colonies, buildings, population, economy, logistics and trade systems. Java mods can read and change them, stop construction and trades, and replace capacity, growth, output, prices and pact income. In co-op, the host doesn't yet check other players' construction and trades with its mods."],
+    ["verified", "Expose colonies, buildings, population, economy, logistics and trade systems. Java mods can read and change them, stop construction and trades, and replace capacity, growth, output, prices and pact income. In multiplayer, the host checks every player's construction and trades with its mods."],
     ["verified", "Expose combat, diplomacy, alliances, research, victory and progression. Java mods can read and change rivals, treaties, wars and research, stop treaties, and replace attitudes, who takes sides in a war, research time and winning. The game has no formal alliances, so there are none to change."],
     ["verified", "Support custom game modes, scenarios, rulesets and total conversions. A mod's data can set how a galaxy is made, how it starts, its rules, and how it is won or lost. Players choose a mode in New Galaxy, and co-op servers in their settings. Not available in Versus."],
     ["verified", "Support custom persistent state, version migration, replay and deterministic tests. Java mods keep data in the galaxy, and the game upgrades it when a mod changes its format. The dedicated server can record a galaxy, play it again and report the first day that differs. Recordings contain commands, not what players do on screen."]
@@ -89,12 +92,12 @@ export const milestones = [
     ["planned", "Validate deterministic generation, AI performance and safe fallback behavior."]
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [
-    ["partial", "Complete existing network messages, server commands, player handles and scheduling APIs."],
-    ["partial", "Define server-authoritative simulation operations and client-only presentation boundaries. For snapshot3, the co-op host checks every player's actions with its mods and can refuse them; mods on a joined player's side can only read. Versus remains."],
-    ["partial", "Synchronize mod identifiers, versions, hashes, manifests and dependency order. Mod offers carry IDs, versions and hashes; dependency order remains."],
-    ["partial", "Validate custom state replication, join/rejoin, save/load and mod mismatch handling. The snapshot sends mod resources, research, events and override grants to clients; full session testing remains."],
-    ["partial", "Support server-configurable permissions, resource limits and safe mod distribution. The snapshot adds a persistent server-wide override policy with console approval and revocation."],
-    ["partial", "Test singleplayer, hosted co-op, competitive and dedicated server modes. Mods are tested in single player, and with a dedicated server and separate players in co-op and Versus. Co-op hosted from a player's own game remains."]
+    ["verified", "Complete existing network messages, server commands, player handles and scheduling APIs. Packets, players, kicks, bans, chat and server events work the same in single player, in a player's own hosted game and on a dedicated server."],
+    ["verified", "Define server-authoritative simulation operations and client-only presentation boundaries. The host's mods decide about research, launches, construction, trades, treaties, war and peace in co-op and Versus. Mods on a joined player's side can only read and show things. In Versus, mods can refuse actions but not change the simulation."],
+    ["verified", "Synchronize mod identifiers, versions, hashes, manifests and dependency order. Everyone starts the same files in the same order, each mod after those it needs. A mod that lacks one stays off and says why."],
+    ["verified", "Validate custom state replication, join/rejoin, save/load and mod mismatch handling. Tested with separate players who leave, come back, have other versions, or meet a server that doesn't send its mods. A restarted server keeps its galaxy and bans."],
+    ["verified", "Support server-configurable permissions, resource limits and safe mod distribution. Server owners can block mods, take away permissions, choose who uses commands, and limit packets, tasks and time. Downloads are agreed to first, checked and paced."],
+    ["verified", "Test singleplayer, hosted co-op, competitive and dedicated server modes. All four are tested with separate players on PC, and the console game joins and hosts with mods on a PC. Not yet tried on real devices."]
   ] },
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["planned", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts."],
