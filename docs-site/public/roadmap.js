@@ -1,8 +1,8 @@
-import { updated, target, snapshot, milestones, measured, percentage } from "./roadmap-data.js?v=10";
+import { updated, target, snapshot, milestones, measured, percentage } from "./roadmap-data.js?v=11";
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);
-const labels = { released: "Released", snapshot: "In snapshot", verified: "Tested locally", partial: "In progress", planned: "Planned" };
+const labels = { released: "Released", snapshot: "In snapshot", verified: "Tested locally", mostly: "Partially", partial: "In progress", planned: "Planned" };
 function element(tag, cls, text) {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
@@ -36,6 +36,7 @@ function summarize() {
   const count = status => all.filter(t => t[0] === status).length;
   const parts = [count("released") + " released", count("snapshot") + " in the latest snapshot"];
   if (count("verified")) parts.push(count("verified") + " tested locally but not released");
+  if (count("mostly")) parts.push(count("mostly") + " confirmed on the main platforms only");
   return parts.join(", ");
 }
 function mountSnapshot() {
