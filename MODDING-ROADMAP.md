@@ -107,7 +107,7 @@ mods override revoke <category|target>
 ```
 Use the exact proposal key and fingerprint shown in list (craft_cost and tech_cost are also valid categories). A stale grant requires explicit revocation and approval. `OverrideMultiplayerTest` covers a dedicated host with separate client processes in co-op and Versus. Platform parity and custom behavior are still separate acceptance gates.
 
-### Simulation events, handles and replaceable systems (in development for snapshot4)
+### Simulation events, handles and replaceable systems (in development for snapshot3)
 `SimHooks` is the SDK-free class the simulation asks (`Civ.hooks`; `SimHooks.NONE` is the unmodified game). `ModSimulation` implements it for builds that run mod code. It sends all 21 `SimulationEvents`, gives live handles, and runs approved replacements of `SimulationSystems`. Events that can be cancelled are asked where the action happens, before anything is spent. The rest are noticed by comparing the civilization once a tick. Replacements use the override grants above, with category `system` and the archive's SHA-256 as fingerprint.
 
 `ModSimulationTest` (server) and `ModSimulationGameTest` (desktop) run sandboxed Java mods. `ModSimulationMultiplayerTest` plays a dedicated server with separate player processes, in co-op and Versus. Versus has no hooks. Joiners only get events for their own actions, and can't change anything; the host's copy is asked too, before the host applies them (`Coop.askMods`), and a refusal drops the whole change, cost included. So a mod's rules hold for players whose device can't run its code. Replaced calculations for launch fuel and peace are still worked out on the player's own device.

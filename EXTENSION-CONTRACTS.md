@@ -26,7 +26,7 @@ SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet
   declared by the mod and granted by the host. It must identify the
   target, expected contract revision, operation and conflict policy.
   The SDK supplies a platform-neutral `ExtensionPoint` descriptor for exact revision, schema IDs, scope, phase, supported operations and capability checks. No automatic replacement through ordinary registration, and no implicit
-  privilege from a signed archive. The first replacement API, `SimulationHandle.replace`, is in development for snapshot4.
+  privilege from a signed archive. The first replacement API, `SimulationHandle.replace`, is in development for snapshot3.
 - Resolve dependencies first, reject duplicate mod IDs, incompatible
   required dependencies and cycles before any entrypoint runs.
   Order independent extensions by stable namespaced ID, never
