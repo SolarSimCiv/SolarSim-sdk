@@ -49,6 +49,6 @@ public interface ModContext {
     /** Present when running on a Desktop or Android client. */
     Optional<ClientHandle> client();
 
-    /** The running simulation: the galaxy, its empire and the game's replaceable systems. Empty on hosts older than SDK 0.1.2 for snapshot 4. */
+    /** The running simulation: the galaxy, its empire and the game's replaceable systems. Empty on games older than 0.8.8c8.7-snapshot3. */
     default Optional<net.notaglitch.solarsim.api.sim.SimulationHandle> simulation() { return Optional.empty(); }
 }

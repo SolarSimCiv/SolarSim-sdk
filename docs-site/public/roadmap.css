@@ -39,6 +39,7 @@
 .roadmap-snapshot ul { margin:0; padding-left:18px; color:var(--text-secondary); font-size:.9rem; line-height:1.5; }
 .roadmap-snapshot li + li { margin-top:6px; }
 .roadmap-snapshot-columns { display:grid; grid-template-columns:3fr 2fr; gap:24px; margin-top:16px; }
+.roadmap-next { margin-top:22px; padding-top:18px; border-top:1px solid var(--border-color, rgba(127,127,127,.3)); }
 .roadmap-snapshot-links { display:flex; flex-wrap:wrap; gap:8px 22px; margin:18px 0 0; }
 .roadmap-snapshot-links a { color:var(--accent-color); }
 .roadmap-back { color:var(--accent-color); font-size:.9rem; text-decoration:none; display:inline-block; margin-bottom:18px; }

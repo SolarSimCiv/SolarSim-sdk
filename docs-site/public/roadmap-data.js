@@ -23,6 +23,19 @@ export const snapshot = {
     "Asset features are confirmed on desktop, Android, Mac, iPhone, iPad and Apple TV, but not yet on real consoles. Interface features are tested on desktop only."
   ]
 };
+// finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
+export const next = {
+  game: "0.8.8c8.7-snapshot3",
+  docs: "/#next-snapshot",
+  highlights: [
+    "Java mods receive all 23 simulation events, and can stop eight kinds of action before they happen.",
+    "Rivals make demands of the player. Mods can stop them, see the answers, and change how often they come and what refusing or stalling costs.",
+    "Java mods can read and change the open galaxy, its empire, colonies and craft.",
+    "Mods can replace research speed, upkeep, launch fuel, war combat and peace talks, once the owner allows it.",
+    "In co-op, the host applies its mods' rules to every player, including those on consoles and Apple devices.",
+    "Players who join a co-op game share all of the civilization, including warships and launch orders."
+  ]
+};
 export const milestones = [
   { id: "foundation", title: "SDK foundation", short: "Foundation", tasks: [
     ["released", "Publish versioned Java API, Gradle tooling, sandbox and IntelliJ plugin."],
@@ -63,7 +76,7 @@ export const milestones = [
     ["planned", "Expose colonies, buildings, population, economy, logistics and trade systems."],
     ["planned", "Expose combat, diplomacy, alliances, research, victory and progression."],
     ["planned", "Support custom game modes, scenarios, rulesets and total conversions."],
-    ["partial", "Support custom persistent state, version migration, replay and deterministic tests. Declarative mod state persists in the snapshot; host-run migrations and replay remain."]
+    ["partial", "Support custom persistent state, version migration, replay and deterministic tests. Declarative mod state persists in the snapshot; host-run migrations and replay remain. For snapshot3, Java mods can also store their own data in the galaxy."]
   ] },
   { id: "world-ai", title: "World generation and NPC AI", short: "World / AI", tasks: [
     ["planned", "Expose galaxy, star system, planet and resource generation hooks."],
@@ -74,11 +87,11 @@ export const milestones = [
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [
     ["partial", "Complete existing network messages, server commands, player handles and scheduling APIs."],
-    ["planned", "Define server-authoritative simulation operations and client-only presentation boundaries."],
+    ["partial", "Define server-authoritative simulation operations and client-only presentation boundaries. For snapshot3, the co-op host checks every player's actions with its mods and can refuse them; mods on a joined player's side can only read. Versus remains."],
     ["partial", "Synchronize mod identifiers, versions, hashes, manifests and dependency order. Mod offers carry IDs, versions and hashes; dependency order remains."],
     ["partial", "Validate custom state replication, join/rejoin, save/load and mod mismatch handling. The snapshot sends mod resources, research, events and override grants to clients; full session testing remains."],
     ["partial", "Support server-configurable permissions, resource limits and safe mod distribution. The snapshot adds a persistent server-wide override policy with console approval and revocation."],
-    ["planned", "Test singleplayer, hosted co-op, competitive and dedicated server modes."]
+    ["partial", "Test singleplayer, hosted co-op, competitive and dedicated server modes. Mods are tested in single player, and with a dedicated server and separate players in co-op and Versus. Co-op hosted from a player's own game remains."]
   ] },
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["planned", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts."],
@@ -86,7 +99,7 @@ export const milestones = [
     ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for all four, and its Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
     ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot2 sideload packages are published, and newer test builds run on a real iPhone, iPad and Apple TV. Distribution checks remain."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot2 sideload packages are published; device testing remains."],
-    ["planned", "Fail safely when a mod requests unsupported features; document platform differences."]
+    ["partial", "Fail safely when a mod requests unsupported features; document platform differences. Console and Apple builds refuse mods that are only Java, and run the data of mods that have both; checked without real devices."]
   ] },
   { id: "release", title: "SDK v0.2.0 readiness", short: "Release", tasks: [
     ["planned", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes."],
