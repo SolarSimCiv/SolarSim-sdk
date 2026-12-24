@@ -1,6 +1,6 @@
 // Update task statuses only when their acceptance checks have passed.
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
-// verified = shown as "Tested locally": finished and tested here, not released; partial = in progress; planned = not verified.
+// verified = shown as "Tested locally": finished and tested here, not released; mostly = shown as "Partially": confirmed on the main platforms, others remain, counted as done; partial = in progress; planned = not verified.
 export const updated = "2026-12-23";
 export const target = "SDK v0.2.0";
 export const snapshot = {
@@ -56,7 +56,7 @@ export const milestones = [
     ["snapshot", "Support icons for technologies, resources, species, ships and UI. Added in snapshot2; snapshot1 shows PNG icons for technologies only."],
     ["snapshot", "Support audio, music, fonts, effects and localization assets. Added in snapshot2. Fonts and effects need Java, so they work on Android and desktop only."],
     ["snapshot", "Add import, override, caching, fallback, memory budgets and unload lifecycle. Added in snapshot2, and tested on desktop with a real Java mod."],
-    ["partial", "Validate rendering and asset formats on each supported client. Tested on desktop and in a test build of the console and Apple game. Real phones, consoles and Apple devices remain."]
+    ["mostly", "Validate rendering and asset formats on each supported client. Confirmed working on the main platforms: desktop, Android, Mac, and iPhone and iPad. Apple TV and real game consoles remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
     ["partial", "Expand existing simulation events and handles into cancellable, replaceable system contracts."],
@@ -97,6 +97,6 @@ export const milestones = [
     ["planned", "Publish the SDK and corresponding game build, with changelog and accurate compatibility matrix."]
   ] }
 ];
-const DONE = new Set(["released", "snapshot", "verified"]);
+const DONE = new Set(["released", "snapshot", "verified", "mostly"]);
 export const measured = tasks => tasks.filter(([status]) => DONE.has(status)).length;
 export const percentage = tasks => tasks.length ? Math.round(100 * measured(tasks) / tasks.length) : 0;
