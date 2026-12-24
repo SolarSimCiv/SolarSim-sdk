@@ -58,7 +58,7 @@ export const milestones = [
     ["mostly", "Validate rendering and asset formats on each supported client. Confirmed working on the main platforms: desktop, Android, Mac, iPhone, iPad and Apple TV. Real game consoles remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
-    ["partial", "Expand existing simulation events and handles into cancellable, replaceable system contracts."],
+    ["verified", "Expand existing simulation events and handles into cancellable, replaceable system contracts. All 21 simulation events are sent, seven can be cancelled, handles read and change the open galaxy, and approved mods can replace five of the game's calculations."],
     ["planned", "Expose deterministic simulation scheduling, physics, movement and orbital systems."],
     ["planned", "Expose colonies, buildings, population, economy, logistics and trade systems."],
     ["planned", "Expose combat, diplomacy, alliances, research, victory and progression."],

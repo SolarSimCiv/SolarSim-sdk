@@ -370,6 +370,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
   </tbody>
 </table>
 <h3><code>SimulationEvents</code> (21 Events)</h3>
+<p>Not sent in published versions; in development for snapshot4. A cancellable event comes before the thing happens, the others after. Listeners of equal priority run in order of mod id. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</p>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields</th></tr></thead>
   <tbody>
@@ -411,6 +412,48 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>SoundPlayEvent</code></td><td>Yes</td><td><code>soundId()</code>, <code>setSoundId(id)</code>, <code>volume()</code>, <code>setVolume(0..2)</code></td></tr>
   </tbody>
 </table>`,
+  },
+  {
+    id: "simulation-systems",
+    group: "Core Java 17 API",
+    title: "Simulation Handles & Replaceable Systems",
+    summary: "Read and change the open galaxy, stop things before they happen, and replace the game's own calculations.",
+    body: `
+<div class="callout"><strong>In development for <code>0.8.8c8.7-snapshot4</code>.</strong> In published versions <code>ctx.simulation()</code> doesn't exist, the galaxy and empire handles are empty, and none of the <code>SimulationEvents</code> are sent. Java mods run on Android, desktop and dedicated servers; consoles and Apple devices only run data mods.</div>
+<h3>The open galaxy</h3>
+<pre><code>SimulationHandle sim = ctx.simulation().orElseThrow();
+ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
+    if (e.empire.hasTech(ModId.of("solarsim:ion_drives")))
+        e.empire.addResource(ModId.of("solarsim:science"), 5);
+});</code></pre>
+<ul>
+  <li><code>sim.galaxy()</code> and <code>sim.empire()</code> are empty until a galaxy with a civilization is open, and always in Versus, where mods have no say. <code>ClientHandle.galaxy()</code>, <code>ClientHandle.primaryEmpire()</code> and <code>ServerHandle.galaxy()</code> give the same handles.</li>
+  <li><code>sim.authoritative()</code> is true in single player and for a co-op host. For a player who joined, handles only read: changes do nothing, and only events that can be cancelled are sent, for that player's own actions.</li>
+  <li>Use handles from events, commands, scheduled tasks and screens. From <code>runAsync</code> they throw <code>IllegalStateException</code>. Changing a galaxy that has been closed throws too, so don't keep handles.</li>
+  <li>Unknown resources and technologies, numbers that aren't finite, and modifier sources outside your namespace throw <code>IllegalArgumentException</code>.</li>
+  <li><code>setMetadata</code>, <code>setCustomDailyRate</code> and star names are saved with the galaxy. Metadata is private to your mod: up to 256 keys of 65,536 characters. A daily rate stops while your mod is off.</li>
+  <li>Some values are approximations, because the game has no such thing: <code>morale()</code> is how well supplied a colony is, and <code>hull()</code> is always 100 for the game's own craft. <code>setHull(0)</code> destroys any craft.</li>
+</ul>
+<h3>Stopping things</h3>
+<p>Cancel an event to keep it from happening. Nothing is spent. Give a reason, and the player sees it when it was their own action.</p>
+<pre><code>ctx.events().subscribe(SimulationEvents.CraftLaunchedEvent.class, e -&gt; {
+    if (e.craftKindId.path().equals("station")) e.cancel("The range is closed today");
+});</code></pre>
+<h3>Replacing a system</h3>
+<p>Offer your own version of a calculation during <code>onLoad</code>. It isn't used until the galaxy's owner allows it, in the same list as data overrides, or an operator does with <code>mods override approve</code>. One mod can hold each system. A new version of your mod's file has to be allowed again.</p>
+<pre><code>sim.replace(SimulationSystems.RESEARCH_SPEED, "Research doubles after day 100",
+    (in, vanilla) -&gt; in.day() &gt; 100 ? vanilla.get() * 2 : vanilla.get());</code></pre>
+<table>
+  <thead><tr><th>System</th><th>Input</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td><code>RESEARCH_SPEED</code></td><td><code>EmpireInput</code></td><td>Work-days per day, 0 to 100</td></tr>
+    <tr><td><code>UPKEEP</code></td><td><code>EmpireInput</code></td><td>Multiplier for every upkeep cost, 0 to 100</td></tr>
+    <tr><td><code>LAUNCH_FUEL</code></td><td><code>LaunchInput</code></td><td>Volatiles burned, 0 to 1,000,000</td></tr>
+    <tr><td><code>COMBAT</code></td><td><code>CombatInput</code></td><td><code>CombatResult</code>: losses on both sides, and how far the siege moves</td></tr>
+    <tr><td><code>PEACE_ACCEPTANCE</code></td><td><code>PeaceInput</code></td><td>Whether they take your offer of peace</td></tr>
+  </tbody>
+</table>
+<p>Answer from the input alone: the game may ask at any time, more than once, and on every player's machine. If your code throws, returns <code>null</code> or gives a number out of range, the game uses its own answer.</p>`,
   },
   {
     id: "storage-net-scheduler",
@@ -923,7 +966,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
   <thead><tr><th><code>type</code></th><th>Game ids</th></tr></thead>
   <tbody>
     <tr><td><code>ship</code></td><td>Any craft, such as <code>solarsim:station</code> or <code>solarsim:survey</code>, plus <code>solarsim:freighter</code>, <code>tanker</code>, <code>miner</code>, <code>escort</code> and <code>warship</code></td></tr>
-    <tr><td><code>icon</code></td><td>Resources (<code>solarsim:credits</code>), technologies (<code>solarsim:orbital_rocketry</code>), species, craft and interface icons (<code>solarsim:ui/gear</code>, <code>solarsim:ui/rocket</code> and so on)</td></tr>
+    <tr><td><code>icon</code></td><td>Resources (<code>solarsim:credits</code>), technologies (<code>solarsim:ion_drives</code>), species, craft and interface icons (<code>solarsim:ui/gear</code>, <code>solarsim:ui/rocket</code> and so on)</td></tr>
     <tr><td><code>sound</code></td><td><code>solarsim:sfx/</code> followed by <code>launch</code>, <code>burn</code>, <code>orbit</code>, <code>drop</code>, <code>build</code>, <code>done</code>, <code>news</code> or <code>jump</code></td></tr>
     <tr><td><code>music</code></td><td><code>solarsim:music/</code> followed by <code>default</code>, <code>galaxy</code>, <code>black_hole</code> or <code>alert</code></td></tr>
     <tr><td><code>effect</code></td><td>Your own ids only. Java plays them, so they run on Android and desktop.</td></tr>
@@ -979,7 +1022,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     summary: "Platform-neutral UI widgets, panels, body actions, galaxy map layers, 2D canvas drawing, OGG audio, and assets.",
     body: `
 <p>All client APIs are <strong>platform-neutral</strong> — they run identically on Android <code>Canvas</code> and Desktop Java2D with zero <code>android.*</code> or <code>java.awt.*</code> imports.</p>
-<div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot2</code>.</strong> In snapshot1 and earlier, <code>ctx.client()</code> is always empty, so none of this page works. <code>galaxy()</code> and <code>primaryEmpire()</code> are still not connected and are always empty.</div>
+<div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot2</code>.</strong> In snapshot1 and earlier, <code>ctx.client()</code> is always empty, so none of this page works. <code>galaxy()</code> and <code>primaryEmpire()</code> are always empty in published versions. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</div>
 <h3>How it behaves in snapshot2</h3>
 <ul>
   <li><strong>IDs</strong> must use your mod's own namespace. Any other namespace throws <code>IllegalArgumentException</code>.</li>
