@@ -19,7 +19,6 @@ export const snapshot = {
     "In Versus, every player uses the changes the host approved."
   ],
   limits: [
-    "Apple Silicon Mac, iPhone, iPad and Apple TV builds are published but have not been opened on real devices yet.",
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
     "Interface and asset features are tested on desktop. Real phones, consoles, Apple devices and VR headsets are still to be tested."
   ]
@@ -56,7 +55,7 @@ export const milestones = [
     ["snapshot", "Support icons for technologies, resources, species, ships and UI. Added in snapshot2; snapshot1 shows PNG icons for technologies only."],
     ["snapshot", "Support audio, music, fonts, effects and localization assets. Added in snapshot2. Fonts and effects need Java, so they work on Android and desktop only."],
     ["snapshot", "Add import, override, caching, fallback, memory budgets and unload lifecycle. Added in snapshot2, and tested on desktop with a real Java mod."],
-    ["mostly", "Validate rendering and asset formats on each supported client. Confirmed working on the main platforms: desktop, Android, Mac, and iPhone and iPad. Apple TV and real game consoles remain."]
+    ["mostly", "Validate rendering and asset formats on each supported client. Confirmed working on the main platforms: desktop, Android, Mac, iPhone, iPad and Apple TV. Real game consoles remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
     ["partial", "Expand existing simulation events and handles into cancellable, replaceable system contracts."],
@@ -85,7 +84,7 @@ export const milestones = [
     ["planned", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts."],
     ["planned", "Define shared content and behavior APIs with explicit platform capability checks."],
     ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for all four, and its Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
-    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot2 sideload packages are published; device testing remains."],
+    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot2 sideload packages are published, and newer test builds run on a real iPhone, iPad and Apple TV. Distribution checks remain."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot2 sideload packages are published; device testing remains."],
     ["planned", "Fail safely when a mod requests unsupported features; document platform differences."]
   ] },
