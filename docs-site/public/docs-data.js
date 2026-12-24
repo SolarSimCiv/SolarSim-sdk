@@ -391,8 +391,8 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>WarDeclaredEvent</code></td><td>Yes</td><td><code>String aggressor</code>, <code>String target</code></td></tr>
     <tr><td><code>PeaceProposedEvent</code></td><td>Yes</td><td><code>String proposer</code>, <code>String target</code></td></tr>
     <tr><td><code>DiplomacyChangedEvent</code></td><td>No</td><td><code>String empireA</code>, <code>String empireB</code>, <code>String newState</code></td></tr>
-    <tr><td><code>RivalDemandEvent</code></td><td>Yes</td><td><code>String civilization</code>, <code>String target</code>, <code>String demand</code> (<code>passage</code>, <code>supply</code> or <code>settlers</code>, <code>int systemId</code>, <code>double amount</code>, <code>double daysToAnswer</code></td></tr>
-    <tr><td><code>RivalDemandAnsweredEvent</code></td><td>No</td><td><code>String civilization</code>, <code>String target</code>, <code>String demand</code>, <code>String answer</code> (<code>accepted</code>, <code>settled</code>, <code>embargoed</code> or <code>backed_down</code></td></tr>
+    <tr><td><code>RivalDemandEvent</code></td><td>Yes</td><td><code>String civilization</code>, <code>String target</code>, <code>String demand</code> (<code>passage</code>, <code>supply</code> or <code>settlers</code>), <code>int systemId</code>, <code>double amount</code>, <code>double daysToAnswer</code></td></tr>
+    <tr><td><code>RivalDemandAnsweredEvent</code></td><td>No</td><td><code>String civilization</code>, <code>String target</code>, <code>String demand</code>, <code>String answer</code> (<code>accepted</code>, <code>settled</code>, <code>embargoed</code> or <code>backed_down</code>)</td></tr>
     <tr><td><code>GoalCompletedEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>int goalIndex</code>, <code>String goalName</code></td></tr>
     <tr><td><code>AscensionVictoryEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>long day</code></td></tr>
     <tr><td><code>PirateRaidEvent</code></td><td>Yes</td><td><code>StarSystemHandle system</code>, <code>double severity</code></td></tr>
@@ -791,10 +791,7 @@ ctx.commands().unregister("motd");</code></pre>
 <tr><td><code>overrides/operation/</code></td><td>Same as above</td><td><code>creditsPerDay</code>, <code>foodPerDay</code>, <code>structuralsPerDay</code>, <code>volatilesPerDay</code>, <code>exoticsPerDay</code>, <code>sciencePerDay</code>, <code>upkeepPerLevel</code></td><td>0 to 1,000,000</td></tr>
 <tr><td><code>overrides/warship/</code></td><td><code>solarsim:warship</code></td><td><code>creditsCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code> (before weapon choice)</td><td>0 to 1,000,000,000</td></tr>
 <tr><td><code>overrides/warship/</code></td><td><code>solarsim:warship</code></td><td><code>creditsPerDay</code>, <code>volatilesPerDay</code> (upkeep)</td><td>0 to 1,000,000</td></tr>
-<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>giftCredits</code>, <code>chartsCredits</code>, <code>instituteCredits</code>, <code>instituteStructurals</code>, <code>demandStallCredits</code></td><td>0 to 1,000,000,000</td></tr>
-<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandFrequency</code> (how often rivals make demands; 0 stops them)</td><td>0 to 100</td></tr>
-<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandDeadlineDays</code>, <code>demandEmbargoDays</code></td><td>1 to 3600</td></tr>
-<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandStallDays</code></td><td>0 to 3600</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>giftCredits</code>, <code>chartsCredits</code>, <code>instituteCredits</code>, <code>instituteStructurals</code></td><td>0 to 1,000,000,000</td></tr>
 <tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>instituteResearchBonus</code> (0.08 is 8%)</td><td>0 to 10</td></tr>
 <tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>growthPerDay</code></td><td>0 to 0.1</td></tr>
 <tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>homePopulation</code>, <code>settlerPopulation</code> (millions)</td><td>1 to 1,000,000; 1 to 100,000</td></tr>
@@ -931,6 +928,14 @@ ctx.commands().unregister("motd");</code></pre>
   <li>What a technology unlocks stays fixed, apart from the <code>requiresResearch</code> properties. Which species a discovery belongs to, and which goals an age asks for, cannot be changed either.</li>
   <li>Rival and pirate rules do not change players in Versus.</li>
 </ul>
+<h3>Added in snapshot3</h3>
+<div class="callout"><strong>In development for <code>0.8.8c8.7-snapshot3</code>.</strong> Rivals make demands of the player from this version on. Older versions reject a mod that uses these properties.</div>
+<table><thead><tr><th>Folder</th><th>Targets</th><th>Properties</th><th>Range</th></tr></thead><tbody>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandFrequency</code> (how often rivals make demands; 0 stops them)</td><td>0 to 100</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandDeadlineDays</code>, <code>demandEmbargoDays</code></td><td>1 to 3600</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandStallDays</code></td><td>0 to 3600</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandStallCredits</code></td><td>0 to 1,000,000,000</td></tr>
+</tbody></table>
 <h3>Approve in a save</h3>
 <p>In single-player or as the co-op host, open the <strong>Empire</strong> panel and find <strong>Mod overrides</strong>. Approval applies to that save only.</p>
 <h3>Approve on a dedicated server</h3>

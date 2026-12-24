@@ -1,7 +1,7 @@
 // Update task statuses only when their acceptance checks have passed.
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
 // verified = shown as "Tested locally": finished and tested here, not released; mostly = shown as "Partially": confirmed on the main platforms, others remain, counted as done; partial = in progress; planned = not verified.
-export const updated = "2026-12-23";
+export const updated = "2026-12-24";
 export const target = "SDK v0.2.0";
 export const snapshot = {
   game: "0.8.8c8.7-snapshot2",
@@ -58,7 +58,7 @@ export const milestones = [
     ["mostly", "Validate rendering and asset formats on each supported client. Confirmed working on the main platforms: desktop, Android, Mac, iPhone, iPad and Apple TV. Real game consoles remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
-    ["verified", "Expand existing simulation events and handles into cancellable, replaceable system contracts. All 23 simulation events are sent, seven can be cancelled, handles read and change the open galaxy, and approved mods can replace five of the game's calculations."],
+    ["verified", "Expand existing simulation events and handles into cancellable, replaceable system contracts. All 23 simulation events are sent, eight can be cancelled, handles read and change the open galaxy, and approved mods can replace five of the game's calculations. Rivals' new demands can be stopped, watched and tuned. In co-op, the host's mods have the last word."],
     ["planned", "Expose deterministic simulation scheduling, physics, movement and orbital systems."],
     ["planned", "Expose colonies, buildings, population, economy, logistics and trade systems."],
     ["planned", "Expose combat, diplomacy, alliances, research, victory and progression."],
