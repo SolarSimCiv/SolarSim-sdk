@@ -1,4 +1,4 @@
-import { updated, target, snapshot, milestones, measured, percentage } from "./roadmap-data.js?v=14";
+import { updated, target, snapshot, next, milestones, measured, percentage } from "./roadmap-data.js?v=14";
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);
@@ -56,6 +56,13 @@ function mountSnapshot() {
     const link = element("a", "", label); link.href = href; links.append(link);
   }
   root.append(columns, links);
+  if (!next || !next.highlights.length) return;
+  const coming = element("div", "roadmap-next"), list = element("ul", "");
+  for (const item of next.highlights) list.append(element("li", "", item));
+  const guide = element("a", "", "Read what's coming"); guide.href = next.docs;
+  const line = element("p", "roadmap-snapshot-links"); line.append(guide);
+  coming.append(element("p", "roadmap-eyebrow", "Tested locally, not released"), element("h3", "", "Coming in " + next.game), list, line);
+  root.append(coming);
 }
 function mountRoadmap() {
   const root = document.querySelector("#roadmap-milestones");

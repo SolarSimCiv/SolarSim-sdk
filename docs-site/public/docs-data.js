@@ -6,7 +6,7 @@ export const DOC_SECTIONS = [
     summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
     body: `
 <div class="callout callout-info"><strong>[CURRENTLY BROKEN] Release status:</strong> SolarSim Civ Alpha 0.8.8c8.6 (protocol 78) introduces official mod support and the SolarSim SDK. Platform compatibility and mod capabilities may vary by runtime.</div>
-<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot2</code> (protocol 80) is available for testing. See <a href="#snapshot">what's new</a>.</div>
+<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot2</code> (protocol 80) is available for testing. See <a href="#snapshot">what's new</a>, and <a href="#next-snapshot">what's coming in snapshot3</a>.</div>
 <h3>Platform families</h3>
 <table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
 <tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
@@ -67,6 +67,32 @@ export const DOC_SECTIONS = [
   <li><strong>Devices:</strong> interface and asset features are tested on desktop. Real phones, consoles, Apple devices and VR headsets are still to be tested.</li>
 </ul>
 <p>See the <a href="/roadmap.html">roadmap</a> for what is finished and what comes next.</p>`,
+  },
+  {
+    id: "next-snapshot",
+    group: "Getting Started",
+    title: "Coming in 0.8.8c8.7-snapshot3",
+    summary: "What the next snapshot adds for mods. Finished and tested, but not released yet.",
+    body: `
+<div class="callout"><strong>Not released yet.</strong> There is no snapshot3 download, and this page may change before there is one. The latest you can install is <a href="#snapshot">0.8.8c8.7-snapshot2</a>.</div>
+<h3>New for mods</h3>
+<table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
+<tr><td>Simulation events</td><td>All 23 are sent: days passing, research, launches, arrivals, colonies, war, peace, rivals' demands, raids, hazards, goals and victory.</td><td><a href="#events">Events</a></td></tr>
+<tr><td>Stopping things</td><td>Eight of them can be cancelled before anything is spent: research, launches, clashes, declarations of war, offers of peace, rivals' demands, pirate raids and hazards. Give a reason and the player sees it.</td><td><a href="#simulation-systems">Stopping things</a></td></tr>
+<tr><td>The open galaxy</td><td><code>ctx.simulation()</code> gives handles that read and change the galaxy, its systems, the empire, its colonies and its craft. The handles from <code>ClientHandle</code> and <code>ServerHandle</code> work too.</td><td><a href="#simulation">Handles</a></td></tr>
+<tr><td>Replacing calculations</td><td>Research speed, upkeep, launch fuel, war combat and peace talks. The galaxy's owner or the server's operator allows each one first.</td><td><a href="#simulation-systems">Replaceable systems</a></td></tr>
+<tr><td>Rivals' demands</td><td>Rivals now ask the player for free passage, supplies or room for settlers. Mods can stop a demand, see how it was answered, and propose how often they come, how long there is to answer, and what refusing or stalling costs.</td><td><a href="#registry-overrides">Overrides</a></td></tr>
+<tr><td>Co-op rules</td><td>The host checks every player's actions with its mods, so your rules also hold for console and Apple players, who can't run Java.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+</tbody></table>
+<h3>Limits</h3>
+<ul>
+  <li>Events, handles and replaced calculations need Java, so they work on Android, desktop and dedicated servers. Consoles and Apple devices run a mod's data only, which includes the settings for rivals' demands.</li>
+  <li>Mods have no say in Versus: no simulation events are sent and the handles are empty. Approved data overrides still apply there.</li>
+  <li>Only five calculations can be replaced. Physics, orbits, the wider economy, alliances and game modes can't be yet.</li>
+  <li>In co-op, a replaced launch fuel or peace talks calculation doesn't reach console and Apple players' own devices: those use the game's answer.</li>
+</ul>
+<h3>Preparing your mod</h3>
+<p>The matching SDK will be <code>0.1.2-0.8.8c8.7-snapshot3</code>. A mod that uses any of this should set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot3</code>. Mods made for snapshot2 don't need changes.</p>`,
   },
   {
     id: "quickstart",
@@ -316,6 +342,7 @@ solarsim {
     <tr><td><code>assets()</code></td><td><code>ModAssets</code></td><td>Read packaged <code>assets/*</code> files safely.</td></tr>
     <tr><td><code>server()</code></td><td><code>Optional&lt;ServerHandle&gt;</code></td><td>Present on Dedicated Servers and hosting peers.</td></tr>
     <tr><td><code>client()</code></td><td><code>Optional&lt;ClientHandle&gt;</code></td><td>Present on Android and Desktop clients from snapshot2. Always empty in <code>0.8.8c8.7-snapshot1</code>.</td></tr>
+    <tr><td><code>simulation()</code> (snapshot3)</td><td><code>Optional&lt;SimulationHandle&gt;</code></td><td>The open galaxy and the game's replaceable systems. Not in published versions yet. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</td></tr>
   </tbody>
 </table>
 <h3><code>ModPlatform</code> &amp; <code>ModSide</code> Enums</h3>
@@ -343,7 +370,7 @@ solarsim {
     id: "events",
     group: "Core Java 17 API",
     title: "Event System (All 41 Events)",
-    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 23 SimulationEvents, and 8 ClientEvents.",
+    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 23 SimulationEvents, and 9 ClientEvents.",
     body: `
 <h3><code>EventBus</code> &amp; <code>EventPriority</code></h3>
 <p>Execution order runs from <code>LOWEST</code> &rarr; <code>LOW</code> &rarr; <code>NORMAL</code> &rarr; <code>HIGH</code> &rarr; <code>HIGHEST</code> &rarr; <code>MONITOR</code> (read-only observation). Every <code>subscribe(...)</code> returns an <code>AutoCloseable</code> handle for unsubscribing; all listeners are automatically removed on mod unload.</p>
@@ -354,6 +381,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.HIGH, 
 ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITOR, true, e -&gt; {
     ctx.logger().info("Chat [" + e.channel + "]: " + e.message());
 });</code></pre>
+<p>Every cancellable event has <code>cancel()</code>, <code>setCancelled(boolean)</code> and <code>isCancelled()</code>. Snapshot3 adds <code>cancel(reason)</code> and <code>cancelReason()</code>.</p>
 <h3><code>ServerEvents</code> (9 Events)</h3>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields &amp; Methods</th></tr></thead>
@@ -399,7 +427,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>HazardTriggeredEvent</code></td><td>Yes</td><td><code>StarSystemHandle system</code>, <code>String hazardType</code></td></tr>
   </tbody>
 </table>
-<h3><code>ClientEvents</code> (8 Events)</h3>
+<h3><code>ClientEvents</code> (9 Events)</h3>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields &amp; Methods</th></tr></thead>
   <tbody>
@@ -455,6 +483,14 @@ ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
     <tr><td><code>PEACE_ACCEPTANCE</code></td><td><code>PeaceInput</code></td><td>Whether they take your offer of peace</td></tr>
   </tbody>
 </table>
+<ul>
+  <li><code>EmpireInput</code>: <code>empire</code>, <code>day</code></li>
+  <li><code>LaunchInput</code>: <code>empire</code>, <code>craftKindId</code>, <code>deltaV</code>, <code>fromSurface</code></li>
+  <li><code>CombatInput</code>: <code>empire</code>, <code>opponent</code>, <code>systemId</code>, <code>youAttack</code>, <code>yourStrength</code>, <code>theirStrength</code>, <code>yourFleet</code>, <code>theirFleet</code>, <code>siege</code>, <code>days</code></li>
+  <li><code>CombatResult</code>: <code>yourLosses</code>, <code>theirLosses</code> (0 to the fleet's size), <code>siegeChange</code> (at most 1 either way)</li>
+  <li><code>PeaceInput</code>: <code>empire</code>, <code>opponent</code>, <code>yourStrength</code>, <code>theirStrength</code>, <code>weariness</code>, <code>siege</code>, <code>warDays</code>, <code>youStartedIt</code></li>
+</ul>
+<p><code>sim.replaces(system)</code> tells you whether yours is the one in use in the open galaxy. <code>SimulationSystems.all()</code> lists them all.</p>
 <p>Answer from the input alone: the game may ask at any time, more than once, and on every player's machine. If your code throws, returns <code>null</code> or gives a number out of range, the game uses its own answer.</p>`,
   },
   {
@@ -499,18 +535,21 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
     title: "Simulation Facades, Modifiers & VanillaIds",
     summary: "Complete method tables for Galaxy, StarSystem, Body, Empire, Colony, Craft, all 14 ModifierKey values, and VanillaIds.",
     body: `
+<div class="callout"><strong>These handles are connected from <code>0.8.8c8.7-snapshot3</code></strong>, which isn't released yet. In published versions they are always empty. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a> for how to get them and what they do in co-op.</div>
 <h3><code>GalaxyHandle</code></h3>
 <p><code>name()</code>, <code>seed()</code>, <code>systemCount()</code>, <code>systems()</code>, <code>system(id)</code>, <code>findSystemByName(name)</code>, <code>metadata(key)</code>, <code>setMetadata(key, value)</code></p>
 <h3><code>StarSystemHandle</code></h3>
-<p><code>id()</code>, <code>name()</code>, <code>setName(name)</code>, <code>starType()</code>, <code>isHazard()</code>, <code>isVisited()</code>, <code>setVisited(visited)</code>, <code>bodies()</code>, <code>hyperlaneNeighbors()</code></p>
+<p><code>id()</code>, <code>name()</code>, <code>setName(name)</code>, <code>x()</code>, <code>y()</code>, <code>starType()</code>, <code>isHazard()</code>, <code>isVisited()</code>, <code>setVisited(visited)</code>, <code>bodies()</code>, <code>hyperlaneNeighbors()</code></p>
 <h3><code>BodyHandle</code></h3>
 <p><code>index()</code>, <code>systemId()</code>, <code>name()</code>, <code>planetType()</code>, <code>mass()</code>, <code>radius()</code>, <code>orbitRadius()</code>, <code>colony()</code></p>
 <h3><code>EmpireHandle</code></h3>
-<p><code>name()</code>, <code>speciesId()</code>, <code>day()</code>, <code>hasWon()</code>, <code>resource(id)</code>, <code>setResource(id, amt)</code>, <code>addResource(id, delta)</code>, <code>consumeResource(id, amt)</code>, <code>allResources()</code>, <code>totalPopulation()</code>, <code>colonySystems()</code>, <code>colonies()</code>, <code>craft()</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>addModifier(sourceId, key, mult)</code>, <code>removeModifier(sourceId, key)</code>, <code>modifier(key)</code></p>
+<p><code>name()</code>, <code>speciesId()</code>, <code>day()</code>, <code>hasWon()</code>, <code>resource(id)</code>, <code>setResource(id, amt)</code>, <code>addResource(id, delta)</code>, <code>consumeResource(id, amt)</code>, <code>allResources()</code>, <code>totalPopulation()</code>, <code>colonySystems()</code>, <code>colonies()</code>, <code>craft()</code>, <code>researchedTechs()</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>addModifier(sourceId, key, mult)</code>, <code>removeModifier(sourceId, key)</code>, <code>modifier(key)</code></p>
 <h3><code>ColonyHandle</code></h3>
 <p><code>systemId()</code>, <code>bodyIndex()</code>, <code>bodyName()</code>, <code>population()</code>, <code>addPopulation(delta)</code>, <code>maxPopulation()</code>, <code>morale()</code>, <code>setMorale(morale)</code>, <code>customDailyRates()</code>, <code>setCustomDailyRate(resourceId, rate)</code></p>
+<p>Population is in millions. Morale is 0 to 1. A daily rate is added to the empire's stock every day while your mod is on; 0 removes it.</p>
 <h3><code>CraftHandle</code></h3>
 <p><code>id()</code>, <code>kindId()</code>, <code>systemId()</code>, <code>targetBodyIndex()</code>, <code>fuel()</code>, <code>hull()</code>, <code>setHull(hull)</code>, <code>isStation()</code></p>
+<p><code>systemId()</code> is -1 between stars, and <code>targetBodyIndex()</code> is -1 when the craft isn't at a world. <code>fuel()</code> is the delta-v left.</p>
 <h3>All 14 <code>ModifierKey</code> Values</h3>
 <table>
   <thead><tr><th>Economy &amp; Research</th><th>Logistics &amp; Population</th><th>Fleets &amp; Combat</th></tr></thead>
@@ -942,7 +981,7 @@ ctx.commands().unregister("motd");</code></pre>
 <pre><code>mods override list
 mods override approve &lt;modId&gt; &lt;category|target&gt; &lt;sha256&gt;
 mods override revoke &lt;category|target&gt;</code></pre>
-<p>Copy the key and fingerprint exactly as <code>list</code> prints them. Cost overrides use the categories <code>craft_cost</code> and <code>tech_cost</code>. The server policy applies to every civilization, replaces any per-save approvals, and is kept across restarts.</p>
+<p>Copy the key and fingerprint exactly as <code>list</code> prints them. Cost overrides use the categories <code>craft_cost</code> and <code>tech_cost</code>. From snapshot3, the list also shows <a href="#simulation-systems">systems a mod wants to replace</a>, with the category <code>system</code> and the fingerprint of the mod's file. The server policy applies to every civilization, replaces any per-save approvals, and is kept across restarts.</p>
 <h3>Approval rules</h3>
 <ul>
   <li>Only one mod can hold a given category and target. Revoke the current approval before approving another.</li>
@@ -1186,6 +1225,8 @@ mods override revoke &lt;category|target&gt;</code></pre>
     </ol>
   </li>
   <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot2</code> (<code>Net.PROTO = 80</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions yet. The host sends mod resources, research, events and approved overrides to clients.</li>
+  <li><strong>Mod rules in co-op (coming in snapshot3):</strong> what a player does is checked by that player's own copy of the mod and again by the host's, which has the last word. If the host's copy says no, the action is undone, its cost is returned and the player sees the reason. In Versus, mods have no say in the simulation.</li>
+  <li><strong>What joined players share (coming in snapshot3):</strong> everything the civilization has now reaches every player, including warships, launch orders, hazard charts and rigs, and overcrowding. Until then, the host's mod can change these but joined players may not see it.</li>
   <li><strong>Per-Save Mod Picker (Hytale-style):</strong> Each save slot records its own enabled mod IDs in <code>mods.slot.&lt;id&gt;</code> and custom state in <code>civ.mods.&lt;id&gt;</code>.</li>
   <li><strong>In-Game Mods Manager:</strong> Supports Desktop file picker, Android SAF <code>.ssmod</code>/<code>.jar</code> import, and Browse Online (filtered automatically to the current platform via <code>mods.solarsim.fun</code>).</li>
 </ul>`,
@@ -1329,7 +1370,8 @@ mods override revoke &lt;category|target&gt;</code></pre>
 }</code></pre>
 <p>When loaded on Android, Desktop, or Server, the sandbox runs both the Java bytecode entrypoint and all declarative JSON files. When loaded on iOS, tvOS, Xbox, PS Vita, or Wii, the TeaVM-C loader verifies <code>META-INF/SOLARSIM.MF</code> (SHA-256) and optional <code>META-INF/SOLARSIM.SIG</code> (pure-Java RFC 8032 Ed25519), skips Java bytecode, and runs all <code>data/*.json</code>, <code>data/rules/*.json</code>, and <code>assets/*</code> natively.</p>
 <h3>Multiplayer Server Push on Consoles</h3>
-<p>When joining a modded server on Wii, Vita, Xbox, iOS, or tvOS, the Consent Dialog inspects each offered mod's <code>platforms</code> list. Compatible data/rules/asset mods are downloaded into memory (ephemeral, wiped on disconnect). If a server requires a JVM/DEX-only mod not compatible with that console, the client clearly explains why and cancels cleanly.</p>`,
+<p>When joining a modded server on Wii, Vita, Xbox, iOS, or tvOS, the Consent Dialog inspects each offered mod's <code>platforms</code> list. Compatible data/rules/asset mods are downloaded into memory (ephemeral, wiped on disconnect). If a server requires a JVM/DEX-only mod not compatible with that console, the client clearly explains why and cancels cleanly.</p>
+<p>A mod with both Java and data can be joined. The console or Apple player runs its data, and from snapshot3 the host applies its Java rules to what they do.</p>`,
   },
   {
     id: "declarative-rules",
