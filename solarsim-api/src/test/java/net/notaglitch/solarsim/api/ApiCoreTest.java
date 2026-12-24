@@ -19,6 +19,40 @@ import static org.junit.Assert.*;
 public class ApiCoreTest {
 
     @Test
+    public void gameModesAreReadStrictly() {
+        var d = RegistryJsonLoader.parseGameMode("""
+                {"id":"stand","name":"Last stand","setup":{"stars":80,"seed":5,"rivals":false,"species":"terrestrial"},
+                 "start":{"resources":{"solarsim:credits":100,"ore":3},"techs":["solarsim:ion_drives"],"worlds":[{"jumps":2,"population":40,"mine":1,"spaceport":true}],"warships":3},
+                 "rules":{"modifiers":{"credits_income_mult":2},"off":["war"],"lockedTechs":["solarsim:ion_drives"],"only":["raid"]},
+                 "victory":[{"type":"day","amount":50},{"type":"tech","target":"solarsim:ion_drives"}],"defeat":[{"type":"home_lost"}]}""", "my_mod");
+        assertEquals("my_mod:stand", d.id().toString());
+        assertEquals(80, (int) d.setup().stars());
+        assertNull("left to the player", d.setup().habitable());
+        assertEquals("solarsim:terrestrial", d.setup().speciesId().toString());
+        assertEquals(3, d.start().resources().get(ModId.of("my_mod:ore")), 0);
+        assertEquals(2, d.start().worlds().get(0).jumps());
+        assertEquals(List.of(ModId.of("my_mod:raid")), List.copyOf(d.rules().only()));
+        assertEquals(2, d.victory().size());
+        for (String bad : new String[]{"{\"id\":\"a\",\"startt\":{}}", "{\"id\":\"a\",\"setup\":{\"stars\":5}}", "{\"id\":\"a\",\"rules\":{\"off\":[\"gravity\"]}}",
+                "{\"id\":\"a\",\"rules\":{\"modifiers\":{\"LUCK\":2}}}", "{\"id\":\"a\",\"victory\":[{\"type\":\"luck\"}]}", "{\"id\":\"a\",\"victory\":[{\"type\":\"tech\"}]}", "{}"})
+            try { RegistryJsonLoader.parseGameMode(bad, "my_mod"); fail(bad); } catch (IllegalArgumentException expected) { }
+    }
+
+    @Test
+    public void forceFieldsAndChanceKeepToTheirLimits() {
+        new net.notaglitch.solarsim.api.sim.ForceField(ModId.of("my_mod:f"), 1, null, 0, 0, -5, 2, 100);
+        for (double[] bad : new double[][]{{Double.NaN, 0, 100}, {1, 3, 100}, {1, -1, 100}, {1, 0, 0}})
+            try { new net.notaglitch.solarsim.api.sim.ForceField(ModId.of("my_mod:f"), 1, null, 0, 0, bad[0], bad[1], bad[2]); fail(); } catch (IllegalArgumentException expected) { }
+        for (long n : new long[]{0, -1, Long.MIN_VALUE, Long.MAX_VALUE}) {
+            net.notaglitch.solarsim.api.sim.SimRandom r = () -> n;
+            assertTrue(r.nextDouble() >= 0 && r.nextDouble() < 1);
+            assertTrue(r.nextInt(6) >= 0 && r.nextInt(6) < 6);
+            assertFalse(r.chance(0));
+            assertTrue(r.chance(1));
+        }
+    }
+
+    @Test
     public void modIdValidation() {
         ModId id = ModId.of("example:antimatter_drive");
         assertEquals("example", id.namespace());

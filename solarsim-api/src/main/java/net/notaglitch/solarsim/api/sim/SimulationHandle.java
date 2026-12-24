@@ -29,4 +29,45 @@ public interface SimulationHandle {
 
     /** Whether this mod's version of the system is the one in use in the open galaxy. */
     boolean replaces(SimulationSystem<?, ?> system);
+
+    /**
+     * Names work this mod can plan for a day of the galaxy's calendar. Only possible during {@code onLoad}. The plans are
+     * saved with the galaxy, so a mod gives the same names every time it loads.
+     *
+     * @param task 1 to 64 letters, digits, dots, dashes or underscores
+     */
+    default void onScheduled(String task, SimulationTask work) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /**
+     * Plans named work. Everything due runs once, in order of day, then of mod id, then of name, at any game speed.
+     * Planning the same name again replaces the plan.
+     *
+     * @param day       of the galaxy's calendar. A day that has gone by means the next moment
+     * @param everyDays 0 for once, or how long after that it comes again, from 0.25
+     */
+    default void schedule(String task, double day, double everyDays) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /** Whether there was a plan to cancel. */
+    default boolean unschedule(String task) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /** The day each of this mod's plans comes next, by name. */
+    default java.util.Map<String, Double> scheduled() { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /** This mod's stream of the galaxy's random numbers with that name. */
+    default SimRandom random(String stream) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /**
+     * Says which version of its galaxy metadata this mod writes, and how to bring older ones up to it. Only possible during
+     * {@code onLoad}. When a galaxy opens, before any event, the game gives the steps all of the mod's metadata as one object
+     * of strings, and keeps the result only if every step succeeds. A galaxy that has no version counts as 0.
+     * If a step fails, or the galaxy was written by a newer version of the mod, its metadata stays as it was and
+     * can't be read or changed: {@link #stateProblem()} says why.
+     *
+     * @param schema 1 or more
+     * @param steps  by the version they start from
+     */
+    default void stateSchema(int schema, java.util.Map<Integer, net.notaglitch.solarsim.api.contract.StateMigration.Step> steps) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /** Why this mod's metadata in the open galaxy can't be used, or empty. */
+    default Optional<String> stateProblem() { throw new UnsupportedOperationException("Needs a newer game"); }
 }

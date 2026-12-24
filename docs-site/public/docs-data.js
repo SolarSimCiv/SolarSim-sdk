@@ -77,19 +77,26 @@ export const DOC_SECTIONS = [
 <div class="callout"><strong>Not released yet.</strong> There is no snapshot3 download, and this page may change before there is one. The latest you can install is <a href="#snapshot">0.8.8c8.7-snapshot2</a>.</div>
 <h3>New for mods</h3>
 <table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
-<tr><td>Simulation events</td><td>All 23 are sent: days passing, research, launches, arrivals, colonies, war, peace, rivals' demands, raids, hazards, goals and victory.</td><td><a href="#events">Events</a></td></tr>
-<tr><td>Stopping things</td><td>Eight of them can be cancelled before anything is spent: research, launches, clashes, declarations of war, offers of peace, rivals' demands, pirate raids and hazards. Give a reason and the player sees it.</td><td><a href="#simulation-systems">Stopping things</a></td></tr>
-<tr><td>The open galaxy</td><td><code>ctx.simulation()</code> gives handles that read and change the galaxy, its systems, the empire, its colonies and its craft. The handles from <code>ClientHandle</code> and <code>ServerHandle</code> work too.</td><td><a href="#simulation">Handles</a></td></tr>
-<tr><td>Replacing calculations</td><td>Research speed, upkeep, launch fuel, war combat and peace talks. The galaxy's owner or the server's operator allows each one first.</td><td><a href="#simulation-systems">Replaceable systems</a></td></tr>
+<tr><td>Game modes</td><td>Scenarios and rulesets from data alone: how the galaxy is made, how it starts, its rules, and how it is won or lost.</td><td><a href="#registry-gamemodes">Game modes</a></td></tr>
+<tr><td>Simulation events</td><td>All 27 are sent: days passing, research, construction, trades, launches, arrivals, colonies, treaties, war, peace, rivals' demands, raids, hazards, goals and victory.</td><td><a href="#events">Events</a></td></tr>
+<tr><td>Stopping things</td><td>Eleven of them can be cancelled before anything is spent: research, construction, trades, launches, clashes, treaties, declarations of war, offers of peace, rivals' demands, pirate raids and hazards. Give a reason and the player sees it.</td><td><a href="#simulation-systems">Stopping things</a></td></tr>
+<tr><td>The open galaxy</td><td><code>ctx.simulation()</code> gives handles that read and change the galaxy, its systems, the empire, its colonies and buildings, craft, economy, cargo ships, research and rivals. The handles from <code>ClientHandle</code> and <code>ServerHandle</code> work too.</td><td><a href="#simulation">Handles</a></td></tr>
+<tr><td>Time and chance</td><td>Plan work by galaxy day, and draw random numbers that come out the same from the same save.</td><td><a href="#simulation-systems">Planning</a></td></tr>
+<tr><td>Forces</td><td>Add pulls, pushes and drag to star systems. Craft and their predicted paths follow them.</td><td><a href="#simulation-systems">Forces</a></td></tr>
+<tr><td>Upgrading saved data</td><td>Give your data a version and the steps between versions, and the game upgrades it when a galaxy is opened.</td><td><a href="#simulation-systems">Saved data</a></td></tr>
+<tr><td>Replays</td><td>The dedicated server records a galaxy and plays it again to check that it comes out the same.</td><td><a href="#simulation-systems">Replays</a></td></tr>
+<tr><td>Replacing calculations</td><td>Sixteen of them, from research, upkeep and combat to orbits, colony growth, prices, attitudes and winning. The galaxy's owner or the server's operator allows each one first.</td><td><a href="#simulation-systems">Replaceable systems</a></td></tr>
 <tr><td>Rivals' demands</td><td>Rivals now ask the player for free passage, supplies or room for settlers. Mods can stop a demand, see how it was answered, and propose how often they come, how long there is to answer, and what refusing or stalling costs.</td><td><a href="#registry-overrides">Overrides</a></td></tr>
 <tr><td>Co-op rules</td><td>The host checks every player's actions with its mods, so your rules also hold for console and Apple players, who can't run Java.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
 </tbody></table>
 <h3>Limits</h3>
 <ul>
-  <li>Events, handles and replaced calculations need Java, so they work on Android, desktop and dedicated servers. Consoles and Apple devices run a mod's data only, which includes the settings for rivals' demands.</li>
+  <li>Events, handles and replaced calculations need Java, so they work on Android, desktop and dedicated servers. Consoles and Apple devices run a mod's data only, which includes game modes and the settings for rivals' demands.</li>
   <li>Mods have no say in Versus: no simulation events are sent and the handles are empty. Approved data overrides still apply there.</li>
-  <li>Only five calculations can be replaced. Physics, orbits, the wider economy, alliances and game modes can't be yet.</li>
+  <li>Physics means the speed of the orbits, and forces on craft in free flight. Gravity between bodies can't be replaced. The game has no formal alliances; mods can change treaties and who takes sides in a war.</li>
+  <li>In co-op, construction, trades and treaties are only asked about on the acting player's own device, so console and Apple players aren't stopped there.</li>
   <li>In co-op, a replaced launch fuel or peace talks calculation doesn't reach console and Apple players' own devices: those use the game's answer.</li>
+  <li>Snapshot3 and snapshot2 players can't join each other's games (protocol 81 and 80). Snapshot2 galaxies open in snapshot3.</li>
 </ul>
 <h3>Preparing your mod</h3>
 <p>The matching SDK will be <code>0.1.2-0.8.8c8.7-snapshot3</code>. A mod that uses any of this should set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot3</code>. Mods made for snapshot2 don't need changes.</p>`,
@@ -369,8 +376,8 @@ solarsim {
   {
     id: "events",
     group: "Core Java 17 API",
-    title: "Event System (All 41 Events)",
-    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 23 SimulationEvents, and 9 ClientEvents.",
+    title: "Event System (All 45 Events)",
+    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 27 SimulationEvents, and 9 ClientEvents.",
     body: `
 <h3><code>EventBus</code> &amp; <code>EventPriority</code></h3>
 <p>Execution order runs from <code>LOWEST</code> &rarr; <code>LOW</code> &rarr; <code>NORMAL</code> &rarr; <code>HIGH</code> &rarr; <code>HIGHEST</code> &rarr; <code>MONITOR</code> (read-only observation). Every <code>subscribe(...)</code> returns an <code>AutoCloseable</code> handle for unsubscribing; all listeners are automatically removed on mod unload.</p>
@@ -397,7 +404,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>CommandExecuteEvent</code></td><td>Yes</td><td><code>PlayerHandle sender</code>, <code>String commandName</code>, <code>String rawInput</code></td></tr>
   </tbody>
 </table>
-<h3><code>SimulationEvents</code> (23 Events)</h3>
+<h3><code>SimulationEvents</code> (27 Events)</h3>
 <p>Not sent in published versions; in development for snapshot3. A cancellable event comes before the thing happens, the others after. Listeners of equal priority run in order of mod id. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</p>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields</th></tr></thead>
@@ -425,6 +432,10 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>AscensionVictoryEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>long day</code></td></tr>
     <tr><td><code>PirateRaidEvent</code></td><td>Yes</td><td><code>StarSystemHandle system</code>, <code>double severity</code></td></tr>
     <tr><td><code>HazardTriggeredEvent</code></td><td>Yes</td><td><code>StarSystemHandle system</code>, <code>String hazardType</code></td></tr>
+    <tr><td><code>ConstructionStartEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>ColonyHandle colony</code>, <code>ModId buildingId</code>, <code>int level</code></td></tr>
+    <tr><td><code>TradeEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>String partner</code> (<code>market</code> or a trader), <code>ModId resourceId</code>, <code>boolean buying</code>, <code>double amount</code>, <code>double credits</code></td></tr>
+    <tr><td><code>TreatySigningEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>RivalHandle partner</code>, <code>RivalHandle.Treaty treaty</code></td></tr>
+    <tr><td><code>GameModeEndedEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>ModId gameModeId</code>, <code>boolean won</code></td></tr>
   </tbody>
 </table>
 <h3><code>ClientEvents</code> (9 Events)</h3>
@@ -469,6 +480,33 @@ ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
 <pre><code>ctx.events().subscribe(SimulationEvents.CraftLaunchedEvent.class, e -&gt; {
     if (e.craftKindId.path().equals("station")) e.cancel("The range is closed today");
 });</code></pre>
+<h3>Planning by galaxy day</h3>
+<p>Name your tasks during <code>onLoad</code>, then plan them. Plans are saved with the galaxy, and run in the same order however fast the game goes. <code>ctx.scheduler()</code> counts ticks instead, and forgets everything when the galaxy closes.</p>
+<pre><code>sim.onScheduled("festival", day -&gt; sim.empire().ifPresent(e -&gt;
+    e.addResource(ModId.of("solarsim:credits"), 100 * sim.random("festival").nextInt(6))));
+// later, with a galaxy open: on day 30, and every 30 days after that (0 = once)
+sim.schedule("festival", 30, 30);</code></pre>
+<p><code>unschedule(task)</code> and <code>scheduled()</code> manage them. A mod can have 256 tasks, at least a quarter of a day apart. Use <code>sim.random(stream)</code> rather than <code>Math.random()</code>: each stream carries on from the save, so a galaxy played twice from the same save rolls the same numbers.</p>
+<h3>Forces and movement</h3>
+<pre><code>galaxy.setForceField(new ForceField(ModId.of("mymod:vortex"), systemId, "Kepler b", 0, 0, 40, 0.1, 60));</code></pre>
+<ul>
+  <li>The numbers are the position relative to that body (or to the middle of the system with <code>null</code>), the pull, the drag and the radius. The pull is as strong as the gravity of a body of that mass; negative pushes away. Drag is 0 to 2.</li>
+  <li>Fields act on craft in free flight in the system on screen, not on planets or craft in a locked orbit. The predicted path shows them. A mod can have 64. They are saved, and stop while your mod is off.</li>
+  <li><code>craft.motion()</code>, <code>craft.orbit()</code> and <code>body.motion()</code> are empty outside the system on screen. <code>craft.push(dvx, dvy)</code> changes a craft's speed without using fuel, and <code>craft.setFuel(deltaV)</code> sets what it has left.</li>
+</ul>
+<h3>Upgrading saved data</h3>
+<p>Data saved with <code>setMetadata</code> has version 0 until you say otherwise. When its format changes, raise the version and give every step, during <code>onLoad</code>. Each step gets the data as a map from key to text, and returns it changed.</p>
+<pre><code>sim.stateSchema(1, Map.of(0, data -&gt; {
+    var next = new HashMap&lt;&gt;(data);
+    next.put("score", next.remove("points"));
+    return next;
+}));</code></pre>
+<p>If a step fails, or the galaxy was saved by a newer version of your mod, the data is kept as it was and can't be read or changed. <code>sim.stateProblem()</code> says why.</p>
+<h3>Replays</h3>
+<p>To check that your mod is deterministic, let the dedicated server play a saved galaxy twice. It works on a copy, with the mods in the server's <code>mods</code> folder.</p>
+<pre><code>java -jar SolarSimServer.jar replay record run.json --days 60 --at 10 "mycommand"
+java -jar SolarSimServer.jar replay check run.json</code></pre>
+<p>The check reports the first day that came out differently, and ends with exit code 1. A recording holds the galaxy it started from and the commands, not what players do on screen. Compare on the same computer and Java version. It only fits the game version that made it.</p>
 <h3>Replacing a system</h3>
 <p>Offer your own version of a calculation during <code>onLoad</code>. It isn't used until the galaxy's owner allows it, in the same list as data overrides, or an operator does with <code>mods override approve</code>. One mod can hold each system. A new version of your mod's file has to be allowed again.</p>
 <pre><code>sim.replace(SimulationSystems.RESEARCH_SPEED, "Research doubles after day 100",
@@ -481,6 +519,17 @@ ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
     <tr><td><code>LAUNCH_FUEL</code></td><td><code>LaunchInput</code></td><td>Volatiles burned, 0 to 1,000,000</td></tr>
     <tr><td><code>COMBAT</code></td><td><code>CombatInput</code></td><td><code>CombatResult</code>: losses on both sides, and how far the siege moves</td></tr>
     <tr><td><code>PEACE_ACCEPTANCE</code></td><td><code>PeaceInput</code></td><td>Whether they take your offer of peace</td></tr>
+    <tr><td><code>ORBIT_SPEED</code></td><td><code>EmpireInput</code></td><td>How fast everything orbits, as a multiple of the usual pace, 0.01 to 10</td></tr>
+    <tr><td><code>JUMP_DAYS</code></td><td><code>EmpireInput</code></td><td>Starship days per jump, 0.1 to 1,000</td></tr>
+    <tr><td><code>COLONY_CAPACITY</code></td><td><code>ColonyInput</code></td><td>Room for people, in millions, 1 to 1,000,000</td></tr>
+    <tr><td><code>COLONY_GROWTH</code></td><td><code>ColonyInput</code></td><td>Change in population per day, up to 10,000 either way</td></tr>
+    <tr><td><code>COLONY_OUTPUT</code></td><td><code>ColonyInput</code></td><td><code>Goods</code> made per day, before what is used</td></tr>
+    <tr><td><code>MARKET_PRICE</code></td><td><code>PriceInput</code></td><td>Credits a unit, 0 to 1,000,000</td></tr>
+    <tr><td><code>TRADE_INCOME</code></td><td><code>RivalInput</code></td><td>Credits a day from a trade pact, 0 to 1,000,000</td></tr>
+    <tr><td><code>ATTITUDE</code></td><td><code>RivalInput</code></td><td>The view of you a rival drifts towards, -100 to 100</td></tr>
+    <tr><td><code>WAR_STANCE</code></td><td><code>StanceInput</code></td><td>How another civilization takes your war, from -2 (embargo) over 0 (neutral) to 2 (aid)</td></tr>
+    <tr><td><code>RESEARCH_TIME</code></td><td><code>ResearchInput</code></td><td>Work-days a technology takes, 0.1 to 1,000,000</td></tr>
+    <tr><td><code>VICTORY</code></td><td><code>EmpireInput</code></td><td>Whether the game is won</td></tr>
   </tbody>
 </table>
 <ul>
@@ -489,6 +538,12 @@ ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
   <li><code>CombatInput</code>: <code>empire</code>, <code>opponent</code>, <code>systemId</code>, <code>youAttack</code>, <code>yourStrength</code>, <code>theirStrength</code>, <code>yourFleet</code>, <code>theirFleet</code>, <code>siege</code>, <code>days</code></li>
   <li><code>CombatResult</code>: <code>yourLosses</code>, <code>theirLosses</code> (0 to the fleet's size), <code>siegeChange</code> (at most 1 either way)</li>
   <li><code>PeaceInput</code>: <code>empire</code>, <code>opponent</code>, <code>yourStrength</code>, <code>theirStrength</code>, <code>weariness</code>, <code>siege</code>, <code>warDays</code>, <code>youStartedIt</code></li>
+  <li><code>ColonyInput</code>: <code>empire</code>, <code>colony</code>, <code>day</code></li>
+  <li><code>Goods</code>: <code>credits</code>, <code>food</code>, <code>structurals</code>, <code>volatiles</code>, <code>exotics</code>, <code>science</code>, each 0 to 1,000,000</li>
+  <li><code>PriceInput</code>: <code>empire</code>, <code>resourceId</code>, <code>buying</code>, <code>day</code></li>
+  <li><code>RivalInput</code>: <code>empire</code>, <code>rival</code>, <code>day</code></li>
+  <li><code>StanceInput</code>: <code>empire</code>, <code>judge</code>, <code>opponent</code>, <code>reason</code> (<code>none</code>, <code>crowding</code>, <code>reclaim</code>, <code>broken_treaty</code>, <code>attacked</code>, <code>blockade</code> or <code>defence</code>)</li>
+  <li><code>ResearchInput</code>: <code>empire</code>, <code>techId</code></li>
 </ul>
 <p><code>sim.replaces(system)</code> tells you whether yours is the one in use in the open galaxy. <code>SimulationSystems.all()</code> lists them all.</p>
 <p>Answer from the input alone: the game may ask at any time, more than once, and on every player's machine. If your code throws, returns <code>null</code> or gives a number out of range, the game uses its own answer.</p>`,
@@ -533,22 +588,28 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
     id: "simulation",
     group: "Simulation & Server",
     title: "Simulation Facades, Modifiers & VanillaIds",
-    summary: "Complete method tables for Galaxy, StarSystem, Body, Empire, Colony, Craft, all 14 ModifierKey values, and VanillaIds.",
+    summary: "Complete method tables for Galaxy, StarSystem, Body, Empire, Rival, Colony, Craft, all 14 ModifierKey values, and VanillaIds.",
     body: `
 <div class="callout"><strong>These handles are connected from <code>0.8.8c8.7-snapshot3</code></strong>, which isn't released yet. In published versions they are always empty. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a> for how to get them and what they do in co-op.</div>
 <h3><code>GalaxyHandle</code></h3>
-<p><code>name()</code>, <code>seed()</code>, <code>systemCount()</code>, <code>systems()</code>, <code>system(id)</code>, <code>findSystemByName(name)</code>, <code>metadata(key)</code>, <code>setMetadata(key, value)</code></p>
+<p><code>name()</code>, <code>seed()</code>, <code>systemCount()</code>, <code>systems()</code>, <code>system(id)</code>, <code>findSystemByName(name)</code>, <code>metadata(key)</code>, <code>setMetadata(key, value)</code>, <code>rivals()</code>, <code>gameMode()</code>, <code>forceFields(systemId)</code>, <code>setForceField(field)</code>, <code>removeForceField(systemId, id)</code></p>
 <h3><code>StarSystemHandle</code></h3>
 <p><code>id()</code>, <code>name()</code>, <code>setName(name)</code>, <code>x()</code>, <code>y()</code>, <code>starType()</code>, <code>isHazard()</code>, <code>isVisited()</code>, <code>setVisited(visited)</code>, <code>bodies()</code>, <code>hyperlaneNeighbors()</code></p>
 <h3><code>BodyHandle</code></h3>
-<p><code>index()</code>, <code>systemId()</code>, <code>name()</code>, <code>planetType()</code>, <code>mass()</code>, <code>radius()</code>, <code>orbitRadius()</code>, <code>colony()</code></p>
+<p><code>index()</code>, <code>systemId()</code>, <code>name()</code>, <code>planetType()</code>, <code>mass()</code>, <code>radius()</code>, <code>orbitRadius()</code>, <code>colony()</code>, <code>motion()</code></p>
 <h3><code>EmpireHandle</code></h3>
 <p><code>name()</code>, <code>speciesId()</code>, <code>day()</code>, <code>hasWon()</code>, <code>resource(id)</code>, <code>setResource(id, amt)</code>, <code>addResource(id, delta)</code>, <code>consumeResource(id, amt)</code>, <code>allResources()</code>, <code>totalPopulation()</code>, <code>colonySystems()</code>, <code>colonies()</code>, <code>craft()</code>, <code>researchedTechs()</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>addModifier(sourceId, key, mult)</code>, <code>removeModifier(sourceId, key)</code>, <code>modifier(key)</code></p>
+<p>Economy: <code>dailyRate(id)</code>, <code>marketPrice(id)</code>, <code>setMarketPrice(id, price)</code> (held to a tenth to ten times the usual), <code>supplyLines()</code>, <code>cargoShips()</code>, <code>sendCargoShip(name, systemId)</code> (-1 keeps it home), <code>foundColony(systemId, bodyIndex, population)</code></p>
+<p>Progress: <code>research()</code>, <code>addResearchWork(days)</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>reputation()</code>, <code>setReputation(0..100)</code>, <code>completedGoals()</code>, <code>gateProgress()</code>, <code>declareVictory()</code></p>
+<h3><code>RivalHandle</code></h3>
+<p><code>id()</code>, <code>name()</code>, <code>speciesId()</code>, <code>met()</code>, <code>gone()</code>, <code>homeSystem()</code>, <code>population()</code>, <code>colonies()</code>, <code>techAge()</code>, <code>setTechAge(1..6)</code>, <code>attitude()</code>, <code>setAttitude(-100..100)</code>, <code>relation()</code>, <code>atWar()</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>weariness()</code>, <code>siege()</code>, <code>stance()</code>, <code>hasTreaty(treaty)</code>, <code>setTreaty(treaty, signed)</code>, <code>startWar(empireAttacks)</code>, <code>makePeace()</code></p>
+<p>Treaties are <code>TRADE</code>, <code>COHABITATION</code> and <code>PASSAGE</code>. <code>startWar</code> ends them, and returns false if there is nowhere to fight. These changes don't send the events that a player's own action does.</p>
 <h3><code>ColonyHandle</code></h3>
-<p><code>systemId()</code>, <code>bodyIndex()</code>, <code>bodyName()</code>, <code>population()</code>, <code>addPopulation(delta)</code>, <code>maxPopulation()</code>, <code>morale()</code>, <code>setMorale(morale)</code>, <code>customDailyRates()</code>, <code>setCustomDailyRate(resourceId, rate)</code></p>
+<p><code>systemId()</code>, <code>bodyIndex()</code>, <code>bodyName()</code>, <code>population()</code>, <code>addPopulation(delta)</code>, <code>maxPopulation()</code>, <code>morale()</code>, <code>setMorale(morale)</code>, <code>customDailyRates()</code>, <code>setCustomDailyRate(resourceId, rate)</code>, <code>isSettled()</code>, <code>isSupplied()</code>, <code>localStock(id)</code>, <code>dailyNet(id)</code>, <code>pollution()</code>, <code>buildingLevel(id)</code>, <code>setBuildingLevel(id, level)</code>, <code>maxBuildingLevel(id)</code></p>
+<p>The game's buildings are <code>solarsim:mine</code>, <code>solarsim:farm</code>, <code>solarsim:spaceport</code>, <code>solarsim:telescope</code> and <code>solarsim:dockyard</code>, which can only be read. Mods' buildings use their own ids.</p>
 <p>Population is in millions. Morale is 0 to 1. A daily rate is added to the empire's stock every day while your mod is on; 0 removes it.</p>
 <h3><code>CraftHandle</code></h3>
-<p><code>id()</code>, <code>kindId()</code>, <code>systemId()</code>, <code>targetBodyIndex()</code>, <code>fuel()</code>, <code>hull()</code>, <code>setHull(hull)</code>, <code>isStation()</code></p>
+<p><code>id()</code>, <code>kindId()</code>, <code>systemId()</code>, <code>targetBodyIndex()</code>, <code>fuel()</code>, <code>hull()</code>, <code>setHull(hull)</code>, <code>isStation()</code>, <code>motion()</code>, <code>orbit()</code>, <code>push(dvx, dvy)</code>, <code>setFuel(deltaV)</code></p>
 <p><code>systemId()</code> is -1 between stars, and <code>targetBodyIndex()</code> is -1 when the craft isn't at a world. <code>fuel()</code> is the delta-v left.</p>
 <h3>All 14 <code>ModifierKey</code> Values</h3>
 <table>
@@ -789,6 +850,64 @@ ctx.commands().unregister("motd");</code></pre>
   <li><strong>Events</strong> can appear when a new system is explored on or after <code>minDay</code>, chosen by <code>weight</code>. The player answers in the Empire panel. Each event happens once per save, and only one waits at a time.</li>
   <li><strong>Choices</strong> can use negative <code>resourceDeltas</code> as a cost. A choice the player cannot afford is refused.</li>
 </ul>`,
+  },
+  {
+    id: "registry-gamemodes",
+    group: "Content Registries & JSON",
+    title: "Game Modes (data/gamemodes/*.json)",
+    summary: "Scenarios, rulesets and total conversions: how a galaxy is made, how it starts, what its rules are, and how it is won or lost.",
+    body: `
+<div class="callout"><strong>In development for <code>0.8.8c8.7-snapshot3</code>.</strong> Published versions ignore these files.</div>
+<p>Game modes are data, so they need no Java. Players see a <strong>Game mode</strong> row in New Galaxy when their mods have any. Everything a mode doesn't mention stays the player's choice. They work in single player and co-op, not in Versus.</p>
+<h3><code>data/gamemodes/last_stand.json</code></h3>
+<pre><code>{
+  "id": "mymod:last_stand",
+  "name": "Last stand",
+  "description": "Hold out for a year with what you have.",
+  "setup": { "stars": 120, "habitable": 30, "seed": 77, "rivals": true, "species": "solarsim:robotic" },
+  "start": {
+    "resources": { "solarsim:credits": 4000 },
+    "techs": ["solarsim:ion_drives"],
+    "worlds": [{ "jumps": 1, "population": 40, "mine": 1, "spaceport": true }],
+    "warships": 7
+  },
+  "rules": {
+    "modifiers": { "SCIENCE_RATE_MULT": 0.5 },
+    "off": ["market", "ascension"],
+    "lockedTechs": [],
+    "only": ["mymod:raid_every_month"],
+    "overrides": true
+  },
+  "victory": [{ "type": "day", "amount": 365 }],
+  "defeat": [{ "type": "home_lost" }, { "type": "bankrupt" }]
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>name</code>, <code>description</code></td><td>Up to 40 and 400 characters.</td></tr>
+    <tr><td><code>setup</code></td><td><code>stars</code> (50 to 2000), <code>habitable</code> and <code>hazards</code> (percent), <code>shape</code>, <code>lanes</code>, <code>seed</code>, <code>rivals</code>, <code>reveal</code>, <code>species</code>. The player can't change what is set here.</td></tr>
+    <tr><td><code>start.resources</code></td><td>Sets these stocks. The others stay as usual.</td></tr>
+    <tr><td><code>start.techs</code></td><td>Known from the start.</td></tr>
+    <tr><td><code>start.worlds</code></td><td>Colonies on top of the homeworld, each on the nearest free world the species can live on, at least <code>jumps</code> from home. If no world fits, that one is left out.</td></tr>
+    <tr><td><code>rules.modifiers</code></td><td><a href="#simulation"><code>ModifierKey</code></a> multipliers, 0.01 to 100.</td></tr>
+    <tr><td><code>rules.off</code></td><td>Any of <code>war</code>, <code>demands</code>, <code>pirates</code>, <code>hazards</code>, <code>market</code>, <code>ascension</code>.</td></tr>
+    <tr><td><code>rules.lockedTechs</code></td><td>Technologies that can't be researched.</td></tr>
+    <tr><td><code>rules.only</code></td><td>Your <a href="#declarative-rules">rules</a> that run in this mode and nowhere else.</td></tr>
+    <tr><td><code>rules.overrides</code></td><td>Choosing the mode also allows your mod's <a href="#registry-overrides">overrides</a> and replaced calculations. The player is told. This is how a total conversion changes the game's own content.</td></tr>
+    <tr><td><code>victory</code></td><td>All of these have to be met. Leave it out to win with the Ascension Gate.</td></tr>
+    <tr><td><code>defeat</code></td><td>Any one of these loses the game. The player can go on, but can't win any more.</td></tr>
+  </tbody>
+</table>
+<p>Conditions are <code>day</code>, <code>population</code> (millions), <code>systems</code>, <code>worlds</code>, <code>warships</code>, <code>resource</code> and <code>tech</code> (both with a <code>target</code>), <code>ascension</code>, <code>rivals_gone</code>, <code>home_lost</code> and <code>bankrupt</code>. The first six take an <code>amount</code>; the others don't.</p>
+<p>A file with an unknown field or a number out of range isn't loaded. IDs without a namespace get your mod's, so write <code>solarsim:credits</code> for the game's own.</p>
+<h3>On a dedicated server</h3>
+<p>Set the mode for a new co-op galaxy in <code>settings.yml</code>. The server doesn't start if none of its mods has that mode.</p>
+<pre><code>server:
+  game_mode: coop
+galaxy:
+  scenario: "mymod:last_stand"</code></pre>
+<h3>From Java</h3>
+<p><code>galaxy.gameMode()</code> tells you which mode is played, and <code>GameModeEndedEvent</code> when it is won or lost. If the mod is off, the galaxy plays by the usual rules.</p>`,
   },
   {
     id: "registry-overrides",

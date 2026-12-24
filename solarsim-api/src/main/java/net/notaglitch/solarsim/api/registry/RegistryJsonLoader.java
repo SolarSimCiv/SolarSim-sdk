@@ -187,6 +187,98 @@ public final class RegistryJsonLoader {
         return new RuleDef(id, name, trigger, condition, actions);
     }
 
+    /** One game mode from {@code data/gamemodes/*.json}. Names what is wrong rather than leaving anything out. */
+    public static GameModeDef parseGameMode(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "description", "setup", "start", "rules", "victory", "defeat");
+        ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
+        Map<String, Object> s = part(o, "setup"), b = part(o, "start"), r = part(o, "rules");
+        only(s, "stars", "habitable", "shape", "lanes", "hazards", "seed", "rivals", "reveal", "species");
+        only(b, "resources", "techs", "worlds", "warships");
+        only(r, "modifiers", "off", "lockedTechs", "only", "overrides");
+        String species = ModJson.getString(s, "species", null);
+        GameModeDef.Setup setup = new GameModeDef.Setup(whole(s, "stars"), whole(s, "habitable"), whole(s, "shape"), whole(s, "lanes"),
+                whole(s, "hazards"), s.containsKey("seed") ? (long) number(s.get("seed"), "seed") : null, flag(s, "rivals"), flag(s, "reveal"),
+                species == null ? null : ModId.parseWithDefaultNamespace(species, "solarsim"));
+        Map<ModId, Double> resources = new java.util.LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : part(b, "resources").entrySet())
+            resources.put(ModId.parseWithDefaultNamespace(e.getKey(), defaultNamespace), number(e.getValue(), e.getKey()));
+        List<GameModeDef.World> worlds = new ArrayList<>();
+        for (Object w : list(b, "worlds")) {
+            Map<String, Object> m = object(w, "worlds");
+            only(m, "jumps", "population", "mine", "farm", "spaceport");
+            worlds.add(new GameModeDef.World((int) number(m.getOrDefault("jumps", 0), "jumps"), number(m.getOrDefault("population", 0), "population"),
+                    (int) number(m.getOrDefault("mine", 0), "mine"), (int) number(m.getOrDefault("farm", 0), "farm"),
+                    Boolean.TRUE.equals(flag(m, "spaceport"))));
+        }
+        GameModeDef.Start start = new GameModeDef.Start(resources, ids(b, "techs", defaultNamespace), worlds,
+                b.containsKey("warships") ? number(b.get("warships"), "warships") : 0);
+        Map<String, Double> modifiers = new java.util.LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : part(r, "modifiers").entrySet())
+            modifiers.put(e.getKey().trim().toUpperCase(java.util.Locale.ROOT), number(e.getValue(), e.getKey()));
+        java.util.Set<String> off = new java.util.LinkedHashSet<>();
+        for (Object x : list(r, "off")) off.add(text(x, "off"));
+        GameModeDef.Rules rules = new GameModeDef.Rules(modifiers, off, ids(r, "lockedTechs", defaultNamespace), ids(r, "only", defaultNamespace),
+                Boolean.TRUE.equals(flag(r, "overrides")));
+        return new GameModeDef(id, ModJson.getString(o, "name", id.path()), ModJson.getString(o, "description", ""), setup, start, rules,
+                conditions(o, "victory", defaultNamespace), conditions(o, "defeat", defaultNamespace));
+    }
+
+    private static List<GameModeDef.Condition> conditions(Map<String, Object> o, String key, String namespace) {
+        List<GameModeDef.Condition> out = new ArrayList<>();
+        for (Object x : list(o, key)) {
+            Map<String, Object> m = object(x, key);
+            only(m, "type", "amount", "target");
+            String target = ModJson.getString(m, "target", null);
+            out.add(new GameModeDef.Condition(text(m.get("type"), "type"), m.containsKey("amount") ? number(m.get("amount"), "amount") : 0,
+                    target == null ? null : ModId.parseWithDefaultNamespace(target, namespace)));
+        }
+        return out;
+    }
+
+    private static void only(Map<String, Object> o, String... known) {
+        for (String k : o.keySet()) if (!java.util.Arrays.asList(known).contains(k)) throw new IllegalArgumentException("Unknown field " + k);
+    }
+    private static Map<String, Object> part(Map<String, Object> o, String key) { return o.containsKey(key) ? object(o.get(key), key) : Map.of(); }
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> object(Object x, String key) {
+        if (!(x instanceof Map<?, ?>)) throw new IllegalArgumentException(key + " must be an object");
+        return (Map<String, Object>) x;
+    }
+    private static List<?> list(Map<String, Object> o, String key) {
+        Object x = o.get(key);
+        if (x == null) return List.of();
+        if (!(x instanceof List<?> l)) throw new IllegalArgumentException(key + " must be a list");
+        return l;
+    }
+    private static double number(Object x, String key) {
+        if (!(x instanceof Number n) || !Double.isFinite(n.doubleValue())) throw new IllegalArgumentException(key + " must be a number");
+        return n.doubleValue();
+    }
+    private static String text(Object x, String key) {
+        if (!(x instanceof String s) || s.isBlank()) throw new IllegalArgumentException(key + " must be text");
+        return s.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+    private static Integer whole(Map<String, Object> o, String key) {
+        if (!o.containsKey(key)) return null;
+        double d = number(o.get(key), key);
+        if (d != Math.rint(d) || Math.abs(d) > 1e9) throw new IllegalArgumentException(key + " must be a whole number");
+        return (int) d;
+    }
+    private static Boolean flag(Map<String, Object> o, String key) {
+        Object x = o.get(key);
+        if (x != null && !(x instanceof Boolean)) throw new IllegalArgumentException(key + " must be true or false");
+        return (Boolean) x;
+    }
+    private static List<ModId> ids(Map<String, Object> o, String key, String namespace) {
+        List<ModId> out = new ArrayList<>();
+        for (Object x : list(o, key)) {
+            if (!(x instanceof String s)) throw new IllegalArgumentException(key + " must be a list of ids");
+            out.add(ModId.parseWithDefaultNamespace(s, namespace));
+        }
+        return out;
+    }
+
     public static int parseColor(String hex, int fallback) {
         if (hex == null || hex.isBlank()) return fallback;
         String clean = hex.trim();

@@ -295,4 +295,66 @@ public final class SimulationEvents {
             this.hazardType = hazardType;
         }
     }
+
+    /**
+     * The player is about to build or improve something on a world. Cancelling prevents it and costs nothing.
+     * Ids as in {@code ColonyHandle.buildingLevel}. What a drop pod carries was decided at launch, so it isn't asked again.
+     */
+    public static final class ConstructionStartEvent extends CancellableEvent {
+        public final EmpireHandle empire;
+        public final ColonyHandle colony;
+        public final ModId buildingId;
+        /** the level it will have */
+        public final int level;
+        public ConstructionStartEvent(EmpireHandle empire, ColonyHandle colony, ModId buildingId, int level) {
+            this.empire = empire;
+            this.colony = colony;
+            this.buildingId = buildingId;
+            this.level = level;
+        }
+    }
+
+    /** The player is about to trade. Cancelling prevents it. */
+    public static final class TradeEvent extends CancellableEvent {
+        public final EmpireHandle empire;
+        /** {@code market}, or the merchant's name */
+        public final String partner;
+        public final ModId resourceId;
+        public final boolean buying;
+        public final double amount;
+        public final double credits;
+        public TradeEvent(EmpireHandle empire, String partner, ModId resourceId, boolean buying, double amount, double credits) {
+            this.empire = empire;
+            this.partner = partner;
+            this.resourceId = resourceId;
+            this.buying = buying;
+            this.amount = amount;
+            this.credits = credits;
+        }
+    }
+
+    /** The player is about to sign a treaty with another civilization, whoever proposed it. Cancelling prevents it and costs nothing. */
+    public static final class TreatySigningEvent extends CancellableEvent {
+        public final EmpireHandle empire;
+        public final net.notaglitch.solarsim.api.sim.RivalHandle partner;
+        public final net.notaglitch.solarsim.api.sim.RivalHandle.Treaty treaty;
+        public TreatySigningEvent(EmpireHandle empire, net.notaglitch.solarsim.api.sim.RivalHandle partner,
+                                  net.notaglitch.solarsim.api.sim.RivalHandle.Treaty treaty) {
+            this.empire = empire;
+            this.partner = partner;
+            this.treaty = treaty;
+        }
+    }
+
+    /** The galaxy's game mode has been won or lost. */
+    public static final class GameModeEndedEvent extends Event {
+        public final EmpireHandle empire;
+        public final ModId gameModeId;
+        public final boolean won;
+        public GameModeEndedEvent(EmpireHandle empire, ModId gameModeId, boolean won) {
+            this.empire = empire;
+            this.gameModeId = gameModeId;
+            this.won = won;
+        }
+    }
 }

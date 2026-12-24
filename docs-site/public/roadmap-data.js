@@ -28,10 +28,13 @@ export const next = {
   game: "0.8.8c8.7-snapshot3",
   docs: "/#next-snapshot",
   highlights: [
-    "Java mods receive all 23 simulation events, and can stop eight kinds of action before they happen.",
+    "Mods can add game modes: their own galaxy, start, rules, and ways to win or lose.",
+    "Java mods receive all 27 simulation events, and can stop 11 kinds of action before they happen.",
     "Rivals make demands of the player. Mods can stop them, see the answers, and change how often they come and what refusing or stalling costs.",
-    "Java mods can read and change the open galaxy, its empire, colonies and craft.",
-    "Mods can replace research speed, upkeep, launch fuel, war combat and peace talks, once the owner allows it.",
+    "Java mods can read and change the open galaxy, its empire, colonies, craft, economy and rivals.",
+    "Java mods can plan work by galaxy day, add forces to star systems, and move craft.",
+    "Mods can replace 16 of the game's calculations, from research and combat to orbits, prices and winning, once the owner allows it.",
+    "A mod's saved data is upgraded when the mod changes its format, and server owners can replay a galaxy to check that it plays the same.",
     "In co-op, the host applies its mods' rules to every player, including those on consoles and Apple devices.",
     "Players who join a co-op game share all of the civilization, including warships and launch orders."
   ]
@@ -71,12 +74,12 @@ export const milestones = [
     ["mostly", "Validate rendering and asset formats on each supported client. Confirmed working on the main platforms: desktop, Android, Mac, iPhone, iPad and Apple TV. Real game consoles remain."]
   ] },
   { id: "simulation", title: "Simulation and game modes", short: "Simulation", tasks: [
-    ["verified", "Expand existing simulation events and handles into cancellable, replaceable system contracts. All 23 simulation events are sent, eight can be cancelled, handles read and change the open galaxy, and approved mods can replace five of the game's calculations. Rivals' new demands can be stopped, watched and tuned. In co-op, the host's mods have the last word."],
-    ["planned", "Expose deterministic simulation scheduling, physics, movement and orbital systems."],
-    ["planned", "Expose colonies, buildings, population, economy, logistics and trade systems."],
-    ["planned", "Expose combat, diplomacy, alliances, research, victory and progression."],
-    ["planned", "Support custom game modes, scenarios, rulesets and total conversions."],
-    ["partial", "Support custom persistent state, version migration, replay and deterministic tests. Declarative mod state persists in the snapshot; host-run migrations and replay remain. For snapshot3, Java mods can also store their own data in the galaxy."]
+    ["verified", "Expand existing simulation events and handles into cancellable, replaceable system contracts. All 27 simulation events are sent, 11 can be cancelled, handles read and change the open galaxy, and approved mods can replace 16 of the game's calculations. Rivals' new demands can be stopped, watched and tuned. In co-op, the host's mods have the last word."],
+    ["verified", "Expose deterministic simulation scheduling, physics, movement and orbital systems. Java mods can plan work by galaxy day, draw random numbers that repeat from the same save, add pulls and drag to star systems, read motion and orbits, push craft, and replace how fast everything orbits and travels."],
+    ["verified", "Expose colonies, buildings, population, economy, logistics and trade systems. Java mods can read and change them, stop construction and trades, and replace capacity, growth, output, prices and pact income. In co-op, the host doesn't yet check other players' construction and trades with its mods."],
+    ["verified", "Expose combat, diplomacy, alliances, research, victory and progression. Java mods can read and change rivals, treaties, wars and research, stop treaties, and replace attitudes, who takes sides in a war, research time and winning. The game has no formal alliances, so there are none to change."],
+    ["verified", "Support custom game modes, scenarios, rulesets and total conversions. A mod's data can set how a galaxy is made, how it starts, its rules, and how it is won or lost. Players choose a mode in New Galaxy, and co-op servers in their settings. Not available in Versus."],
+    ["verified", "Support custom persistent state, version migration, replay and deterministic tests. Java mods keep data in the galaxy, and the game upgrades it when a mod changes its format. The dedicated server can record a galaxy, play it again and report the first day that differs. Recordings contain commands, not what players do on screen."]
   ] },
   { id: "world-ai", title: "World generation and NPC AI", short: "World / AI", tasks: [
     ["planned", "Expose galaxy, star system, planet and resource generation hooks."],

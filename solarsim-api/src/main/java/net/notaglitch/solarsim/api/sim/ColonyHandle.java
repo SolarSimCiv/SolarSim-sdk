@@ -20,4 +20,27 @@ public interface ColonyHandle {
     Map<ModId, Double> customDailyRates();
     /** What this colony adds to (or takes from) the empire's stock every day while this mod is on. 0 removes it. */
     void setCustomDailyRate(ModId resourceId, double rate);
+
+    /** Whether people live here; a mine alone has none. */
+    default boolean isSettled() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Whether it shares the empire's stock. One that doesn't lives off its own. */
+    default boolean isSupplied() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Its own stock of one of the game's goods while it isn't supplied. */
+    default double localStock(ModId resourceId) { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** What it made less what it used of one of the game's resources, a day, when last worked out. */
+    default double dailyNet(ModId resourceId) { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** 0 to 1 */
+    default double pollution() { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /**
+     * The level of a building: {@code solarsim:mine}, {@code solarsim:farm}, {@code solarsim:spaceport},
+     * {@code solarsim:telescope}, {@code solarsim:dockyard}, or one a mod added. 0 is none.
+     */
+    default int buildingLevel(ModId buildingId) { throw new UnsupportedOperationException("Needs a newer game"); }
+    /**
+     * Sets it without charging anything, from 0 to {@link #maxBuildingLevel}. Dockyards can only be read.
+     * Farms, spaceports and mods' buildings need a settled world.
+     */
+    default void setBuildingLevel(ModId buildingId, int level) { throw new UnsupportedOperationException("Needs a newer game"); }
+    default int maxBuildingLevel(ModId buildingId) { throw new UnsupportedOperationException("Needs a newer game"); }
 }
