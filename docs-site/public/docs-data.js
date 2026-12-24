@@ -370,7 +370,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
   </tbody>
 </table>
 <h3><code>SimulationEvents</code> (21 Events)</h3>
-<p>Not sent in published versions; in development for snapshot4. A cancellable event comes before the thing happens, the others after. Listeners of equal priority run in order of mod id. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</p>
+<p>Not sent in published versions; in development for snapshot3. A cancellable event comes before the thing happens, the others after. Listeners of equal priority run in order of mod id. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</p>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields</th></tr></thead>
   <tbody>
@@ -419,7 +419,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     title: "Simulation Handles & Replaceable Systems",
     summary: "Read and change the open galaxy, stop things before they happen, and replace the game's own calculations.",
     body: `
-<div class="callout"><strong>In development for <code>0.8.8c8.7-snapshot4</code>.</strong> In published versions <code>ctx.simulation()</code> doesn't exist, the galaxy and empire handles are empty, and none of the <code>SimulationEvents</code> are sent. Java mods run on Android, desktop and dedicated servers; consoles and Apple devices only run data mods.</div>
+<div class="callout"><strong>In development for <code>0.8.8c8.7-snapshot3</code>.</strong> In published versions <code>ctx.simulation()</code> doesn't exist, the galaxy and empire handles are empty, and none of the <code>SimulationEvents</code> are sent. Java mods run on Android, desktop and dedicated servers; consoles and Apple devices only run data mods.</div>
 <h3>The open galaxy</h3>
 <pre><code>SimulationHandle sim = ctx.simulation().orElseThrow();
 ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
