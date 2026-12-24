@@ -87,14 +87,19 @@ export const DOC_SECTIONS = [
 <tr><td>Replays</td><td>The dedicated server records a galaxy and plays it again to check that it comes out the same.</td><td><a href="#simulation-systems">Replays</a></td></tr>
 <tr><td>Replacing calculations</td><td>Sixteen of them, from research, upkeep and combat to orbits, colony growth, prices, attitudes and winning. The galaxy's owner or the server's operator allows each one first.</td><td><a href="#simulation-systems">Replaceable systems</a></td></tr>
 <tr><td>Rivals' demands</td><td>Rivals now ask the player for free passage, supplies or room for settlers. Mods can stop a demand, see how it was answered, and propose how often they come, how long there is to answer, and what refusing or stalling costs.</td><td><a href="#registry-overrides">Overrides</a></td></tr>
-<tr><td>Co-op rules</td><td>The host checks every player's actions with its mods, so your rules also hold for console and Apple players, who can't run Java.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Co-op rules</td><td>The host checks every player's actions with its mods, so your rules also hold for console and Apple players, who can't run Java. That now includes buildings, trades and treaties.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Versus rules</td><td>The host's mods can refuse research, launches, construction, trades, treaties, wars and peace of every player. The player's last step is undone and they see the reason.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Packets, players and server events</td><td>They now work the same in single player, in a game one of the players hosts, and on a dedicated server.</td><td><a href="#server-api">Server API</a></td></tr>
+<tr><td>Mods that need other mods</td><td>Each starts after those it needs. If one is missing or the wrong version, the mod stays off and the Mods list says why.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Safer downloads</td><td>Players get only the mods they agreed to, checked by size and SHA-256, a few pieces at a time. Exact copies they already have are used instead.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Kicks and bans</td><td>Servers and hosting players can use <code>/kick</code>, <code>/ban</code>, <code>/unban</code> and <code>/bans</code>. Bans outlast a restart.</td><td><a href="#server-api">Server API</a></td></tr>
+<tr><td>Limits for server owners</td><td>Block mods, take permissions away from them, choose who may use their commands, and limit their packets, tasks and time.</td><td><a href="#server-amp">Settings</a></td></tr>
 </tbody></table>
 <h3>Limits</h3>
 <ul>
   <li>Events, handles and replaced calculations need Java, so they work on Android, desktop and dedicated servers. Consoles and Apple devices run a mod's data only, which includes game modes and the settings for rivals' demands.</li>
-  <li>Mods have no say in Versus: no simulation events are sent and the handles are empty. Approved data overrides still apply there.</li>
+  <li>In Versus, mods can refuse what a player starts, and the host's mods can read each player's empire. They can't change the simulation there or replace calculations, and players' own copies aren't asked. Approved data overrides still apply.</li>
   <li>Physics means the speed of the orbits, and forces on craft in free flight. Gravity between bodies can't be replaced. The game has no formal alliances; mods can change treaties and who takes sides in a war.</li>
-  <li>In co-op, construction, trades and treaties are only asked about on the acting player's own device, so console and Apple players aren't stopped there.</li>
   <li>In co-op, a replaced launch fuel or peace talks calculation doesn't reach console and Apple players' own devices: those use the game's answer.</li>
   <li>Snapshot3 and snapshot2 players can't join each other's games (protocol 81 and 80). Snapshot2 galaxies open in snapshot3.</li>
 </ul>
@@ -575,6 +580,14 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
     String msg = new String(bytes, StandardCharsets.UTF_8);
     ctx.logger().info("Packet on " + ch + ": " + msg);
 });</code></pre>
+<p><em>From <code>0.8.8c8.7-snapshot3</code>, not released yet:</em></p>
+<ul>
+  <li><strong>The same code everywhere.</strong> In single player, and for a player who hosts, packets stay in the game and arrive on the next tick. The sender is then the player with seat 0.</li>
+  <li><strong>Channels are your own.</strong> A channel's namespace must be your mod's id. A mod can have 64.</li>
+  <li><strong>Wait for the player.</strong> Packets to a player are dropped until their game has your mod. Send the first one from <code>ServerEvents.PlayerReadyEvent</code>, not from <code>PlayerJoinEvent</code>.</li>
+  <li><strong>There are limits.</strong> By default the mods of one player may send 40 packets and 512 KB a second together, with short bursts above that. More is dropped, and so are packets that a slow connection can't take. Don't rely on every packet arriving.</li>
+  <li><strong>Don't trust the sender's data.</strong> <code>sender</code> is who really sent it, but the bytes come from their device. Check them.</li>
+</ul>
 <h3><code>ModScheduler</code> (Replaces <code>Thread</code> / <code>Timer</code> / <code>Executors</code>)</h3>
 <p>All scheduled tasks are automatically cancelled when a mod disables, unloads, or a multiplayer session ends.</p>
 <ul>
@@ -582,7 +595,8 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
   <li><code>ScheduledTask runRepeating(long initialDelayTicks, long periodTicks, Runnable task)</code></li>
   <li><code>ScheduledTask runAsync(Runnable task)</code></li>
   <li><code>ScheduledTask</code>: <code>cancel()</code>, <code>isCancelled()</code></li>
-</ul>`,
+</ul>
+<p>There are 60 ticks a second. From <code>0.8.8c8.7-snapshot3</code>, a mod can have 1024 tasks waiting, or as many as the server's owner allows; one more throws an <code>IllegalStateException</code>.</p>`,
   },
   {
     id: "simulation",
@@ -638,8 +652,26 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
     body: `
 <h3><code>ServerHandle</code></h3>
 <p><code>serverName()</code>, <code>gameMode()</code>, <code>maxPlayers()</code>, <code>players()</code>, <code>findPlayer(nameOrAccountId)</code>, <code>broadcast(msg)</code>, <code>kick(player, reason)</code>, <code>ban(accountIdOrName, reason)</code>, <code>isOperator(player)</code>, <code>speedIndex()</code>, <code>setSpeedIndex(0..6)</code>, <code>isPaused()</code>, <code>setPaused(paused)</code>, <code>galaxy()</code>, <code>triggerSave()</code>, <code>http()</code></p>
+<p><em>From <code>0.8.8c8.7-snapshot3</code>, not released yet:</em> <code>unban(accountIdOrName)</code>, <code>bans()</code>, <code>isDedicated()</code>, <code>allows(permission)</code>. The handle is there on a dedicated server and while a player hosts a game for others. Someone who joined, or plays alone, has none.</p>
+<ul>
+  <li><strong>Bans</strong> are by account for players who are signed in, and otherwise by device or name. They stay after a restart.</li>
+  <li><strong>The hosting player</strong> has seat 0, is an operator and can't be kicked.</li>
+  <li><strong>Permissions:</strong> <code>ServerPermission</code> has <code>PLAYERS</code>, <code>TIME</code>, <code>CHAT</code>, <code>PACKETS</code>, <code>COMMANDS</code>, <code>SAVE</code> and <code>HTTP</code>. All are allowed unless the server's owner says otherwise. A call that isn't allowed does nothing, so ask <code>allows(...)</code> if it matters.</li>
+  <li>Use players and the server on the game's thread, not from <code>runAsync</code>.</li>
+</ul>
 <h3><code>PlayerHandle</code></h3>
 <p><code>seatId()</code>, <code>accountId()</code>, <code>displayName()</code>, <code>isOperator()</code>, <code>empire()</code>, <code>sendMessage(msg)</code>, <code>sendToast(msg)</code>, <code>sendPacket(channel, payload)</code>, <code>kick(reason)</code></p>
+<p>From snapshot3 also <code>isReady()</code> (their game has your mod) and <code>isConnected()</code>. <code>accountId()</code> is <code>offline:</code> and the name on servers that keep their own accounts, and empty for players without one. In Versus, <code>empire()</code> is that player's own, to read only.</p>
+<h3>Server events</h3>
+<p><em>These are all sent from <code>0.8.8c8.7-snapshot3</code>, to the mods of whoever hosts:</em></p>
+<table><thead><tr><th>Event</th><th>When</th></tr></thead><tbody>
+<tr><td><code>ServerStartingEvent</code>, <code>ServerStartedEvent</code>, <code>ServerStoppingEvent</code></td><td>Before players can join, once they can, and before the last save.</td></tr>
+<tr><td><code>PlayerPreJoinEvent</code></td><td>Someone wants in. <code>deny(reason)</code> turns them away with that reason.</td></tr>
+<tr><td><code>PlayerJoinEvent</code>, <code>PlayerReadyEvent</code>, <code>PlayerLeaveEvent</code></td><td>They are in, their game has the mods, and they have gone, with the reason.</td></tr>
+<tr><td><code>ChatMessageEvent</code></td><td>Change it with <code>setMessage(text)</code> or cancel it. The sender is told what was sent instead, or the reason.</td></tr>
+<tr><td><code>PrivateMessageEvent</code></td><td>The same for private messages on dedicated servers.</td></tr>
+<tr><td><code>CommandExecuteEvent</code></td><td>Any command a player types. Cancel it with a reason.</td></tr>
+</tbody></table>
 <h3><code>CommandRegistry</code> &amp; <code>CommandContext</code></h3>
 <pre><code>ctx.commands().register("motd", "Show/set MOTD", "/motd [text]", false, cmd -&gt; {
     if (!cmd.args().isEmpty() &amp;&amp; cmd.isOperator()) {
@@ -652,6 +684,7 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
 ctx.commands().registerOperator("gift", "Grant credits", "/gift &lt;amount&gt;", cmd -&gt; { ... });
 ctx.commands().unregister("motd");</code></pre>
 <p><code>CommandContext</code> methods: <code>sender()</code>, <code>isOperator()</code>, <code>commandName()</code>, <code>args()</code>, <code>rawInput()</code>, <code>reply(msg)</code>, <code>error(msg)</code>, <code>server()</code>.</p>
+<p>From snapshot3, every command also works as <code>/modid:name</code>. If two mods have the same command, the short name goes to the one that started first. The game's own commands, such as <code>/players</code> and <code>/kick</code>, come before those of mods.</p>
 <p>You can also annotate metadata methods with <code>@Command(name, description, usage, operatorOnly)</code>.</p>
 <h3>Admin-Gated <code>ModHttpClient</code> (Dedicated Servers Only)</h3>
 <p>Outbound HTTP is <strong>completely disabled on clients</strong> and disabled by default on servers. Server admins opt in per host via <code>settings.yml</code>:</p>
@@ -1344,7 +1377,15 @@ mods override revoke &lt;category|target&gt;</code></pre>
     </ol>
   </li>
   <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot2</code> (<code>Net.PROTO = 80</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions yet. The host sends mod resources, research, events and approved overrides to clients.</li>
-  <li><strong>Mod rules in co-op (coming in snapshot3):</strong> what a player does is checked by that player's own copy of the mod and again by the host's, which has the last word. If the host's copy says no, the action is undone, its cost is returned and the player sees the reason. In Versus, mods have no say in the simulation.</li>
+  <li><strong>Who decides (coming in snapshot3):</strong> the host. In co-op, a player's own copy of the mod is asked first and the host's copy has the last word. In Versus only the host's copy is asked, also about the hosting player. If it says no, the action is undone, its cost is returned and the player sees the reason. It is asked about research, launches, construction, trades, treaties, war and peace. Everything else a mod does on a player's device is for show: it can draw, play sounds and send packets, but not change the shared galaxy.</li>
+  <li><strong>Same mods for everyone (coming in snapshot3):</strong>
+    <ul>
+      <li>The host lists its mods in the order they start: each after those it needs, otherwise by id. Every player starts them in that order.</li>
+      <li>An exact copy the player already has is used; the rest is downloaded. Nothing starts before all of it has arrived and been checked.</li>
+      <li>The player's own universal mods, and other versions of the host's, are off during the game. Mods from the host stop when they leave.</li>
+      <li>A player can't join if a mod isn't made for their device, is too big for it, or the server doesn't send it and they don't have that version. They are told which one.</li>
+    </ul>
+  </li>
   <li><strong>What joined players share (coming in snapshot3):</strong> everything the civilization has now reaches every player, including warships, launch orders, hazard charts and rigs, and overcrowding. Until then, the host's mod can change these but joined players may not see it.</li>
   <li><strong>Per-Save Mod Picker (Hytale-style):</strong> Each save slot records its own enabled mod IDs in <code>mods.slot.&lt;id&gt;</code> and custom state in <code>civ.mods.&lt;id&gt;</code>.</li>
   <li><strong>In-Game Mods Manager:</strong> Supports Desktop file picker, Android SAF <code>.ssmod</code>/<code>.jar</code> import, and Browse Online (filtered automatically to the current platform via <code>mods.solarsim.fun</code>).</li>
@@ -1398,11 +1439,19 @@ mods override revoke &lt;category|target&gt;</code></pre>
 <h3>Dedicated Server <code>settings.yml</code></h3>
 <pre><code>mods:
   enabled: true
-  dir: ""                  # optional custom path (defaults to &lt;data&gt;/mods)
-  push_client_mods: true   # offer UNIVERSAL mods to joining 0.8.8c8.6+ clients
-  max_push_mb: 32
-  allowed_http_hosts: ""   # comma-separated HTTPS host whitelist for server.http()
-  trusted_mods: ""         # comma-separated id=sha256 pins for local server-only mods</code></pre>
+  push_client_mods: true   # send players the UNIVERSAL mods they don't have
+  max_push_mb: 32          # all mods sent to one player together
+  allowed_http_hosts: ""   # hosts for server.http(), with commas between
+  trusted_mods: ""         # id=sha256 of mods that run even if the sandbox check refuses them
+
+  # from 0.8.8c8.7-snapshot3
+  blocked_mods: ""         # ids of mods that never start here
+  denied_permissions: ""   # such as some_mod:players, *:http
+  command_access: ""       # such as gift=operator, some_mod:motd=nobody
+  max_packets_per_second: 40       # from the mods of one player
+  max_packet_kb_per_second: 512
+  max_tasks: 1024          # scheduled tasks one mod can have waiting
+  max_tick_ms: 0           # stop a mod that takes longer of each tick; 0 = no limit</code></pre>
 <h3>CLI &amp; Live Console Commands (AMP &amp; Server Panel)</h3>
 <pre><code>java -jar SolarSimServer.jar mods list
 java -jar SolarSimServer.jar mods search antimatter
@@ -1413,6 +1462,12 @@ java -jar SolarSimServer.jar mods sync antimatter_frontier,example_server_admin
 # Live inside the running server console:
 mods list
 mods reload
+
+# 0.8.8c8.7-snapshot3 and later:
+kick &lt;id or name&gt; [reason]
+ban &lt;id or name&gt; [reason]
+unban &lt;name&gt;
+bans
 
 # 0.8.8c8.7-snapshot1 and later:
 mods override list
