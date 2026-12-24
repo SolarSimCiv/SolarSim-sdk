@@ -20,7 +20,7 @@ export const snapshot = {
   ],
   limits: [
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
-    "Interface and asset features are tested on desktop. Real phones, consoles, Apple devices and VR headsets are still to be tested."
+    "Asset features are confirmed on desktop, Android, Mac, iPhone, iPad and Apple TV, but not yet on real consoles. Interface features are tested on desktop only."
   ]
 };
 export const milestones = [
