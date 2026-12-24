@@ -342,8 +342,8 @@ solarsim {
   {
     id: "events",
     group: "Core Java 17 API",
-    title: "Event System (All 39 Events)",
-    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 21 SimulationEvents, and 8 ClientEvents.",
+    title: "Event System (All 41 Events)",
+    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 23 SimulationEvents, and 8 ClientEvents.",
     body: `
 <h3><code>EventBus</code> &amp; <code>EventPriority</code></h3>
 <p>Execution order runs from <code>LOWEST</code> &rarr; <code>LOW</code> &rarr; <code>NORMAL</code> &rarr; <code>HIGH</code> &rarr; <code>HIGHEST</code> &rarr; <code>MONITOR</code> (read-only observation). Every <code>subscribe(...)</code> returns an <code>AutoCloseable</code> handle for unsubscribing; all listeners are automatically removed on mod unload.</p>
@@ -369,7 +369,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>CommandExecuteEvent</code></td><td>Yes</td><td><code>PlayerHandle sender</code>, <code>String commandName</code>, <code>String rawInput</code></td></tr>
   </tbody>
 </table>
-<h3><code>SimulationEvents</code> (21 Events)</h3>
+<h3><code>SimulationEvents</code> (23 Events)</h3>
 <p>Not sent in published versions; in development for snapshot3. A cancellable event comes before the thing happens, the others after. Listeners of equal priority run in order of mod id. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</p>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields</th></tr></thead>
@@ -391,6 +391,8 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>WarDeclaredEvent</code></td><td>Yes</td><td><code>String aggressor</code>, <code>String target</code></td></tr>
     <tr><td><code>PeaceProposedEvent</code></td><td>Yes</td><td><code>String proposer</code>, <code>String target</code></td></tr>
     <tr><td><code>DiplomacyChangedEvent</code></td><td>No</td><td><code>String empireA</code>, <code>String empireB</code>, <code>String newState</code></td></tr>
+    <tr><td><code>RivalDemandEvent</code></td><td>Yes</td><td><code>String civilization</code>, <code>String target</code>, <code>String demand</code> (<code>passage</code>, <code>supply</code> or <code>settlers</code>, <code>int systemId</code>, <code>double amount</code>, <code>double daysToAnswer</code></td></tr>
+    <tr><td><code>RivalDemandAnsweredEvent</code></td><td>No</td><td><code>String civilization</code>, <code>String target</code>, <code>String demand</code>, <code>String answer</code> (<code>accepted</code>, <code>settled</code>, <code>embargoed</code> or <code>backed_down</code></td></tr>
     <tr><td><code>GoalCompletedEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>int goalIndex</code>, <code>String goalName</code></td></tr>
     <tr><td><code>AscensionVictoryEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>long day</code></td></tr>
     <tr><td><code>PirateRaidEvent</code></td><td>Yes</td><td><code>StarSystemHandle system</code>, <code>double severity</code></td></tr>
@@ -789,7 +791,10 @@ ctx.commands().unregister("motd");</code></pre>
 <tr><td><code>overrides/operation/</code></td><td>Same as above</td><td><code>creditsPerDay</code>, <code>foodPerDay</code>, <code>structuralsPerDay</code>, <code>volatilesPerDay</code>, <code>exoticsPerDay</code>, <code>sciencePerDay</code>, <code>upkeepPerLevel</code></td><td>0 to 1,000,000</td></tr>
 <tr><td><code>overrides/warship/</code></td><td><code>solarsim:warship</code></td><td><code>creditsCost</code>, <code>structuralsCost</code>, <code>volatilesCost</code> (before weapon choice)</td><td>0 to 1,000,000,000</td></tr>
 <tr><td><code>overrides/warship/</code></td><td><code>solarsim:warship</code></td><td><code>creditsPerDay</code>, <code>volatilesPerDay</code> (upkeep)</td><td>0 to 1,000,000</td></tr>
-<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>giftCredits</code>, <code>chartsCredits</code>, <code>instituteCredits</code>, <code>instituteStructurals</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>giftCredits</code>, <code>chartsCredits</code>, <code>instituteCredits</code>, <code>instituteStructurals</code>, <code>demandStallCredits</code></td><td>0 to 1,000,000,000</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandFrequency</code> (how often rivals make demands; 0 stops them)</td><td>0 to 100</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandDeadlineDays</code>, <code>demandEmbargoDays</code></td><td>1 to 3600</td></tr>
+<tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>demandStallDays</code></td><td>0 to 3600</td></tr>
 <tr><td><code>overrides/diplomacy/</code></td><td><code>solarsim:relations</code></td><td><code>instituteResearchBonus</code> (0.08 is 8%)</td><td>0 to 10</td></tr>
 <tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>growthPerDay</code></td><td>0 to 0.1</td></tr>
 <tr><td><code>overrides/npc/</code></td><td><code>solarsim:rivals</code></td><td><code>homePopulation</code>, <code>settlerPopulation</code> (millions)</td><td>1 to 1,000,000; 1 to 100,000</td></tr>
