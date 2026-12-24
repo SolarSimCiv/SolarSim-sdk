@@ -87,7 +87,7 @@ class SolarSimGradlePluginTest {
         assertTrue("Violations: ${inspection.violations()}", inspection.passed())
         assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
         assertTrue("Must contain Android classes.dex", inspection.hasDexBytecode())
-        assertEquals("0.8.8c8.7-snapshot2", inspection.manifest().minGameVersion())
+        assertEquals("0.8.8c8.7-snapshot4", inspection.manifest().minGameVersion())
         assertTrue(inspection.manifest().supportsAndroid() && inspection.manifest().supportsDesktop() && inspection.manifest().supportsServer())
         assertEquals(ModArchiveInspector.SignatureStatus.VALID_SIGNED, inspection.signatureStatus())
         assertEquals(kp.fingerprint(), inspection.signerFingerprint())
@@ -149,7 +149,7 @@ class SolarSimGradlePluginTest {
         assertTrue(inspection.manifest().supportsDesktop())
         assertFalse(inspection.manifest().supportsAndroid())
         assertFalse(inspection.manifest().supportsServer())
-        assertEquals("0.8.8c8.7-snapshot2", inspection.manifest().minGameVersion())
+        assertEquals("0.8.8c8.7-snapshot4", inspection.manifest().minGameVersion())
     }
 
     @Test

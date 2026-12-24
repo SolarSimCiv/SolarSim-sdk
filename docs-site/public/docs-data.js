@@ -523,6 +523,12 @@ java -jar SolarSimServer.jar replay check run.json</code></pre>
     <tr><td><code>WAR_STANCE</code></td><td><code>StanceInput</code></td><td>How another civilization takes your war, from -2 (embargo) over 0 (neutral) to 2 (aid)</td></tr>
     <tr><td><code>RESEARCH_TIME</code></td><td><code>ResearchInput</code></td><td>Work-days a technology takes, 0.1 to 1,000,000</td></tr>
     <tr><td><code>VICTORY</code></td><td><code>EmpireInput</code></td><td>Whether the game is won</td></tr>
+    <tr><td><code>RIVAL_EXPANSION</code> <em>(snapshot4)</em></td><td><code>ExpansionInput</code></td><td>Which of <code>choices</code> a rival settles, by its place in the list. The game's own is first, and -1 waits</td></tr>
+    <tr><td><code>RIVAL_GROWTH</code> <em>(snapshot4)</em></td><td><code>RivalColonyInput</code></td><td>How fast the people of a rival's world grow, 0 to 1 a day</td></tr>
+    <tr><td><code>RIVAL_PROGRESS</code> <em>(snapshot4)</em></td><td><code>RivalInput</code></td><td>How much a rival's technology age rises a day, 0 to 1</td></tr>
+    <tr><td><code>RIVAL_SHIPBUILDING</code> <em>(snapshot4)</em></td><td><code>RivalInput</code></td><td>Warships a rival at war builds a day, 0 to 1,000</td></tr>
+    <tr><td><code>RIVAL_WAR</code> <em>(snapshot4)</em></td><td><code>WarInput</code></td><td>Whether a rival attacks now. Counts only while it is <code>ready</code></td></tr>
+    <tr><td><code>RIVAL_OFFER</code> <em>(snapshot4)</em></td><td><code>RivalInput</code></td><td>What a rival proposes: <code>none</code>, <code>trade</code>, <code>cohabitation</code> or <code>passage</code></td></tr>
   </tbody>
 </table>
 <ul>
@@ -537,6 +543,9 @@ java -jar SolarSimServer.jar replay check run.json</code></pre>
   <li><code>RivalInput</code>: <code>empire</code>, <code>rival</code>, <code>day</code></li>
   <li><code>StanceInput</code>: <code>empire</code>, <code>judge</code>, <code>opponent</code>, <code>reason</code> (<code>none</code>, <code>crowding</code>, <code>reclaim</code>, <code>broken_treaty</code>, <code>attacked</code>, <code>blockade</code> or <code>defence</code>)</li>
   <li><code>ResearchInput</code>: <code>empire</code>, <code>techId</code></li>
+  <li><code>ExpansionInput</code>: <code>empire</code>, <code>rival</code>, <code>choices</code> (each with <code>systemId</code>, <code>body</code>, <code>worldType</code>, <code>capacity</code>, <code>jumps</code>, <code>worth</code>), <code>day</code></li>
+  <li><code>RivalColonyInput</code>: <code>empire</code>, <code>rival</code>, <code>colony</code>, <code>day</code></li>
+  <li><code>WarInput</code>: <code>empire</code>, <code>rival</code>, <code>ready</code>, <code>yourStrength</code>, <code>theirStrength</code>, <code>day</code></li>
 </ul>
 <p><code>sim.replaces(system)</code> tells you whether yours is the one in use in the open galaxy. <code>SimulationSystems.all()</code> lists them all.</p>
 <p>Answer from the input alone: the game may ask at any time, more than once, and on every player's machine. If your code throws, returns <code>null</code> or gives a number out of range, the game uses its own answer.</p>`,
@@ -595,6 +604,7 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
 <div class="callout"><strong>These handles are connected from <code>0.8.8c8.7-snapshot3</code></strong>. In older versions they are always empty. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a> for how to get them and what they do in co-op.</div>
 <h3><code>GalaxyHandle</code></h3>
 <p><code>name()</code>, <code>seed()</code>, <code>systemCount()</code>, <code>systems()</code>, <code>system(id)</code>, <code>findSystemByName(name)</code>, <code>metadata(key)</code>, <code>setMetadata(key, value)</code>, <code>rivals()</code>, <code>gameMode()</code>, <code>forceFields(systemId)</code>, <code>setForceField(field)</code>, <code>removeForceField(systemId, id)</code></p>
+<p>From snapshot4: <code>worldGen()</code>, <code>spawnCivilization(id)</code>, <code>quests()</code>, <code>startQuest(id)</code>, <code>setQuestStage(id, stage)</code></p>
 <h3><code>StarSystemHandle</code></h3>
 <p><code>id()</code>, <code>name()</code>, <code>setName(name)</code>, <code>x()</code>, <code>y()</code>, <code>starType()</code>, <code>isHazard()</code>, <code>isVisited()</code>, <code>setVisited(visited)</code>, <code>bodies()</code>, <code>hyperlaneNeighbors()</code></p>
 <h3><code>BodyHandle</code></h3>
@@ -604,7 +614,7 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
 <p>Economy: <code>dailyRate(id)</code>, <code>marketPrice(id)</code>, <code>setMarketPrice(id, price)</code> (held to a tenth to ten times the usual), <code>supplyLines()</code>, <code>cargoShips()</code>, <code>sendCargoShip(name, systemId)</code> (-1 keeps it home), <code>foundColony(systemId, bodyIndex, population)</code></p>
 <p>Progress: <code>research()</code>, <code>addResearchWork(days)</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>reputation()</code>, <code>setReputation(0..100)</code>, <code>completedGoals()</code>, <code>gateProgress()</code>, <code>declareVictory()</code></p>
 <h3><code>RivalHandle</code></h3>
-<p><code>id()</code>, <code>name()</code>, <code>speciesId()</code>, <code>met()</code>, <code>gone()</code>, <code>homeSystem()</code>, <code>population()</code>, <code>colonies()</code>, <code>techAge()</code>, <code>setTechAge(1..6)</code>, <code>attitude()</code>, <code>setAttitude(-100..100)</code>, <code>relation()</code>, <code>atWar()</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>weariness()</code>, <code>siege()</code>, <code>stance()</code>, <code>hasTreaty(treaty)</code>, <code>setTreaty(treaty, signed)</code>, <code>startWar(empireAttacks)</code>, <code>makePeace()</code></p>
+<p><code>id()</code>, <code>name()</code>, <code>speciesId()</code>, <code>met()</code>, <code>gone()</code>, <code>homeSystem()</code>, <code>population()</code>, <code>colonies()</code>, <code>techAge()</code>, <code>setTechAge(1..6)</code>, <code>attitude()</code>, <code>setAttitude(-100..100)</code>, <code>relation()</code>, <code>atWar()</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>weariness()</code>, <code>siege()</code>, <code>stance()</code>, <code>hasTreaty(treaty)</code>, <code>setTreaty(treaty, signed)</code>, <code>startWar(empireAttacks)</code>, <code>makePeace()</code>. From snapshot4: <code>role()</code>, <code>setRole(id)</code>, <code>civilizationId()</code></p>
 <p>Treaties are <code>TRADE</code>, <code>COHABITATION</code> and <code>PASSAGE</code>. <code>startWar</code> ends them, and returns false if there is nowhere to fight. These changes don't send the events that a player's own action does.</p>
 <h3><code>ColonyHandle</code></h3>
 <p><code>systemId()</code>, <code>bodyIndex()</code>, <code>bodyName()</code>, <code>population()</code>, <code>addPopulation(delta)</code>, <code>maxPopulation()</code>, <code>morale()</code>, <code>setMorale(morale)</code>, <code>customDailyRates()</code>, <code>setCustomDailyRate(resourceId, rate)</code>, <code>isSettled()</code>, <code>isSupplied()</code>, <code>localStock(id)</code>, <code>dailyNet(id)</code>, <code>pollution()</code>, <code>buildingLevel(id)</code>, <code>setBuildingLevel(id, level)</code>, <code>maxBuildingLevel(id)</code></p>
@@ -906,7 +916,7 @@ ctx.commands().unregister("motd");</code></pre>
   <thead><tr><th>Field</th><th>What it does</th></tr></thead>
   <tbody>
     <tr><td><code>name</code>, <code>description</code></td><td>Up to 40 and 400 characters.</td></tr>
-    <tr><td><code>setup</code></td><td><code>stars</code> (50 to 2000), <code>habitable</code> and <code>hazards</code> (percent), <code>shape</code>, <code>lanes</code>, <code>seed</code>, <code>rivals</code>, <code>reveal</code>, <code>species</code>. The player can't change what is set here.</td></tr>
+    <tr><td><code>setup</code></td><td><code>stars</code> (50 to 2000), <code>habitable</code> and <code>hazards</code> (percent), <code>shape</code>, <code>lanes</code>, <code>seed</code>, <code>rivals</code>, <code>reveal</code>, <code>species</code>, and from snapshot4 <code>worldgen</code>. The player can't change what is set here.</td></tr>
     <tr><td><code>start.resources</code></td><td>Sets these stocks. The others stay as usual.</td></tr>
     <tr><td><code>start.techs</code></td><td>Known from the start.</td></tr>
     <tr><td><code>start.worlds</code></td><td>Colonies on top of the homeworld, each on the nearest free world the species can live on, at least <code>jumps</code> from home. If no world fits, that one is left out.</td></tr>
@@ -929,6 +939,169 @@ galaxy:
   scenario: "mymod:last_stand"</code></pre>
 <h3>From Java</h3>
 <p><code>galaxy.gameMode()</code> tells you which mode is played, and <code>GameModeEndedEvent</code> when it is won or lost. If the mod is off, the galaxy plays by the usual rules.</p>`,
+  },
+  {
+    id: "registry-worldgen",
+    group: "Content Registries & JSON",
+    title: "World Generation (data/worldgen/*.json)",
+    summary: "Your own kinds of galaxy: which stars and worlds there are, what they yield, star systems made by hand, and Java code that shapes the map.",
+    body: `
+<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore this.</div>
+<p>Players choose it in the <strong>Generation</strong> row of New Galaxy, or a <a href="#registry-gamemodes">game mode</a> does with <code>setup.worldgen</code>. It needs no Java. A copy is saved with the galaxy and sent to everyone who joins, so the galaxy stays the same when your mod changes or is switched off, and consoles see the same map. It works in Versus too.</p>
+<h3><code>data/worldgen/frozen_reach.json</code></h3>
+<pre><code>{
+  "id": "mymod:frozen_reach",
+  "name": "Frozen Reach",
+  "description": "Dim stars and ice.",
+  "stars": { "red_dwarf": 3, "blue_giant": 0 },
+  "worlds": { "ice": 5, "lava": 0 },
+  "planets": { "min": 1, "max": 5 },
+  "moons": 0.5,
+  "resources": { "solarsim:volatiles": 2 },
+  "names": ["Hoarfrost", "Rime"],
+  "systems": [{
+    "name": "Cradle", "star": "sun_like", "where": "middle",
+    "worlds": ["rocky", { "type": "bio", "moons": 1 }, { "name": "Old Man", "type": "gas", "rings": true, "moons": 4 }]
+  }]
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>stars</code></td><td>How much likelier each kind is than usual, 0 to 100: <code>red_dwarf</code>, <code>orange_dwarf</code>, <code>sun_like</code>, <code>blue_giant</code>, <code>binary</code>, <code>white_dwarf</code>, <code>pulsar</code>, <code>black_hole</code>. 0 leaves it out. At least one of the first three or <code>binary</code> has to stay, for homeworlds.</td></tr>
+    <tr><td><code>worlds</code></td><td>The same for <code>rocky</code>, <code>desert</code>, <code>ocean</code>, <code>terran</code>, <code>ice</code>, <code>lava</code>, <code>toxic</code>, <code>gas</code> and <code>ice_giant</code>, where that type can form. <code>terran</code> worlds only form if you list them. Living worlds follow the player's Life setting.</td></tr>
+    <tr><td><code>planets</code></td><td>How many worlds a star gets, 0 to 12. A star without the room gets fewer.</td></tr>
+    <tr><td><code>moons</code></td><td>How many of the usual moons stay, 0 to 1.</td></tr>
+    <tr><td><code>resources</code></td><td>What every world yields, as a multiple of the usual, 0 to 10. Only the game's own six resources.</td></tr>
+    <tr><td><code>names</code></td><td>Up to 2,000 names for ordinary stars, used in random order.</td></tr>
+    <tr><td><code>systems</code></td><td>Up to 64 star systems made by hand. Each takes the place of an ordinary star, <code>where</code> it says: <code>anywhere</code>, <code>core</code>, <code>middle</code> or <code>rim</code>. <code>count</code> makes several, and <code>chance</code> leaves some out.</td></tr>
+    <tr><td><code>worlds</code> of a system</td><td>Up to 12, from the inside out. Each is a type, now with <code>bio</code> for a living world, or an object with <code>type</code>, <code>name</code>, <code>mass</code>, <code>orbit</code>, <code>rings</code>, <code>moons</code> and <code>resources</code>.</td></tr>
+  </tbody>
+</table>
+<p>The game keeps orbits stable: it moves worlds apart that are too close, limits their mass to what the star can hold (at most 15 for anything but a giant), and leaves out moons that don't fit. The galaxy's centre, hazards and notable systems stay as they are.</p>
+<h3>With Java</h3>
+<p>Give code for one of your definitions during <code>onLoad</code>.</p>
+<pre><code>sim.worldGenerator(ModId.of("mymod:frozen_reach"), (galaxy, random) -&gt; {
+    for (GalaxyDraft.Star star : galaxy.systems())
+        if (star.editable() &amp;&amp; random.nextInt(10) == 0)
+            star.setWorlds(List.of(new WorldGenDef.World("ice"), new WorldGenDef.World("gas")));
+});</code></pre>
+<p>It runs once, when the galaxy is created, and what it changed is saved. Use only the <code>random</code> it gets. If it throws, the galaxy is made from the JSON alone. Where Java mods can't run, creating a galaxy uses the JSON alone too, but joining one made elsewhere shows everything.</p>
+<h3>On a dedicated server</h3>
+<pre><code>galaxy:
+  worldgen: "mymod:frozen_reach"</code></pre>
+<p>This is for a new galaxy, co-op or Versus. The server doesn't start if none of its mods has it.</p>`,
+  },
+  {
+    id: "registry-civilizations",
+    group: "Content Registries & JSON",
+    title: "Civilizations & Roles (data/civilizations, data/roles)",
+    summary: "Computer civilizations with their own name, start and character, and the policies they decide by.",
+    body: `
+<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore this.</div>
+<p>Both are data and work on every platform, in single player and co-op.</p>
+<h3>Roles — <code>data/roles/raider.json</code></h3>
+<pre><code>{
+  "id": "mymod:raider",
+  "name": "Raider",
+  "species": ["solarsim:robotic"],
+  "weight": 0.5,
+  "policy": { "aggression": 5, "warAttitude": 0, "needsRoom": 0, "fleet": 2, "demands": 3 },
+  "worlds": { "rocky": 3 }
+}</code></pre>
+<p>A role says how a civilization decides. With a <code>weight</code>, the game's own civilizations of those <code>species</code> may be given it too; one without a role counts as 1. <code>worlds</code> says how much more they like each type of world, and 0 means never. If your mod is off, they behave as usual.</p>
+<table>
+  <thead><tr><th>Policy</th><th>Range</th><th>Usual</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>expansion</code></td><td>0 to 10</td><td>1</td><td>How often they look for a world to settle, as a multiple</td></tr>
+    <tr><td><code>reach</code></td><td>-10 to 50</td><td>0</td><td>Jumps added to how far they settle</td></tr>
+    <tr><td><code>worlds</code></td><td>0 to 10</td><td>1</td><td>How many worlds they hold at most, as a multiple</td></tr>
+    <tr><td><code>growth</code></td><td>0 to 10</td><td>1</td><td>How fast their people grow, as a multiple</td></tr>
+    <tr><td><code>progress</code></td><td>0 to 10</td><td>1</td><td>How fast they advance, as a multiple</td></tr>
+    <tr><td><code>fleet</code></td><td>0 to 10</td><td>1</td><td>How many warships they can have, as a multiple</td></tr>
+    <tr><td><code>aggression</code></td><td>0 to 100</td><td>1</td><td>How likely they are to start a war when they have a reason, as a multiple</td></tr>
+    <tr><td><code>warAttitude</code></td><td>-100 to 100</td><td>-60</td><td>The attitude below which they may start a war</td></tr>
+    <tr><td><code>warOdds</code></td><td>0 to 10</td><td>1.5</td><td>How much stronger than you they want to be first</td></tr>
+    <tr><td><code>needsRoom</code></td><td>0 to 1</td><td>1</td><td>1: only when their worlds are full. 0: they need no such reason</td></tr>
+    <tr><td><code>attitude</code></td><td>-100 to 100</td><td>0</td><td>Added to what they think of you in the long run</td></tr>
+    <tr><td><code>offers</code></td><td>0 to 10</td><td>1</td><td>How often they propose something, as a multiple</td></tr>
+    <tr><td><code>treaties</code></td><td>-200 to 200</td><td>0</td><td>Added to the attitude they need for treaties</td></tr>
+    <tr><td><code>demands</code></td><td>0 to 10</td><td>1</td><td>How often they make demands, as a multiple</td></tr>
+  </tbody>
+</table>
+<h3>Civilizations — <code>data/civilizations/velari.json</code></h3>
+<pre><code>{
+  "id": "mymod:velari",
+  "name": "Velari", "polity": "Concord",
+  "species": "solarsim:aquatic",
+  "color": "#40C0FF",
+  "role": "mymod:raider",
+  "start": { "population": 900, "techAge": 2, "warships": 10, "attitude": -40 },
+  "spawn": { "day": 200, "distance": 4 }
+}</code></pre>
+<ul>
+  <li>The species is one of the game's own three.</li>
+  <li>It takes the place of a civilization the game would have made up. Leave out <code>spawn.day</code> to have it there from the start.</li>
+  <li><code>spawn</code> also takes <code>chance</code>, <code>minStars</code>, and <code>only</code>: it then comes only through a quest, an event or your code.</li>
+  <li>A galaxy without computer civilizations doesn't get any by itself.</li>
+</ul>
+<h3>Deciding with Java</h3>
+<p>To replace a decision altogether, see <code>RIVAL_EXPANSION</code> and the others in <a href="#simulation-systems">Replaceable systems</a>. <code>rival.setRole(id)</code> changes a role while the game runs, and <code>galaxy.spawnCivilization(id)</code> brings a civilization in.</p>`,
+  },
+  {
+    id: "registry-quests",
+    group: "Content Registries & JSON",
+    title: "Quests & Effects (data/quests/*.json)",
+    summary: "Stories in stages, with goals, choices and time limits, and the effects that quests and events can have.",
+    body: `
+<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore this.</div>
+<p>Quests are data and work on every platform, in single player and co-op. The player follows them in the Empire panel.</p>
+<h3><code>data/quests/signal.json</code></h3>
+<pre><code>{
+  "id": "mymod:signal",
+  "title": "The Signal",
+  "start": { "day": 30 },
+  "stages": [
+    { "id": "prepare", "text": "Something calls from the dark. Build a fleet.",
+      "goals": [{ "type": "warships", "amount": 10 }], "days": 120,
+      "late": [{ "type": "reputation", "amount": -10 }] },
+    { "id": "answer", "text": "They ask for help.",
+      "choices": [
+        { "label": "Help them", "effects": [{ "type": "civilization", "target": "mymod:velari" }] },
+        { "label": "Stay silent", "next": "failed" }
+      ] }
+  ]
+}</code></pre>
+<ul>
+  <li><strong>Start:</strong> <code>day</code> (-1: only when something starts it), <code>chance</code> each day, <code>conditions</code>, quests it comes <code>after</code>, and <code>repeatEvery</code> days. Without <code>repeatEvery</code> it happens once in a galaxy.</li>
+  <li><strong>Stages:</strong> a stage ends when all its <code>goals</code> are met or the player picks one of its <code>choices</code>. With neither, it ends after its <code>days</code>, or at once.</li>
+  <li><strong>What follows:</strong> <code>begin</code> happens as a stage starts and <code>effects</code> when it ends. <code>next</code> names the next stage, <code>done</code> or <code>failed</code>; without it, the next in the list follows.</li>
+  <li><strong>Time limits:</strong> if a stage with goals or choices runs out of <code>days</code>, <code>late</code> happens and <code>onLate</code> follows, which is <code>failed</code> unless you say otherwise.</li>
+</ul>
+<p>Goals and conditions are those of <a href="#registry-gamemodes">game modes</a>, and also <code>met</code> (civilizations met), <code>explored</code> (systems visited), <code>at_war</code>, <code>at_peace</code> and <code>quest</code> (its <code>target</code> ended well). Game modes can use these too, and list quests, events, civilizations and roles in <code>rules.only</code>.</p>
+<h3>Effects</h3>
+<table>
+  <thead><tr><th>Type</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>resource</code></td><td>Adds <code>amount</code> of <code>target</code>. Negative takes it, down to nothing.</td></tr>
+    <tr><td><code>tech</code></td><td>Gives the technology <code>target</code>.</td></tr>
+    <tr><td><code>modifier</code></td><td>Multiplies <code>key</code>, a <a href="#simulation"><code>ModifierKey</code></a>, by <code>amount</code> (0.01 to 100) from now on.</td></tr>
+    <tr><td><code>warships</code>, <code>reputation</code></td><td>Adds <code>amount</code>.</td></tr>
+    <tr><td><code>attitude</code></td><td>Adds <code>amount</code> to what the civilization <code>target</code> thinks of the player. Without a target, everyone who has met them.</td></tr>
+    <tr><td><code>war</code>, <code>peace</code></td><td>With the civilization <code>target</code>. They are the ones who start the war.</td></tr>
+    <tr><td><code>civilization</code></td><td>The civilization <code>target</code> appears, once in a galaxy.</td></tr>
+    <tr><td><code>pirates</code></td><td>1 to 5 raiders set out, if the galaxy has a pirate base.</td></tr>
+    <tr><td><code>quest</code>, <code>event</code></td><td>Starts the quest <code>target</code>, or offers the event <code>target</code> unless another is waiting.</td></tr>
+    <tr><td><code>reveal</code></td><td>Uncovers the map 1 to 50 jumps around the homeworld.</td></tr>
+    <tr><td><code>message</code></td><td>Says <code>text</code>. Any other effect can have a <code>text</code> too.</td></tr>
+  </tbody>
+</table>
+<h3>Events</h3>
+<p>The choices of <a href="#registry-species-events-lore">random events</a> can have <code>effects</code> too, and <code>spawn</code> says when an event comes up:</p>
+<pre><code>"spawn": { "on": "day", "chance": 0.05, "maxDay": 500, "repeatEvery": 60,
+           "conditions": [{ "type": "at_war" }] }</code></pre>
+<p><code>on</code> is <code>explore</code> (the usual) or <code>day</code>.</p>
+<h3>From Java</h3>
+<p><code>galaxy.quests()</code> gives the stage each quest is at. <code>startQuest(id)</code> and <code>setQuestStage(id, stage)</code> change it, and <code>QuestChangedEvent</code> and <code>CivilizationAppearedEvent</code> tell you what happened.</p>`,
   },
   {
     id: "registry-overrides",

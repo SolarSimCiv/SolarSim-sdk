@@ -50,5 +50,12 @@ public interface RivalHandle {
     /** Ends a war with a truce. */
     void makePeace();
 
+    /** The {@code RoleDef} it behaves by. Empty for the usual behavior. */
+    default java.util.Optional<ModId> role() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** @param role any mod's, or null for the usual behavior */
+    default void setRole(ModId role) { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** The {@code CivilizationDef} it came from. Empty if the game made it up. */
+    default java.util.Optional<ModId> civilizationId() { throw new UnsupportedOperationException("Needs a newer game"); }
+
     enum Treaty { TRADE, COHABITATION, PASSAGE }
 }

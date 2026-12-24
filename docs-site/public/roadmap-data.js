@@ -80,11 +80,11 @@ export const milestones = [
     ["snapshot", "Support custom persistent state, version migration, replay and deterministic tests. Java mods keep data in the galaxy, and the game upgrades it when a mod changes its format. The dedicated server can record a galaxy, play it again and report the first day that differs. Recordings contain commands, not what players do on screen."]
   ] },
   { id: "world-ai", title: "World generation and NPC AI", short: "World / AI", tasks: [
-    ["planned", "Expose galaxy, star system, planet and resource generation hooks."],
-    ["planned", "Support custom species behavior, civilizations, NPC roles and AI decision policies."],
-    ["planned", "Allow behavioral replacements for exploration, diplomacy, economy and combat."],
-    ["planned", "Expose scripted scenarios, quests, narrative, events and spawn rules."],
-    ["planned", "Validate deterministic generation, AI performance and safe fallback behavior."]
+    ["verified", "Expose galaxy, star system, planet and resource generation hooks. Mods choose which stars and worlds there are, what they yield, and place star systems made by hand. Java mods can also shape the map with code. The result is saved with the galaxy."],
+    ["verified", "Support custom species behavior, civilizations, NPC roles and AI decision policies. Mods add computer civilizations with their own start, and roles that set how they settle, grow, trade and go to war."],
+    ["verified", "Allow behavioral replacements for exploration, diplomacy, economy and combat. Java mods can decide where rivals settle, how they grow, advance and build ships, when they attack and what they offer, once the owner allows it."],
+    ["verified", "Expose scripted scenarios, quests, narrative, events and spawn rules. Quests have stages, goals, choices and time limits. Events and civilizations have rules for when they come."],
+    ["verified", "Validate deterministic generation, AI performance and safe fallback behavior. Galaxies come out the same after loading, on joining and without the mod, and the usual ones are unchanged. If a mod's code fails, the game decides."]
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [
     ["snapshot", "Complete existing network messages, server commands, player handles and scheduling APIs. Packets, players, kicks, bans, chat and server events work the same in single player, in a player's own hosted game and on a dedicated server."],
