@@ -12,4 +12,7 @@ public interface BodyHandle {
     double radius();
     double orbitRadius();
     Optional<ColonyHandle> colony();
+
+    /** Where it is now. Empty unless its system is the one being simulated in detail: the one on screen. */
+    default Optional<Motion> motion() { throw new UnsupportedOperationException("Needs a newer game"); }
 }
