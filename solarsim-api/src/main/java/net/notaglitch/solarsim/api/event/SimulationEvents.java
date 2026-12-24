@@ -213,6 +213,47 @@ public final class SimulationEvents {
         }
     }
 
+    /**
+     * Another civilization is about to make a demand of the player. Cancelling costs nothing; they may ask again later.
+     * Demands: {@code passage} (free passage through closed gates), {@code supply} (food and volatiles for a world of
+     * theirs) and {@code settlers} (room for their people).
+     */
+    public static final class RivalDemandEvent extends CancellableEvent {
+        public final String civilization;
+        public final String target;
+        public final String demand;
+        /** where the world it is about is, or -1 */
+        public final int systemId;
+        /** units of each resource, or how many settlers; 0 for passage */
+        public final double amount;
+        public final double daysToAnswer;
+        public RivalDemandEvent(String civilization, String target, String demand, int systemId, double amount, double daysToAnswer) {
+            this.civilization = civilization;
+            this.target = target;
+            this.demand = demand;
+            this.systemId = systemId;
+            this.amount = amount;
+            this.daysToAnswer = daysToAnswer;
+        }
+    }
+
+    /**
+     * A demand was answered. Answers: {@code accepted}, {@code settled} (for less, after haggling), and when it was
+     * refused or its time ran out, {@code embargoed} or {@code backed_down}. Not sent when they drop it themselves.
+     */
+    public static final class RivalDemandAnsweredEvent extends Event {
+        public final String civilization;
+        public final String target;
+        public final String demand;
+        public final String answer;
+        public RivalDemandAnsweredEvent(String civilization, String target, String demand, String answer) {
+            this.civilization = civilization;
+            this.target = target;
+            this.demand = demand;
+            this.answer = answer;
+        }
+    }
+
     /** The empire reached one of its goals. */
     public static final class GoalCompletedEvent extends Event {
         public final EmpireHandle empire;
