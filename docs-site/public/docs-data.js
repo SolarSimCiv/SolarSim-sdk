@@ -428,7 +428,7 @@ ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
 });</code></pre>
 <ul>
   <li><code>sim.galaxy()</code> and <code>sim.empire()</code> are empty until a galaxy with a civilization is open, and always in Versus, where mods have no say. <code>ClientHandle.galaxy()</code>, <code>ClientHandle.primaryEmpire()</code> and <code>ServerHandle.galaxy()</code> give the same handles.</li>
-  <li><code>sim.authoritative()</code> is true in single player and for a co-op host. For a player who joined, handles only read: changes do nothing, and only events that can be cancelled are sent, for that player's own actions.</li>
+  <li><code>sim.authoritative()</code> is true in single player and for a co-op host. For a player who joined, handles only read: changes do nothing, and only events that can be cancelled are sent, for that player's own actions. The host's copy is asked about those actions too, and has the last word. This way your rules also hold for console and Apple players, who can join a mod that has both code and data but can't run its code.</li>
   <li>Use handles from events, commands, scheduled tasks and screens. From <code>runAsync</code> they throw <code>IllegalStateException</code>. Changing a galaxy that has been closed throws too, so don't keep handles.</li>
   <li>Unknown resources and technologies, numbers that aren't finite, and modifier sources outside your namespace throw <code>IllegalArgumentException</code>.</li>
   <li><code>setMetadata</code>, <code>setCustomDailyRate</code> and star names are saved with the galaxy. Metadata is private to your mod: up to 256 keys of 65,536 characters. A daily rate stops while your mod is off.</li>
