@@ -52,6 +52,27 @@ public final class SimulationSystems {
 
     public record ResearchInput(EmpireHandle empire, ModId techId) {}
 
+    /**
+     * A world a civilization could settle now.
+     *
+     * @param worldType one of {@code WorldGenDef.WORLDS}
+     * @param capacity  how many of its people it has room for, in millions
+     * @param jumps     from its nearest world
+     * @param worth     what the game thinks of it; higher is better
+     */
+    public record WorldChoice(int systemId, String body, String worldType, double capacity, int jumps, double worth) {}
+
+    public record ExpansionInput(EmpireHandle empire, RivalHandle rival, List<WorldChoice> choices, double day) {}
+
+    /** @param colony one of the civilization's worlds, only to read */
+    public record RivalColonyInput(EmpireHandle empire, RivalHandle rival, ColonyHandle colony, double day) {}
+
+    /**
+     * @param ready    whether the game would let them start a war at all: they are met, at peace, without a truce
+     * @param theirStrength what they could field
+     */
+    public record WarInput(EmpireHandle empire, RivalHandle rival, boolean ready, double yourStrength, double theirStrength, double day) {}
+
     /** Work-days of research done per day. 0 to 100. */
     public static final SimulationSystem<EmpireInput, Double> RESEARCH_SPEED =
             new SimulationSystem<>("research_speed", 1, "Research speed", EmpireInput.class, Double.class);
@@ -102,9 +123,31 @@ public final class SimulationSystems {
     public static final SimulationSystem<EmpireInput, Boolean> VICTORY =
             new SimulationSystem<>("victory", 1, "Winning the game", EmpireInput.class, Boolean.class);
 
+    /** Which of the choices a civilization settles next, by its place in the list, or -1 for none. */
+    public static final SimulationSystem<ExpansionInput, Integer> RIVAL_EXPANSION =
+            new SimulationSystem<>("rival_expansion", 1, "Where others settle", ExpansionInput.class, Integer.class);
+    /** Share by which another civilization's world grows in a day while it has room. 0 to 1. */
+    public static final SimulationSystem<RivalColonyInput, Double> RIVAL_GROWTH =
+            new SimulationSystem<>("rival_growth", 1, "How others grow", RivalColonyInput.class, Double.class);
+    /** Ages another civilization advances in a day. 0 to 1. */
+    public static final SimulationSystem<RivalInput, Double> RIVAL_PROGRESS =
+            new SimulationSystem<>("rival_progress", 1, "How others advance", RivalInput.class, Double.class);
+    /** Warships another civilization builds in a day of war, in fleet units. 0 to 1,000. */
+    public static final SimulationSystem<RivalInput, Double> RIVAL_SHIPBUILDING =
+            new SimulationSystem<>("rival_shipbuilding", 1, "How others arm", RivalInput.class, Double.class);
+    /** Whether another civilization starts a war now. Asked every day; yes counts only when they are {@code ready}. */
+    public static final SimulationSystem<WarInput, Boolean> RIVAL_WAR =
+            new SimulationSystem<>("rival_war", 1, "When others attack", WarInput.class, Boolean.class);
+    /**
+     * What another civilization proposes when it is about to: {@code none}, {@code trade}, {@code cohabitation}, {@code passage},
+     * or the game's own answer, which can also be {@code migrants}, {@code tenants} or {@code buy_passage}.
+     */
+    public static final SimulationSystem<RivalInput, String> RIVAL_OFFER =
+            new SimulationSystem<>("rival_offer", 1, "What others propose", RivalInput.class, String.class);
+
     private static final List<SimulationSystem<?, ?>> ALL = List.of(RESEARCH_SPEED, UPKEEP, LAUNCH_FUEL, COMBAT, PEACE_ACCEPTANCE,
             ORBIT_SPEED, JUMP_DAYS, COLONY_CAPACITY, COLONY_GROWTH, COLONY_OUTPUT, MARKET_PRICE, TRADE_INCOME, ATTITUDE, WAR_STANCE,
-            RESEARCH_TIME, VICTORY);
+            RESEARCH_TIME, VICTORY, RIVAL_EXPANSION, RIVAL_GROWTH, RIVAL_PROGRESS, RIVAL_SHIPBUILDING, RIVAL_WAR, RIVAL_OFFER);
 
     public static List<SimulationSystem<?, ?>> all() { return ALL; }
 }

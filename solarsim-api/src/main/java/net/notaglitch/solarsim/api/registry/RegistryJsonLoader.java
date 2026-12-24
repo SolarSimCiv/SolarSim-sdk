@@ -121,7 +121,8 @@ public final class RegistryJsonLoader {
                         ModJson.getString(cm, "label", "Continue"),
                         ModJson.getString(cm, "outcomeText", ""),
                         parseIdDoubleMap(ModJson.getObject(cm, "resourceDeltas"), defaultNamespace),
-                        tech
+                        tech,
+                        effects(cm, "effects", defaultNamespace)
                 ));
             }
         }
@@ -131,7 +132,8 @@ public final class RegistryJsonLoader {
                 ModJson.getString(o, "body", ""),
                 ModJson.getDouble(o, "weight", 1.0),
                 ModJson.getInt(o, "minDay", 0),
-                choices
+                choices,
+                spawn(o, defaultNamespace)
         );
     }
 
@@ -193,13 +195,13 @@ public final class RegistryJsonLoader {
         only(o, "id", "name", "description", "setup", "start", "rules", "victory", "defeat");
         ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
         Map<String, Object> s = part(o, "setup"), b = part(o, "start"), r = part(o, "rules");
-        only(s, "stars", "habitable", "shape", "lanes", "hazards", "seed", "rivals", "reveal", "species");
+        only(s, "stars", "habitable", "shape", "lanes", "hazards", "seed", "rivals", "reveal", "species", "worldgen");
         only(b, "resources", "techs", "worlds", "warships");
         only(r, "modifiers", "off", "lockedTechs", "only", "overrides");
         String species = ModJson.getString(s, "species", null);
         GameModeDef.Setup setup = new GameModeDef.Setup(whole(s, "stars"), whole(s, "habitable"), whole(s, "shape"), whole(s, "lanes"),
                 whole(s, "hazards"), s.containsKey("seed") ? (long) number(s.get("seed"), "seed") : null, flag(s, "rivals"), flag(s, "reveal"),
-                species == null ? null : ModId.parseWithDefaultNamespace(species, "solarsim"));
+                species == null ? null : ModId.parseWithDefaultNamespace(species, "solarsim"), id(s, "worldgen", defaultNamespace));
         Map<ModId, Double> resources = new java.util.LinkedHashMap<>();
         for (Map.Entry<String, Object> e : part(b, "resources").entrySet())
             resources.put(ModId.parseWithDefaultNamespace(e.getKey(), defaultNamespace), number(e.getValue(), e.getKey()));
@@ -232,6 +234,162 @@ public final class RegistryJsonLoader {
             String target = ModJson.getString(m, "target", null);
             out.add(new GameModeDef.Condition(text(m.get("type"), "type"), m.containsKey("amount") ? number(m.get("amount"), "amount") : 0,
                     target == null ? null : ModId.parseWithDefaultNamespace(target, namespace)));
+        }
+        return out;
+    }
+
+    private static RandomEventDef.Spawn spawn(Map<String, Object> o, String namespace) {
+        if (!o.containsKey("spawn")) return null;
+        Map<String, Object> s = part(o, "spawn");
+        only(s, "on", "chance", "maxDay", "conditions", "repeatEvery");
+        return new RandomEventDef.Spawn(ModJson.getString(s, "on", null), number(s, "chance", 1), whole(s, "maxDay", 0), conditions(s, "conditions", namespace), whole(s, "repeatEvery", 0));
+    }
+
+    /** One way to make a galaxy from {@code data/worldgen/*.json}. Names what is wrong rather than leaving anything out. */
+    public static WorldGenDef parseWorldGen(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "description", "stars", "worlds", "planets", "moons", "resources", "systems", "names");
+        ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
+        WorldGenDef.Range planets = null;
+        if (o.containsKey("planets")) {
+            Map<String, Object> p = part(o, "planets");
+            only(p, "min", "max");
+            planets = new WorldGenDef.Range(whole(p, "min", 0), whole(p, "max", WorldGenDef.MAX_WORLDS));
+        }
+        List<WorldGenDef.Place> systems = new ArrayList<>();
+        for (Object x : list(o, "systems")) {
+            Map<String, Object> m = object(x, "systems");
+            only(m, "name", "star", "where", "count", "chance", "worlds");
+            systems.add(new WorldGenDef.Place(ModJson.getString(m, "name", null), ModJson.getString(m, "star", null), ModJson.getString(m, "where", null),
+                    whole(m, "count", 1), number(m, "chance", 1), parseWorlds(list(m, "worlds"))));
+        }
+        return new WorldGenDef(id, ModJson.getString(o, "name", id.path()), ModJson.getString(o, "description", ""), numbers(o, "stars"), numbers(o, "worlds"),
+                planets, number(o, "moons", 1), yields(o), systems, texts(o, "names"));
+    }
+
+    /** Worlds as in {@code data/worldgen/*.json}: a type alone, or an object. */
+    public static List<WorldGenDef.World> parseWorlds(List<?> worlds) {
+        List<WorldGenDef.World> out = new ArrayList<>();
+        for (Object x : worlds) {
+            if (x instanceof String type) {
+                out.add(new WorldGenDef.World(type));
+                continue;
+            }
+            Map<String, Object> m = object(x, "worlds");
+            only(m, "name", "type", "mass", "orbit", "rings", "moons", "resources");
+            out.add(new WorldGenDef.World(ModJson.getString(m, "name", null), ModJson.getString(m, "type", null), number(m, "mass", 0), number(m, "orbit", 0),
+                    Boolean.TRUE.equals(flag(m, "rings")), whole(m, "moons", 0), yields(m)));
+        }
+        return out;
+    }
+
+    /** The reverse of {@link #parseWorlds}. */
+    public static List<Object> worldsJson(List<WorldGenDef.World> worlds) {
+        List<Object> out = new ArrayList<>();
+        for (WorldGenDef.World w : worlds) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            if (w.name() != null) m.put("name", w.name());
+            m.put("type", w.type());
+            if (w.mass() != 0) m.put("mass", w.mass());
+            if (w.orbit() != 0) m.put("orbit", w.orbit());
+            if (w.rings()) m.put("rings", true);
+            if (w.moons() != 0) m.put("moons", w.moons());
+            if (!w.resources().isEmpty()) {
+                Map<String, Object> r = new LinkedHashMap<>();
+                for (Map.Entry<ModId, Double> e : w.resources().entrySet()) r.put(e.getKey().path(), e.getValue());
+                m.put("resources", r);
+            }
+            out.add(m);
+        }
+        return out;
+    }
+
+    /** One way for computer civilizations to behave from {@code data/roles/*.json}. */
+    public static RoleDef parseRole(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "description", "species", "weight", "policy", "worlds");
+        ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
+        return new RoleDef(id, ModJson.getString(o, "name", id.path()), ModJson.getString(o, "description", ""), ids(o, "species", VanillaIds.NAMESPACE),
+                number(o, "weight", 0), numbers(o, "policy"), numbers(o, "worlds"));
+    }
+
+    /** One computer civilization from {@code data/civilizations/*.json}. */
+    public static CivilizationDef parseCivilization(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "polity", "species", "color", "role", "start", "spawn");
+        Map<String, Object> b = part(o, "start"), s = part(o, "spawn");
+        only(b, "population", "techAge", "warships", "attitude");
+        only(s, "chance", "day", "minStars", "distance", "only");
+        return new CivilizationDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace), ModJson.getString(o, "name", null),
+                ModJson.getString(o, "polity", ""), id(o, "species", VanillaIds.NAMESPACE), parseColor(ModJson.getString(o, "color", null), 0), id(o, "role", defaultNamespace),
+                new CivilizationDef.Start(number(b, "population", 0), number(b, "techAge", 1), number(b, "warships", 0), b.containsKey("attitude") ? (Double) number(b, "attitude", 0) : null),
+                new CivilizationDef.Spawn(number(s, "chance", 1), whole(s, "day", 0), whole(s, "minStars", 0), whole(s, "distance", 2), Boolean.TRUE.equals(flag(s, "only"))));
+    }
+
+    /** One quest from {@code data/quests/*.json}. */
+    public static QuestDef parseQuest(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "title", "start", "stages");
+        ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
+        Map<String, Object> s = part(o, "start");
+        only(s, "day", "chance", "conditions", "after", "repeatEvery");
+        QuestDef.Start start = new QuestDef.Start(whole(s, "day", 0), number(s, "chance", 1), conditions(s, "conditions", defaultNamespace),
+                ids(s, "after", defaultNamespace), whole(s, "repeatEvery", 0));
+        List<QuestDef.Stage> stages = new ArrayList<>();
+        for (Object x : list(o, "stages")) {
+            Map<String, Object> m = object(x, "stages");
+            only(m, "id", "text", "goals", "choices", "days", "begin", "effects", "next", "late", "onLate");
+            List<QuestDef.Choice> choices = new ArrayList<>();
+            for (Object y : list(m, "choices")) {
+                Map<String, Object> c = object(y, "choices");
+                only(c, "label", "effects", "next");
+                choices.add(new QuestDef.Choice(ModJson.getString(c, "label", null), effects(c, "effects", defaultNamespace), ModJson.getString(c, "next", null)));
+            }
+            stages.add(new QuestDef.Stage(ModJson.getString(m, "id", "stage" + (stages.size() + 1)), ModJson.getString(m, "text", ""), conditions(m, "goals", defaultNamespace),
+                    choices, whole(m, "days", 0), effects(m, "begin", defaultNamespace), effects(m, "effects", defaultNamespace), ModJson.getString(m, "next", null),
+                    effects(m, "late", defaultNamespace), ModJson.getString(m, "onLate", null)));
+        }
+        return new QuestDef(id, ModJson.getString(o, "title", id.path()), start, stages);
+    }
+
+    private static List<Effect> effects(Map<String, Object> o, String key, String namespace) {
+        List<Effect> out = new ArrayList<>();
+        for (Object x : list(o, key)) {
+            Map<String, Object> m = object(x, key);
+            only(m, "type", "target", "amount", "key", "text");
+            String k = ModJson.getString(m, "key", null);
+            out.add(new Effect(text(m.get("type"), "type"), id(m, "target", namespace), number(m, "amount", 0), k == null ? null : k.trim().toUpperCase(java.util.Locale.ROOT),
+                    ModJson.getString(m, "text", "")));
+        }
+        return out;
+    }
+
+    private static ModId id(Map<String, Object> o, String key, String namespace) {
+        Object x = o.get(key);
+        if (x == null) return null;
+        if (!(x instanceof String s)) throw new IllegalArgumentException(key + " must be an id");
+        return ModId.parseWithDefaultNamespace(s, namespace);
+    }
+    private static double number(Map<String, Object> o, String key, double usual) { return o.containsKey(key) ? number(o.get(key), key) : usual; }
+    private static int whole(Map<String, Object> o, String key, int usual) {
+        Integer n = whole(o, key);
+        return n == null ? usual : n;
+    }
+    private static Map<String, Double> numbers(Map<String, Object> o, String key) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : part(o, key).entrySet()) out.put(e.getKey(), number(e.getValue(), e.getKey()));
+        return out;
+    }
+    private static Map<ModId, Double> yields(Map<String, Object> o) {
+        Map<ModId, Double> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : part(o, "resources").entrySet()) out.put(ModId.parseWithDefaultNamespace(e.getKey(), VanillaIds.NAMESPACE), number(e.getValue(), e.getKey()));
+        return out;
+    }
+    private static List<String> texts(Map<String, Object> o, String key) {
+        List<String> out = new ArrayList<>();
+        for (Object x : list(o, key)) {
+            if (!(x instanceof String s)) throw new IllegalArgumentException(key + " must be a list of texts");
+            out.add(s);
         }
         return out;
     }

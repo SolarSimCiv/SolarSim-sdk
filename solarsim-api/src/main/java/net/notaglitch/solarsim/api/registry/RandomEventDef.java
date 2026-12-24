@@ -5,24 +5,58 @@ import net.notaglitch.solarsim.api.ModId;
 import java.util.List;
 import java.util.Map;
 
-/** Definition of a random narrative/gameplay event with branching choices. */
+/**
+ * Definition of a random narrative/gameplay event with branching choices.
+ *
+ * @param spawn when it can come up; null for the usual, on exploring a system
+ */
 public record RandomEventDef(
         ModId id,
         String title,
         String body,
         double weight,
         int minDay,
-        List<EventChoiceDef> choices
+        List<EventChoiceDef> choices,
+        Spawn spawn
 ) {
+    public RandomEventDef(ModId id, String title, String body, double weight, int minDay, List<EventChoiceDef> choices) {
+        this(id, title, body, weight, minDay, choices, null);
+    }
+
+    /**
+     * @param on         {@code explore}, when a system is first visited, or {@code day}, every day
+     * @param chance     each time, 0 to 1. Among events on exploring, {@code weight} still decides which one
+     * @param maxDay     not after this day, or 0 for no end
+     * @param conditions all of these hold
+     * @param repeatEvery days until it can come up again, or 0 for once in a galaxy
+     */
+    public record Spawn(String on, double chance, int maxDay, List<GameModeDef.Condition> conditions, int repeatEvery) {
+        public Spawn {
+            on = on == null ? "explore" : on;
+            if (!on.equals("explore") && !on.equals("day")) throw new IllegalArgumentException("An event comes up on explore or day, not " + on);
+            WorldGenDef.range(chance, 0, 1, "chance");
+            WorldGenDef.range(maxDay, 0, 1e6, "maxDay");
+            conditions = conditions == null ? List.of() : List.copyOf(conditions);
+            if (conditions.size() > 16) throw new IllegalArgumentException("At most 16 conditions");
+            WorldGenDef.range(repeatEvery, 0, 1e6, "repeatEvery");
+        }
+    }
+
     public record EventChoiceDef(
             String id,
             String label,
             String outcomeText,
             Map<ModId, Double> resourceDeltas,
-            ModId unlockTech
+            ModId unlockTech,
+            List<Effect> effects
     ) {
+        public EventChoiceDef(String id, String label, String outcomeText, Map<ModId, Double> resourceDeltas, ModId unlockTech) {
+            this(id, label, outcomeText, resourceDeltas, unlockTech, null);
+        }
+
         public EventChoiceDef {
             resourceDeltas = resourceDeltas == null ? Map.of() : Map.copyOf(resourceDeltas);
+            effects = QuestDef.effects(effects);
         }
     }
 

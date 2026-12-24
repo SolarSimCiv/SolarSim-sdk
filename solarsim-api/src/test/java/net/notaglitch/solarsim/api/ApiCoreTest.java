@@ -1,7 +1,7 @@
 package net.notaglitch.solarsim.api;
 
 import net.notaglitch.solarsim.api.json.ModJson;
-import net.notaglitch.solarsim.api.registry.CraftDef;
+import net.notaglitch.solarsim.api.registry.*;
 import net.notaglitch.solarsim.api.registry.RegistryJsonLoader;
 import net.notaglitch.solarsim.api.registry.ResourceTypeDef;
 import net.notaglitch.solarsim.api.registry.RuleDef;
@@ -200,6 +200,41 @@ public class ApiCoreTest {
         assertThrows(IllegalArgumentException.class, () -> RegistryJsonLoader.parseRule("""
                 {"id":"bad","trigger":"not_a_trigger","actions":[]}
                 """, "example"));
+    }
+
+    @Test
+    public void worldsRolesCivilizationsAndQuests() {
+        WorldGenDef w = RegistryJsonLoader.parseWorldGen("""
+                {"id":"cold","stars":{"red_dwarf":3},"planets":{"min":1,"max":4},"resources":{"food":0.5},
+                 "systems":[{"name":"Cradle","star":"sun_like","worlds":["rocky",{"type":"bio","moons":1}]}]}
+                """, "example");
+        assertEquals(ModId.of("example:cold"), w.id());
+        assertEquals(1, w.moons(), 0);
+        assertEquals(0.5, w.resources().get(VanillaIds.RES_FOOD), 0);
+        assertEquals("anywhere", w.systems().get(0).where());
+        assertEquals(w.systems().get(0).worlds(), RegistryJsonLoader.parseWorlds(RegistryJsonLoader.worldsJson(w.systems().get(0).worlds())));
+        assertThrows(IllegalArgumentException.class, () -> RegistryJsonLoader.parseWorldGen("{\"id\":\"a\",\"worlds\":{\"bio\":2}}", "example"));
+
+        RoleDef r = RegistryJsonLoader.parseRole("{\"id\":\"raider\",\"species\":[\"robotic\"],\"policy\":{\"fleet\":3}}", "example");
+        assertEquals(3, r.policy("fleet"), 0);
+        assertEquals(-60, r.policy("warAttitude"), 0);
+        assertEquals(VanillaIds.SP_ROBOTIC, r.species().get(0));
+
+        CivilizationDef c = RegistryJsonLoader.parseCivilization("{\"id\":\"velari\",\"name\":\"Velari\",\"species\":\"aquatic\",\"role\":\"raider\",\"start\":{\"attitude\":0}}", "example");
+        assertEquals(r.id(), c.role());
+        assertEquals(0.0, c.start().attitude(), 0);
+        assertEquals(1, c.spawn().chance(), 0);
+
+        QuestDef q = RegistryJsonLoader.parseQuest("""
+                {"id":"signal","stages":[{"goals":[{"type":"warships","amount":5}],"days":30},
+                 {"id":"end","choices":[{"label":"Go","effects":[{"type":"modifier","key":"science_rate_mult","amount":2}]}]}]}
+                """, "example");
+        assertEquals("end", q.after(q.stages().get(0)));
+        assertEquals(QuestDef.DONE, q.after(q.stages().get(1)));
+        assertEquals("SCIENCE_RATE_MULT", q.stages().get(1).choices().get(0).effects().get(0).key());
+
+        RandomEventDef old = RegistryJsonLoader.parseRandomEvent("{\"id\":\"e\",\"title\":\"E\",\"choices\":[]}", "example");
+        assertNull("events without a spawn are as they were", old.spawn());
     }
 
     @Test

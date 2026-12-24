@@ -68,6 +68,13 @@ public interface SimulationHandle {
      */
     default void stateSchema(int schema, java.util.Map<Integer, net.notaglitch.solarsim.api.contract.StateMigration.Step> steps) { throw new UnsupportedOperationException("Needs a newer game"); }
 
+    /**
+     * Gives one of this mod's {@code WorldGenDef}s code of its own. Only possible during {@code onLoad}, once for each.
+     *
+     * @see WorldGenerator
+     */
+    default void worldGenerator(net.notaglitch.solarsim.api.ModId worldGen, WorldGenerator generator) { throw new UnsupportedOperationException("Needs a newer game"); }
+
     /** Why this mod's metadata in the open galaxy can't be used, or empty. */
     default Optional<String> stateProblem() { throw new UnsupportedOperationException("Needs a newer game"); }
 }

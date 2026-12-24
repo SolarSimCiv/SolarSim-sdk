@@ -21,9 +21,9 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
                           List<Condition> victory, List<Condition> defeat) {
     /** what {@link Rules#off} can turn off */
     public static final Set<String> SWITCHES = Set.of("war", "demands", "pirates", "hazards", "market", "ascension");
-    /** those that need a target: {@code resource} and {@code tech} */
+    /** those that need a target: {@code resource}, {@code tech} and {@code quest} */
     public static final Set<String> CONDITIONS = Set.of("day", "population", "systems", "worlds", "warships", "resource", "tech",
-            "ascension", "rivals_gone", "home_lost", "bankrupt");
+            "ascension", "rivals_gone", "home_lost", "bankrupt", "met", "explored", "at_war", "at_peace", "quest");
 
     public GameModeDef {
         if (id == null) throw new IllegalArgumentException("A game mode needs an id");
@@ -31,7 +31,7 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
         if (name.length() > 40) throw new IllegalArgumentException("Game mode names are at most 40 characters: " + id);
         description = description == null ? "" : description.trim();
         if (description.length() > 400) throw new IllegalArgumentException("Game mode descriptions are at most 400 characters: " + id);
-        setup = setup == null ? new Setup(null, null, null, null, null, null, null, null, null) : setup;
+        setup = setup == null ? new Setup(null, null, null, null, null, null, null, null, null, null) : setup;
         start = start == null ? new Start(null, null, null, 0) : start;
         rules = rules == null ? new Rules(null, null, null, null, false) : rules;
         victory = victory == null ? List.of() : List.copyOf(victory);
@@ -53,9 +53,14 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
      * @param hazards   percent of stars that are hazard stars, 0 to 100, to the nearest choice there is
      * @param rivals    computer civilizations
      * @param reveal    the whole map known from the start
+     * @param worldgen  a {@link WorldGenDef} that makes the galaxy
      */
     public record Setup(Integer stars, Integer habitable, Integer shape, Integer lanes, Integer hazards, Long seed,
-                        Boolean rivals, Boolean reveal, ModId speciesId) {
+                        Boolean rivals, Boolean reveal, ModId speciesId, ModId worldgen) {
+        public Setup(Integer stars, Integer habitable, Integer shape, Integer lanes, Integer hazards, Long seed,
+                     Boolean rivals, Boolean reveal, ModId speciesId) {
+            this(stars, habitable, shape, lanes, hazards, seed, rivals, reveal, speciesId, null);
+        }
         public Setup {
             range(stars, 50, 2000, "stars");
             range(habitable, 0, 100, "habitable");
@@ -105,7 +110,7 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
      * @param modifiers   {@link ModifierKey} names and what they multiply by
      * @param off         parts of the game that don't happen, of {@link #SWITCHES}
      * @param lockedTechs technologies nobody can research
-     * @param only        rules ({@link RuleDef}) of this mod that work in this mode and in no galaxy without it
+     * @param only        rules ({@link RuleDef}), quests, events, civilizations and roles of this mod that work in this mode and in no galaxy without it
      * @param overrides   choosing the mode also allows this mod's changes to the game's own numbers and calculations, which
      *                    otherwise wait for the player's approval. The New Galaxy screen says so
      */
@@ -126,13 +131,15 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
     /**
      * Reached when the empire has {@code amount} or more of something. {@code ascension} (the Gate is built), {@code rivals_gone}
      * (there were other civilizations, and none is left), {@code home_lost} and {@code bankrupt} (no credits) take no amount;
-     * {@code tech} has a technology as its target and {@code resource} a resource.
+     * {@code tech} has a technology as its target and {@code resource} a resource. {@code met} counts the civilizations met,
+     * {@code explored} the systems visited; {@code at_war} and {@code at_peace} take no amount, and {@code quest} needs a quest
+     * that ended well as its target.
      */
     public record Condition(String type, double amount, ModId target) {
         public Condition {
             if (type == null || !CONDITIONS.contains(type)) throw new IllegalArgumentException("Unknown condition " + type + " (expected one of " + CONDITIONS + ")");
             range(amount, 0, 1e12, "amount");
-            boolean needs = type.equals("resource") || type.equals("tech");
+            boolean needs = type.equals("resource") || type.equals("tech") || type.equals("quest");
             if (needs != (target != null)) throw new IllegalArgumentException(type + (needs ? " needs a target" : " takes no target"));
         }
     }

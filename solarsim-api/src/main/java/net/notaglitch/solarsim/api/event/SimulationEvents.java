@@ -357,4 +357,27 @@ public final class SimulationEvents {
             this.won = won;
         }
     }
+
+    /** A quest has begun, moved on or ended. */
+    public static final class QuestChangedEvent extends Event {
+        public final EmpireHandle empire;
+        public final ModId questId;
+        /** the stage it is in now, or {@code done} or {@code failed} */
+        public final String stage;
+        public QuestChangedEvent(EmpireHandle empire, ModId questId, String stage) {
+            this.empire = empire;
+            this.questId = questId;
+            this.stage = stage;
+        }
+    }
+
+    /** Another civilization has appeared in a galaxy under way. */
+    public static final class CivilizationAppearedEvent extends Event {
+        public final EmpireHandle empire;
+        public final net.notaglitch.solarsim.api.sim.RivalHandle rival;
+        public CivilizationAppearedEvent(EmpireHandle empire, net.notaglitch.solarsim.api.sim.RivalHandle rival) {
+            this.empire = empire;
+            this.rival = rival;
+        }
+    }
 }

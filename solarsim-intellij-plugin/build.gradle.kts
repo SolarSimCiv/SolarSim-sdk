@@ -43,7 +43,7 @@ intellijPlatform {
         version = project.version.toString()
         description = """
             Official IntelliJ IDEA & Android Studio plugin for hybrid SolarSim Civ .ssmod projects.
-            New Project Wizard chooses game version (0.8.8c8.7-snapshot2), side (universal / client / server),
+            New Project Wizard chooses game version (0.8.8c8.7-snapshot4), side (universal / client / server),
             and all eight platforms, and always scaffolds JSON content plus an optional Java entrypoint for
             Android, Desktop, and Dedicated Server. Includes live anti-RCE sandbox inspection, JSON schemas,
             Server/Desktop/Android ADB run configurations, and visual content designers.
