@@ -12,6 +12,7 @@ import net.notaglitch.solarsim.api.sim.StarSystemHandle;
 public final class SimulationEvents {
     private SimulationEvents() {}
 
+    /** A new galaxy is ready, before {@link GalaxyLoadedEvent}. The game only sends it after generation. */
     public static final class GalaxyCreateEvent extends Event {
         public final GalaxyHandle galaxy;
         public final boolean postGeneration;
@@ -21,6 +22,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A galaxy was opened or started, or its mods were changed. */
     public static final class GalaxyLoadedEvent extends Event {
         public final GalaxyHandle galaxy;
         public final EmpireHandle primaryEmpire;
@@ -32,6 +34,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The galaxy is about to be saved: the last chance to store something in it. */
     public static final class GalaxySavingEvent extends Event {
         public final GalaxyHandle galaxy;
         public final EmpireHandle primaryEmpire;
@@ -43,6 +46,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** Time passed. How often this comes depends on the frame rate and the game speed, so use {@code deltaDays}. */
     public static final class SimulationTickEvent extends Event {
         public final GalaxyHandle galaxy;
         public final EmpireHandle primaryEmpire;
@@ -56,6 +60,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A day ended. Every day is sent once, in order, at any speed. */
     public static final class DayElapsedEvent extends Event {
         public final GalaxyHandle galaxy;
         public final EmpireHandle empire;
@@ -67,6 +72,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The empire has a new colony, other than by conquest. */
     public static final class ColonyFoundedEvent extends Event {
         public final EmpireHandle empire;
         public final ColonyHandle colony;
@@ -76,6 +82,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A world changed hands in a war. Sent instead of {@link ColonyFoundedEvent} and {@link ColonyLostEvent}. */
     public static final class ColonyCapturedEvent extends Event {
         public final EmpireHandle newOwner;
         public final EmpireHandle previousOwner;
@@ -87,6 +94,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A colony is gone, other than by conquest. Reasons: {@code supernova}, {@code star_collision}, {@code impact}, {@code lost}. */
     public static final class ColonyLostEvent extends Event {
         public final EmpireHandle owner;
         public final ColonyHandle colony;
@@ -98,6 +106,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The player starts research. Cancelling costs nothing. */
     public static final class TechResearchStartEvent extends CancellableEvent {
         public final EmpireHandle empire;
         public final ModId techId;
@@ -107,6 +116,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The empire has a new technology. */
     public static final class TechResearchedEvent extends Event {
         public final EmpireHandle empire;
         public final ModId techId;
@@ -116,6 +126,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The player launches a craft, or sends one to another star. Cancelling costs nothing. {@code targetBodyId} is -1 unless the transfer autopilot was given a world. */
     public static final class CraftLaunchedEvent extends CancellableEvent {
         public final EmpireHandle empire;
         public final ModId craftKindId;
@@ -129,6 +140,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A craft settled into orbit, or reached another star ({@code body} is null). */
     public static final class CraftArrivedEvent extends Event {
         public final EmpireHandle empire;
         public final CraftHandle craft;
@@ -140,6 +152,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A craft is gone. Reasons: {@code crash}, {@code supernova}, {@code star_collision}, {@code war}, {@code mod}, {@code lost}. */
     public static final class CraftDestroyedEvent extends Event {
         public final EmpireHandle empire;
         public final CraftHandle craft;
@@ -151,6 +164,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A day of fighting at a war's front is about to be worked out. Cancelling makes it a quiet day. */
     public static final class CombatClashEvent extends CancellableEvent {
         public final StarSystemHandle system;
         public final String attackerName;
@@ -167,6 +181,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The player or another civilization is about to declare war. Cancelling keeps the peace and costs nothing. */
     public static final class WarDeclaredEvent extends CancellableEvent {
         public final String aggressor;
         public final String target;
@@ -176,6 +191,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The player or another civilization is about to offer peace. */
     public static final class PeaceProposedEvent extends CancellableEvent {
         public final String proposer;
         public final String target;
@@ -185,6 +201,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** Relations changed. States: {@code war}, {@code truce}, {@code peace}, {@code trade}, {@code cohabitation}, {@code gone}. */
     public static final class DiplomacyChangedEvent extends Event {
         public final String empireA;
         public final String empireB;
@@ -196,6 +213,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The empire reached one of its goals. */
     public static final class GoalCompletedEvent extends Event {
         public final EmpireHandle empire;
         public final int goalIndex;
@@ -207,6 +225,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** The Ascension Gate is complete. */
     public static final class AscensionVictoryEvent extends Event {
         public final EmpireHandle empire;
         public final long day;
@@ -216,6 +235,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** Pirates are about to send a raider to a system. {@code severity} is the raiders already out, plus one. */
     public static final class PirateRaidEvent extends CancellableEvent {
         public final StarSystemHandle system;
         public final double severity;
@@ -225,6 +245,7 @@ public final class SimulationEvents {
         }
     }
 
+    /** A star is about to act up. Types: {@code flare}, {@code great_storm}, {@code supernova}, {@code starquake}. Cancelling prevents it. */
     public static final class HazardTriggeredEvent extends CancellableEvent {
         public final StarSystemHandle system;
         public final String hazardType;
