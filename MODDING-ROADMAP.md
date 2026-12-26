@@ -124,6 +124,13 @@ Tests: `ModSimulationControlTest` and `SimReplayTest` (server), `DedicatedServer
 
 The portable game was run headless as Wii, Vita, Xbox, iOS and tvOS: mods that are only code are refused, and a server that uses one can't be joined. A mod with both code and data can be joined: those players run its data, and the host applies its code. Data mods work in single player and co-op, and change nothing in Versus.
 
+### Portable scripts and capabilities (in development for snapshot4)
+`api/script` compiles `scripts/*.solar` to a small instruction list and runs it with a step budget. It has its own `exp`, `sin`, `pow` and number printing, so results don't depend on the platform. Scripts go through the same handles, events, replacements and `ModUi` as Java mods. `ModRuntime` in the games starts them everywhere; `ModJava` adds Java where there is a JVM or ART. `ModCapability` says what each platform has, and `ApiCompatibility.refusal` turns a missing one into words for the player.
+
+Evidence: `ScriptTest`, `ModDataTest` and `ExtensionContractTest` (SDK), `ScriptModTest` (server, all three game folders). `ParityTest` and `console/nettest/parity` play the same mod for 60 days on the JVM and in the console game and compare every line; that program also ran in Dolphin, in Vita3K and as a UWP app on Windows. C is compiled with `-ffp-contract=off`, or ARM and PowerPC would round some sums differently. No real console, phone or Apple device has run it.
+
+`ModData` and `ModDataGenerator` (`src/datagen/java`, task `generateModData`) write a mod's files at build time and read each one back.
+
 ### Client interfaces (added in 0.8.8c8.7-snapshot2)
 `ModScreen` is the SDK-free hook the game's screen calls; `mods/ModUiBridge` implements it for builds that run mod code. Connected: HUD widgets, panels, planet buttons, system and galaxy overlays, and the started, screen, HUD, world, galaxy map and pointer events. `ModInterfaceTest` (desktop) runs a sandboxed Java mod through all of them with real input. Not connected: audio, the sound event, and the galaxy and empire handles.
 

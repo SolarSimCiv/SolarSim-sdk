@@ -274,7 +274,15 @@ class SolarSimGradlePluginTest {
         val wrong = run().buildAndFail().output
         assertTrue(wrong, wrong.contains("Invalid visuals file"))
 
+        val script = File(res, "scripts/main.solar")
+        script.parentFile.mkdirs()
+        script.writeText("on started {\n    screens.button(\"title\", \"Hi\", \"hi\")\n}\nscreen hi \"Hi\" (ui) {}\n")
         visuals.delete()
+        val screens = run().buildAndFail().output
+        assertTrue(screens, screens.contains("use screens, which wii don't have"))
+        script.writeText("on started {\n    if supports(\"screens\") { screens.button(\"title\", \"Hi\", \"hi\") }\n}\nscreen hi \"Hi\" (ui) {}\n")
+        run().build()
+
         icon.writeText("not a picture")
         val damaged = run().buildAndFail().output
         assertTrue(damaged, damaged.contains("assets/coin.png' can't be used"))
@@ -317,5 +325,64 @@ class SolarSimGradlePluginTest {
         write("after")
         assertEquals(org.gradle.testkit.runner.TaskOutcome.SUCCESS, outcome())
         assertTrue(classText().contains("after"))
+    }
+
+    private fun datagenProject(name: String, extra: String, script: String): File {
+        val dir = tmp.newFolder(name)
+        val apiJar = File(System.getProperty("user.dir")).parentFile
+            .resolve("solarsim-api/build/libs/solarsim-api-${System.getProperty("solarsim.sdk.version")}.jar")
+        File(dir, "settings.gradle.kts").writeText("rootProject.name = \"$name\"\n")
+        File(dir, "build.gradle.kts").writeText("""
+            plugins { id("net.notaglitch.solarsim.mod") }
+            solarsim {
+                modId.set("gen_mod")
+                modVersion.set("1.0.0")
+                dataGenerator.set("com.example.Data")
+                addApiDependency.set(false)
+                $extra
+            }
+            dependencies { compileOnly(files("${apiJar.absolutePath.replace("\\", "\\\\")}")) }
+            """.trimIndent())
+        val src = File(dir, "src/datagen/java/com/example/Data.java")
+        src.parentFile.mkdirs()
+        src.writeText("""
+            package com.example;
+            import java.util.*;
+            import net.notaglitch.solarsim.api.data.*;
+            import net.notaglitch.solarsim.api.registry.*;
+            public class Data implements ModDataGenerator {
+                public void generate(ModData out) {
+                    for (String s : List.of("red", "blue"))
+                        out.resource(new ResourceTypeDef(out.id(s + "_ore"), s + " ore", null, 0xFF102030, null, 5, 2, true, 0.5));
+                    out.script("main", "$script");
+                    out.texts("en_us", Map.of("hello", "Hello"));
+                }
+            }
+            """.trimIndent())
+        return dir
+    }
+
+    private fun gradle(dir: File) = GradleRunner.create().withProjectDir(dir).withPluginClasspath().withArguments("buildMod")
+
+    @Test
+    fun generatedContentShipsForEveryPlatformButItsGeneratorDoesNot() {
+        val dir = datagenProject("gen-mod", """platforms.set(listOf("android", "desktop", "ios", "wii")); capabilities.set(listOf("scripts"))""",
+            "on day(e) { empire.add(\\\"red_ore\\\", 1) }")
+        gradle(dir).build()
+        val zip = java.util.zip.ZipFile(File(dir, "build/libs/gen_mod-1.0.0.ssmod"))
+        zip.use {
+            val names = it.entries().asSequence().map { e -> e.name }.toSet()
+            assertTrue(names.toString(), names.containsAll(listOf("data/resources/red_ore.json", "data/resources/blue_ore.json", "scripts/main.solar", "assets/lang/en_us.json")))
+            assertTrue(names.toString(), names.none { n -> n.endsWith(".class") || n.endsWith(".dex") })
+        }
+        assertEquals(listOf("scripts"), ModArchiveInspector.inspect(File(dir, "build/libs/gen_mod-1.0.0.ssmod").readBytes(), true, true).manifest().requestedCapabilities())
+    }
+
+    @Test
+    fun mistakesStopTheBuild() {
+        val script = gradle(datagenProject("bad-script", "", "on day(e) {\\n  emprie.add(1)\\n}")).buildAndFail().output
+        assertTrue(script, script.contains("scripts/main.solar:2"))
+        val needs = gradle(datagenProject("bad-needs", """platforms.set(listOf("desktop", "wii")); capabilities.set(listOf("screens"))""", "")).buildAndFail().output
+        assertTrue(needs, needs.contains("screens of its own, which wii doesn't have"))
     }
 }

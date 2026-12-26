@@ -15,7 +15,13 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": { "type": "string", "enum": ["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"] },
-      "description": "Explicit target platforms compatible with this mod (defaults from side if omitted). Consoles/Apple run declarative data/*.json, data/rules/*.json, and assets/* only."
+      "description": "Explicit target platforms compatible with this mod (defaults from side if omitted). Consoles/Apple run data/*.json, scripts/*.solar and assets/*, but no Java."
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["data", "assets", "scripts", "heavy_scripts", "java", "screens", "commands", "network", "world_generator_code"] },
+      "description": "What the mod can't do without. A platform that lacks one refuses the mod and says why (0.8.8c8.7-snapshot4)."
     },
     "description": { "type": "string" },
     "authors": { "type": "array", "items": { "type": "string" } },

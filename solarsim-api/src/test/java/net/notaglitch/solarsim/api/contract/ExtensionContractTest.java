@@ -20,6 +20,11 @@ public class ExtensionContractTest {
         assertThrows(IllegalArgumentException.class, () -> v("0.01.0"));
         assertTrue(ApiCompatibility.compareGameVersions("0.8.8c8.10", "0.8.8c8.9") > 0);
         assertTrue(ApiCompatibility.compareGameVersions("0.8.8c8.1-4", "0.8.8c8.1") > 0);
+        String[] inOrder = {"0.8.8c8.6", "0.8.8c8.6-1", "0.8.8c8.7-snapshot1", "0.8.8c8.7-snapshot2", "0.8.8c8.7-snapshot10", "0.8.8c8.7"};
+        for (int i = 1; i < inOrder.length; i++) assertTrue(inOrder[i], ApiCompatibility.compareGameVersions(inOrder[i - 1], inOrder[i]) < 0);
+        assertNull(ApiCompatibility.refusal(java.util.List.of("screens"), "0.8.8c8.7-snapshot4", ModPlatform.SERVER, "Alpha 0.8.8c8.7-snapshot4"));
+        assertEquals("Needs screens of its own", ApiCompatibility.refusal(java.util.List.of("screens"), null, ModPlatform.WII, "0.8.8c8.7"));
+        assertEquals("Needs SolarSim Civ 0.8.8c8.8 or later", ApiCompatibility.refusal(java.util.List.of(), "0.8.8c8.8", ModPlatform.WII, "0.8.8c8.7"));
         var legacy = ModManifest.fromJson("{\"id\":\"example\",\"name\":\"Example\",\"version\":\"1.0.0\"}");
         assertEquals("0.1.0", legacy.apiVersion());
         assertEquals("0.8.8c8.6", legacy.minGameVersion());
