@@ -1,0 +1,21 @@
+{
+  "id": "example_game_mode:long_winter",
+  "name": "Long Winter",
+  "description": "Food is short and the winters are long. Keep your people alive for 200 days and find the warm world.",
+  "setup": { "stars": 100, "rivals": false, "hazards": 0, "worldgen": "example_game_mode:cold_galaxy" },
+  "start": {
+    "resources": { "solarsim:credits": 600, "solarsim:food": 400 },
+    "techs": ["solarsim:habitat_domes"],
+    "worlds": [{ "jumps": 1, "population": 20, "farm": 1 }]
+  },
+  "rules": {
+    "modifiers": { "FOOD_INCOME_MULT": 0.8 },
+    "off": ["war", "pirates"],
+    "only": ["example_game_mode:warm_world"]
+  },
+  "victory": [
+    { "type": "day", "amount": 200 },
+    { "type": "quest", "target": "example_game_mode:warm_world" }
+  ],
+  "defeat": [{ "type": "home_lost" }]
+}

@@ -33,6 +33,7 @@ abstract class SolarSimModExtension @Inject constructor(objects: ObjectFactory) 
     abstract val apiVersion: Property<String>
     abstract val minGameVersion: Property<String>
     abstract val side: Property<String>
+    /** where it runs. A mod without Java runs everywhere it can unless this says otherwise; one with Java on Android, desktop and servers */
     abstract val platforms: ListProperty<String>
     abstract val description: Property<String>
     abstract val authors: ListProperty<String>
@@ -43,6 +44,8 @@ abstract class SolarSimModExtension @Inject constructor(objects: ObjectFactory) 
     abstract val downloadUrl: Property<String>
     /** what the mod can't do without, such as "screens" or "heavy_scripts": platforms that lack it refuse the mod and say why */
     abstract val capabilities: ListProperty<String>
+    /** other mods this one builds on, as [requires] and [optional] write them down */
+    abstract val modDependencies: ListProperty<String>
     /** classes in src/datagen/java that write the mod's files at build time, separated by commas */
     abstract val dataGenerator: Property<String>
     abstract val archiveFormat: Property<String>
@@ -66,6 +69,11 @@ abstract class SolarSimModExtension @Inject constructor(objects: ObjectFactory) 
         minAndroidApi.convention(21)
         addApiDependency.convention(true)
     }
+
+    /** The mod starts after this one, and not without it. [versions] is a range: "*", "1.2.0", ">=1.0.0 <2.0.0" or "^1.2.0". */
+    @JvmOverloads fun requires(modId: String, versions: String = "*") = modDependencies.add("$modId $versions")
+    /** The mod starts after this one if it is there. */
+    @JvmOverloads fun optional(modId: String, versions: String = "*") = modDependencies.add("?$modId $versions")
 
     fun signing(action: Action<SolarSimSigningExtension>) = action.execute(signing)
     fun dev(action: Action<SolarSimDevExtension>) = action.execute(dev)

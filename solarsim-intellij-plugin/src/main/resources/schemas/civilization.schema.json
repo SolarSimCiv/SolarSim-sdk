@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Computer Civilization (data/civilizations/*.json)",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "species"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 30,
+      "minLength": 1
+    },
+    "polity": {
+      "type": "string",
+      "description": "Such as Republic",
+      "maxLength": 30
+    },
+    "species": {
+      "type": "string",
+      "enum": [
+        "aquatic",
+        "terrestrial",
+        "robotic",
+        "solarsim:aquatic",
+        "solarsim:terrestrial",
+        "solarsim:robotic"
+      ]
+    },
+    "color": {
+      "type": "string",
+      "description": "#RRGGBB"
+    },
+    "role": {
+      "type": "string",
+      "description": "A data/roles definition"
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "population": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Millions; 0 for the usual"
+        },
+        "techAge": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "warships": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "attitude": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "What they think of the player"
+        }
+      },
+      "additionalProperties": false
+    },
+    "spawn": {
+      "type": "object",
+      "properties": {
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "day": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "0 to be there from the start"
+        },
+        "minStars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "distance": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Jumps from the player"
+        },
+        "only": {
+          "type": "boolean",
+          "description": "Only a quest, an event or code brings it"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

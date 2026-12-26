@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Colony Building (data/buildings/*.json)",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "costs": {
+      "type": "object",
+      "description": "Amounts by resource, such as solarsim:credits",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "upkeep": {
+      "type": "object",
+      "description": "Amounts by resource, such as solarsim:credits",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "dailyProduction": {
+      "type": "object",
+      "description": "Amounts by resource, such as solarsim:credits",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "requiredTech": {
+      "type": "string"
+    },
+    "maxLevel": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    }
+  }
+}

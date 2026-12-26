@@ -1,16 +1,13 @@
-plugins {
-    java
-}
+plugins { id("net.notaglitch.solarsim.mod") }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release.set(17)
-}
-
-dependencies {
-    compileOnly(project(":solarsim-api"))
+solarsim {
+    modId.set("example_client_hud")
+    modName.set("Telemetry HUD")
+    modVersion.set("1.0.0")
+    side.set("client")
+    platforms.set(listOf("android", "desktop"))
+    description.set("Adds a clean client-side telemetry widget showing current day and system count.")
+    authors.set(listOf("SolarSim Team"))
+    clientEntrypoint.set("com.example.hud.TelemetryHudMod")
+    allowedPackages.set(listOf("com.example.hud"))
 }

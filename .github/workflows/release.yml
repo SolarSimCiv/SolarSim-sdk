@@ -55,18 +55,18 @@ jobs:
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
-      - name: Build and verify SDK core & examples
+      - name: Build and verify SDK core
         run: >
           ./gradlew
           :solarsim-api:check
           :solarsim-sandbox:check
           :solarsim-gradle-plugin:check
-          :examples:example-server-admin:build
-          :examples:example-universal-content:build
-          :examples:example-client-hud:build
           -PskipIntellijPlugin=true
           -PsdkVersion="${{ steps.ver.outputs.version }}"
           --no-daemon
+
+      - name: Build the example mods with this SDK
+        run: ./gradlew -p examples buildMod -PskipIntellijPlugin=true --no-daemon
 
       - name: Build and verify IntelliJ plugin
         run: >
@@ -78,6 +78,7 @@ jobs:
 
       - name: Test docs-site and mods-platform
         run: |
+          ./gradlew :solarsim-sandbox:checkerJar -PskipIntellijPlugin=true --no-daemon
           (cd docs-site && node --test test/docs.test.mjs)
           (cd mods-platform && node --test test/*.test.mjs)
 

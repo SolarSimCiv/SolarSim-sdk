@@ -2,13 +2,19 @@ package net.notaglitch.solarsim.gradle
 
 import com.android.tools.r8.D8
 import com.android.tools.r8.D8Command
+import com.android.tools.r8.Diagnostic
+import com.android.tools.r8.DiagnosticsHandler
 import com.android.tools.r8.OutputMode
+import com.android.tools.r8.errors.InterfaceDesugarMissingTypeDiagnostic
+import com.android.tools.r8.origin.PathOrigin
 import net.notaglitch.solarsim.api.ModCapability
+import net.notaglitch.solarsim.api.ModDependency
 import net.notaglitch.solarsim.api.ModManifest
 import net.notaglitch.solarsim.api.ModPlatform
 import net.notaglitch.solarsim.api.ModSide
 import net.notaglitch.solarsim.api.asset.AssetRules
 import net.notaglitch.solarsim.api.asset.VisualDef
+import net.notaglitch.solarsim.api.contract.ApiCompatibility
 import net.notaglitch.solarsim.api.registry.RegistryJsonLoader
 import net.notaglitch.solarsim.api.script.Script
 import net.notaglitch.solarsim.api.script.ScriptException
@@ -58,6 +64,7 @@ abstract class GenerateModJsonTask : DefaultTask() {
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
     @get:Input @get:Optional abstract val downloadUrl: Property<String>
     @get:Input @get:Optional abstract val capabilities: ListProperty<String>
+    @get:Input @get:Optional abstract val modDependencies: ListProperty<String>
     @get:OutputFile abstract val outputFile: RegularFileProperty
 
     @TaskAction
@@ -72,6 +79,13 @@ abstract class GenerateModJsonTask : DefaultTask() {
             rawPlatforms.map { ModPlatform.parse(it) }
         }
         val wanted = checkedCapabilities(capabilities.orNull, parsedPlatforms)
+        val api = try {
+            ApiCompatibility.Version.parse(apiVersion.get())
+        } catch (e: IllegalArgumentException) {
+            throw GradleException("apiVersion must look like 0.1.0, not '${apiVersion.get()}'", e)
+        }
+        if (ApiCompatibility.IMPLEMENTED.none { ApiCompatibility.supports(it, api) })
+            throw GradleException("No game this SDK knows runs mod API $api (it knows ${ApiCompatibility.IMPLEMENTED.joinToString()}). The game would refuse the mod.")
         val hasConsoleOrApple = parsedPlatforms.any { it.isConsoleOrApple() }
         if (hasConsoleOrApple && (!entrypoint.orNull.isNullOrBlank() || !clientEntrypoint.orNull.isNullOrBlank())) {
             logger.lifecycle(
@@ -91,7 +105,7 @@ abstract class GenerateModJsonTask : DefaultTask() {
             clientEntrypoint.orNull,
             serverEntrypoint.orNull,
             allowedPackages.orNull ?: emptyList(),
-            emptyList(),
+            parsedDependencies(modId.get(), modDependencies.orNull),
             downloadUrl.orNull,
             wanted,
             parsedPlatforms,
@@ -99,6 +113,22 @@ abstract class GenerateModJsonTask : DefaultTask() {
         )
         out.writeText(manifest.toJson(), StandardCharsets.UTF_8)
     }
+}
+
+/** Those declared with requires and optional in the DSL, as "id range" or "?id range". */
+internal fun parsedDependencies(modId: String, raw: List<String>?): List<ModDependency> {
+    val out = raw.orEmpty().map { line ->
+        val optional = line.startsWith("?")
+        val id = line.removePrefix("?").substringBefore(' ')
+        try {
+            ModDependency(id, line.substringAfter(' ', "*"), optional)
+        } catch (e: IllegalArgumentException) {
+            throw GradleException(e.message ?: "Bad dependency '$line'", e)
+        }
+    }
+    out.groupBy { it.id() }.forEach { (id, same) -> if (same.size > 1) throw GradleException("The mod names its dependency '$id' twice") }
+    if (out.any { it.id() == modId }) throw GradleException("The mod can't need itself")
+    return out
 }
 
 /** Refuses names that don't exist, and targets that would refuse the mod anyway. */
@@ -258,13 +288,18 @@ abstract class CompileModDexTask : DefaultTask() {
         } else emptyList()
         if (classFiles.isEmpty()) return
 
-        D8.run(
-            D8Command.builder()
-                .setMinApiLevel(minAndroidApi.get())
-                .addProgramFiles(classFiles)
-                .setOutput(outDir.toPath(), OutputMode.DexIndexed)
-                .build()
-        )
+        val quieter = object : DiagnosticsHandler {
+            // SdkDefaults has done what this warns of
+            override fun warning(d: Diagnostic) =
+                if (d is InterfaceDesugarMissingTypeDiagnostic) logger.info(d.diagnosticMessage) else super.warning(d)
+        }
+        val command = D8Command.builder(quieter)
+            .setMinApiLevel(minAndroidApi.get())
+            .setOutput(outDir.toPath(), OutputMode.DexIndexed)
+        SdkDefaults.fill(classFiles.map(Files::readAllBytes)).forEachIndexed { i, bytes ->
+            command.addClassProgramData(bytes, PathOrigin(classFiles[i]))
+        }
+        D8.run(command.build())
 
         val pkgs = allowedPackages.orNull ?: emptyList()
         val dexFiles = outDir.walkTopDown().filter { it.isFile && it.extension == "dex" }.toList()

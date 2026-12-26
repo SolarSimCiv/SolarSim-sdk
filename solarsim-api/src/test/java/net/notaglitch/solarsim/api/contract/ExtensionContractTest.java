@@ -34,6 +34,16 @@ public class ExtensionContractTest {
                 ModPlatform.DESKTOP,ModSide.CLIENT,Set.of()).compatible());
     }
 
+    @Test public void aModForAnotherApiIsRefusedInWords() {
+        assertEquals("Needs a newer version of SolarSim Civ (mod API 0.3.0)", ApiCompatibility.apiRefusal("0.3.0", List.of(v("0.1.2"), v("0.2.0"))));
+        assertEquals("Needs a newer version of SolarSim Civ (mod API 0.1.9)", ApiCompatibility.apiRefusal("0.1.9", List.of(v("0.1.2"))));
+        assertEquals("Made for mod API 0.1.0, which this version doesn't run", ApiCompatibility.apiRefusal("0.1.0", List.of(v("0.2.0"))));
+        assertNull(ApiCompatibility.apiRefusal("0.1.1", List.of(v("0.1.2"), v("0.2.0"))));
+        assertNull("written before versions were checked", ApiCompatibility.apiRefusal("1", List.of(v("0.1.2"))));
+        var m = ModManifest.fromJson("{\"id\":\"example\",\"name\":\"Example\",\"version\":\"1.0.0\",\"apiVersion\":\"9.0.0\",\"minGameVersion\":\"9.9.9\"}");
+        assertEquals("Needs a newer version of SolarSim Civ (mod API 9.0.0)", ApiCompatibility.refusal(m, ModPlatform.WII, "0.8.8c8.7"));
+    }
+
     @Test public void preflightFailsClosed() {
         var m = ModManifest.fromJson("{\"id\":\"example\",\"name\":\"Example\",\"version\":\"1.0.0\",\"apiVersion\":\"0.2.0\",\"minGameVersion\":\"0.8.8c8.7\",\"side\":\"server\",\"platforms\":[\"server\"],\"capabilities\":[\"custom.network\"]}");
         var r = ApiCompatibility.check(m,List.of(v("0.1.0")),"0.8.8c8.6",ModPlatform.DESKTOP,ModSide.CLIENT,Set.of());

@@ -95,7 +95,11 @@ public final class ModArchiveInspector {
                     violations.add(error("archive", "size", "Archive exceeds max uncompressed size (64 MB)", ""));
                     return fail(archiveSha, violations);
                 }
-                entries.put(name, data);
+                if (entries.put(name, data) != null) {
+                    // some readers take the first and some the last
+                    violations.add(error("archive", name, "Two entries have this name", "Build with solarsim-gradle-plugin."));
+                    return fail(archiveSha, violations);
+                }
             }
         } catch (IOException e) {
             violations.add(error("archive", "zip", "Failed to read archive: " + e.getMessage(), "Ensure the file is a valid .ssmod or .jar archive."));
@@ -167,6 +171,11 @@ public final class ModArchiveInspector {
                 modClassNames.addAll(DexBytecodeVerifier.readDefinedClasses(e.getValue()));
             }
         }
+
+        for (String pkg : manifest.allowedPackages()) if (SandboxPolicy.isReserved(pkg))
+            violations.add(error("mod.json", pkg, "A mod can't have this package", "Put your classes in a package of your own, such as com.example.mymod."));
+        for (String cn : modClassNames) if (SandboxPolicy.isReserved(cn))
+            violations.add(error("archive", cn, "This name belongs to Java, Android or the game", "Put your classes in a package of your own, such as com.example.mymod."));
 
         // 5. Verify JVM bytecode
         if (verifyJvm) {

@@ -92,7 +92,7 @@ function createMockEnv() {
               id: args[0], mod_id: args[1], version: args[2], api_version: args[3], game_versions_json: args[4],
               platforms_json: args[5], changelog_md: args[6], file_name: args[7], r2_key: args[8], file_size: args[9],
               sha256: args[10], sha512: args[11], signed: args[12], signer_fingerprint: args[13], signer_label: args[14],
-              sandbox_verified: 1, dependencies_json: "[]", downloads: 0, created_at: args[15],
+              sandbox_verified: 1, dependencies_json: args[15], downloads: 0, created_at: args[16],
             });
           } else if (sql.startsWith("UPDATE mods SET name = ?")) {
             const m = tables.mods.find(x => x.id === args[7]); if(m) Object.assign(m,{name:args[0],summary:args[1],description_md:args[2],license:args[3],source_url:args[4],categories_json:args[5],updated_at:args[6]});
@@ -127,7 +127,13 @@ function createMockEnv() {
   tables.users.push({ id: "u1", username: "Andromeda", avatar_url: "" });
   tables.api_tokens.push({ id: "t1", user_id: "u1", token_hash: hash, scopes_json: '["publish","delete"]', revoked_at: null });
 
-  return { env: { DB, MODS_BUCKET, PUBLIC_BASE_URL: "https://mods.solarsim.fun" }, rawToken, r2, tables };
+  // The real check is tested in upload-check.test.mjs.
+  const CHECK_MOD = async (bytes) => ({
+    passed: true, reasons: [], sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+    signed: true, signerFingerprint: "AB12-CD34", signerLabel: null,
+    manifest: { id: "antimatter", version: "1.0.0", apiVersion: "0.1.0", minGameVersion: "0.8.8c8.6", side: "universal", platforms: ["android", "desktop", "server"], dependencies: [] },
+  });
+  return { env: { DB, MODS_BUCKET, CHECK_MOD, PUBLIC_BASE_URL: "https://mods.solarsim.fun" }, rawToken, r2, tables };
 }
 
 test("full lifecycle: auth guard, publish, upload, v1/v2/AMP search, hash lookup, stream download, delete", async () => {

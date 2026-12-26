@@ -1,0 +1,8 @@
+{
+  "id": "example_rivals:trader",
+  "name": "Trader",
+  "description": "Would rather sell to you than fight you.",
+  "species": ["solarsim:aquatic", "solarsim:terrestrial"],
+  "weight": 1,
+  "policy": { "aggression": 0.2, "attitude": 25, "offers": 4, "treaties": -30, "fleet": 0.6 }
+}

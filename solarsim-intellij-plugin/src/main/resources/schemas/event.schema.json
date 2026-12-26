@@ -2,26 +2,199 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "SolarSim Random Event Definition",
   "type": "object",
-  "required": ["id", "title"],
+  "required": [
+    "id",
+    "title"
+  ],
   "properties": {
-    "id": { "type": "string" },
-    "title": { "type": "string" },
-    "body": { "type": "string" },
-    "weight": { "type": "number", "minimum": 0 },
-    "minDay": { "type": "integer", "minimum": 0 },
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "weight": {
+      "type": "number",
+      "minimum": 0
+    },
+    "minDay": {
+      "type": "integer",
+      "minimum": 0
+    },
     "choices": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "label"],
+        "required": [
+          "id",
+          "label"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "label": { "type": "string" },
-          "outcomeText": { "type": "string" },
-          "resourceDeltas": { "type": "object", "additionalProperties": { "type": "number" } },
-          "unlockTech": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "outcomeText": {
+            "type": "string"
+          },
+          "resourceDeltas": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "unlockTech": {
+            "type": "string"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "resource",
+                    "tech",
+                    "modifier",
+                    "warships",
+                    "reputation",
+                    "attitude",
+                    "war",
+                    "peace",
+                    "civilization",
+                    "pirates",
+                    "quest",
+                    "event",
+                    "reveal",
+                    "message"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "description": "For resource, tech, attitude, war, peace, civilization, quest and event: which one"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": -1000000000.0,
+                  "maximum": 1000000000.0
+                },
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "CREDITS_INCOME_MULT",
+                    "FOOD_INCOME_MULT",
+                    "STRUCTURALS_INCOME_MULT",
+                    "VOLATILES_INCOME_MULT",
+                    "EXOTICS_INCOME_MULT",
+                    "SCIENCE_RATE_MULT",
+                    "UPKEEP_COST_MULT",
+                    "LAUNCH_FUEL_COST_MULT",
+                    "CRAFT_COST_MULT",
+                    "POPULATION_CAP_MULT",
+                    "POPULATION_GROWTH_MULT",
+                    "CRAFT_SPEED_MULT",
+                    "COMBAT_ATTACK_MULT",
+                    "COMBAT_DEFENSE_MULT"
+                  ],
+                  "description": "For modifier"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Shown to the player; needed for message",
+                  "maxLength": 400
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "description": "What else happens"
+          }
         }
       }
+    },
+    "spawn": {
+      "type": "object",
+      "description": "When it comes up",
+      "properties": {
+        "on": {
+          "type": "string",
+          "enum": [
+            "explore",
+            "day"
+          ]
+        },
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maxDay": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "0 for no end"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "population",
+                  "systems",
+                  "worlds",
+                  "warships",
+                  "resource",
+                  "tech",
+                  "ascension",
+                  "rivals_gone",
+                  "home_lost",
+                  "bankrupt",
+                  "met",
+                  "explored",
+                  "at_war",
+                  "at_peace",
+                  "quest"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000.0,
+                "description": "This many or more"
+              },
+              "target": {
+                "type": "string",
+                "description": "For resource, tech and quest: which one"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 16
+        },
+        "repeatEvery": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Days; 0 for once"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

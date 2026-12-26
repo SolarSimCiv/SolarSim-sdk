@@ -1,0 +1,9 @@
+// Runs on every platform. The host's copy changes the galaxy; for a player who joined, add does nothing.
+let load_of_ice = 20
+
+on craft_arrived(e) {
+    if e.craft.type != mod.id + ":ice_hauler" { return }
+    empire.add("solarsim:volatiles", load_of_ice)
+    save("hauled", load("hauled", 0) + load_of_ice)
+    say("An Ice Hauler brought " + load_of_ice + " volatiles. " + load("hauled") + " in all.")
+}

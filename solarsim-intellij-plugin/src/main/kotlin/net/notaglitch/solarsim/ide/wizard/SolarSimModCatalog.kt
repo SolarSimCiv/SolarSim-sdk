@@ -9,6 +9,10 @@ object SolarSimModCatalog {
     const val API_VERSION = "0.1.0"
     const val GAME_C87_SNAPSHOT4 = "0.8.8c8.7-snapshot4"
     const val SDK_C87_SNAPSHOT4 = "0.1.2-0.8.8c8.7-snapshot4"
+    const val GAME_C87_SNAPSHOT3 = "0.8.8c8.7-snapshot3"
+    const val SDK_C87_SNAPSHOT3 = "0.1.2-0.8.8c8.7-snapshot3"
+    const val GAME_C87_SNAPSHOT2 = "0.8.8c8.7-snapshot2"
+    const val SDK_C87_SNAPSHOT2 = "0.1.2-0.8.8c8.7-snapshot2"
     const val GAME_C87_SNAPSHOT1 = "0.8.8c8.7-snapshot1"
     const val SDK_C87_SNAPSHOT1 = "0.1.1-0.8.8c8.7-snapshot1"
 
@@ -21,6 +25,16 @@ object SolarSimModCatalog {
             GAME_C87_SNAPSHOT4,
             SDK_C87_SNAPSHOT4,
             "0.8.8c8.7-snapshot4  (SDK 0.1.2, hybrid .ssmod)"
+        ),
+        GameTarget(
+            GAME_C87_SNAPSHOT3,
+            SDK_C87_SNAPSHOT3,
+            "0.8.8c8.7-snapshot3  (SDK 0.1.2, hybrid .ssmod)"
+        ),
+        GameTarget(
+            GAME_C87_SNAPSHOT2,
+            SDK_C87_SNAPSHOT2,
+            "0.8.8c8.7-snapshot2  (SDK 0.1.2, hybrid .ssmod)"
         ),
         GameTarget(
             GAME_C87_SNAPSHOT1,

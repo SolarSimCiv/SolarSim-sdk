@@ -14,7 +14,16 @@ class SolarSimJsonSchemaProviderFactory : JsonSchemaProviderFactory {
         schemaProvider("SolarSim Species", "/schemas/species.schema.json") { it.path.contains("/data/species/") && it.extension == "json" },
         schemaProvider("SolarSim Resource", "/schemas/resource.schema.json") { it.path.contains("/data/resources/") && it.extension == "json" },
         schemaProvider("SolarSim Event", "/schemas/event.schema.json") { it.path.contains("/data/events/") && it.extension == "json" },
-        schemaProvider("SolarSim Rule", "/schemas/rule.schema.json") { it.path.contains("/data/rules/") && it.extension == "json" }
+        schemaProvider("SolarSim Rule", "/schemas/rule.schema.json") { it.path.contains("/data/rules/") && it.extension == "json" },
+        schemaProvider("SolarSim Game Mode", "/schemas/gamemode.schema.json") { it.path.contains("/data/gamemodes/") && it.extension == "json" },
+        schemaProvider("SolarSim World Generation", "/schemas/worldgen.schema.json") { it.path.contains("/data/worldgen/") && it.extension == "json" },
+        schemaProvider("SolarSim Role", "/schemas/role.schema.json") { it.path.contains("/data/roles/") && it.extension == "json" },
+        schemaProvider("SolarSim Civilization", "/schemas/civilization.schema.json") { it.path.contains("/data/civilizations/") && it.extension == "json" },
+        schemaProvider("SolarSim Quest", "/schemas/quest.schema.json") { it.path.contains("/data/quests/") && it.extension == "json" },
+        schemaProvider("SolarSim Building", "/schemas/building.schema.json") { it.path.contains("/data/buildings/") && it.extension == "json" },
+        schemaProvider("SolarSim Lore", "/schemas/lore.schema.json") { it.path.contains("/data/lore/") && it.extension == "json" },
+        schemaProvider("SolarSim Art and Sound", "/schemas/visual.schema.json") { it.path.contains("/data/visuals/") && it.extension == "json" },
+        schemaProvider("SolarSim Override", "/schemas/override.schema.json") { it.path.contains("/data/overrides/") && it.extension == "json" }
     )
 
     private fun schemaProvider(

@@ -2,8 +2,9 @@
 
 Status: **v0.2.0 foundation; reference helpers published in SDK 0.1.1.** This document
 defines the contract for new extension points. It does not imply every
-runtime system already implements these contracts. The current
-SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet.
+runtime system already implements these contracts. From snapshot4 (in
+development) every game loader calls `ApiCompatibility.refusal` before a mod
+starts, and a mod that fails to start is cleaned up like one that is switched off.
 
 ## 1. Identity, ownership and extension lifecycle
 
@@ -26,7 +27,7 @@ SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet
   declared by the mod and granted by the host. It must identify the
   target, expected contract revision, operation and conflict policy.
   The SDK supplies a platform-neutral `ExtensionPoint` descriptor for exact revision, schema IDs, scope, phase, supported operations and capability checks. No automatic replacement through ordinary registration, and no implicit
-  privilege from a signed archive. The first replacement API, `SimulationHandle.replace`, is in development for snapshot3.
+  privilege from a signed archive. The first replacement API, `SimulationHandle.replace`, is available from snapshot3.
 - Resolve dependencies first, reject duplicate mod IDs, incompatible
   required dependencies and cycles before any entrypoint runs.
   Order independent extensions by stable namespaced ID, never
@@ -55,7 +56,8 @@ SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet
   version are likewise independent.
 - Before 1.0, a minor increment is a new compatibility line; a patch
   within the line is backward-compatible. A 0.2 runtime does not
-  automatically support 0.1. Starting at 1.0, a major increment is the
+  automatically support 0.1: when the API becomes 0.2.0, keep 0.1.2 in
+  `ApiCompatibility.IMPLEMENTED` as long as the baseline tests pass. Starting at 1.0, a major increment is the
   breaking boundary; minor/patch upgrades preserve the contract.
 - An implemented API version accepts requests on its compatible line
   no newer than itself. Older lines are usable only if the host explicitly
@@ -69,8 +71,8 @@ SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet
   should explicitly declare API version, minimum game, platform IDs,
   side and required capabilities.
 - `ApiCompatibility.check` is a pure shared preflight for API versions,
-  minimum game, platform, side and granted capabilities. This must be
-  called by the future host before loading; it does not grant privileges,
+  minimum game, platform, side and granted capabilities. The game uses its
+  `refusal` form, which gives the reason in words. It does not grant privileges,
   verify a signature, resolve dependencies or authorize executable code.
 - Keep documented compatible signatures and behaviors. Add new default
   interface methods or separate extension interfaces rather than adding
@@ -80,8 +82,8 @@ SDK is v0.1.1-0.8.8c8.7-snapshot1; its game loader does not call the helpers yet
   Deprecate and document replacements before removal in a breaking line.
   An additive change still needs behavioral and compatibility tests.
 - The ABI regression test checks released public/protected class, member,
-  constructor and abstract-method descriptors against the immutable
-  published SDK snapshot (756 descriptors). It catches signature
+  constructor and abstract-method descriptors against the published SDKs
+  for c8.6 and snapshots 1 to 3. It catches signature
   changes, not all behavioral or binary-compatibility edge cases.
   Add behavioral fixtures for each supported old mod/API and
   platform; keep any intentional breaking baseline separate and

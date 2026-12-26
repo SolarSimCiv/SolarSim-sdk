@@ -1,0 +1,6 @@
+{
+  "id": "example_game_mode:cold_galaxy",
+  "name": "Cold galaxy",
+  "description": "Icy worlds almost everywhere.",
+  "worlds": { "ice": 5 }
+}

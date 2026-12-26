@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Civilization Role (data/roles/*.json)",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "species": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Only these; all if left out"
+    },
+    "weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "How often the game's own civilizations get it; 0 for never"
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "expansion": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How often they look for a world to settle, as a multiple"
+        },
+        "reach": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 50,
+          "description": "Jumps added to how far they settle"
+        },
+        "worlds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many worlds they hold at most, as a multiple"
+        },
+        "growth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How fast their people grow, as a multiple"
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How fast they advance, as a multiple"
+        },
+        "fleet": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How many warships they can have, as a multiple"
+        },
+        "aggression": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "How likely they are to start a war when they have a reason, as a multiple"
+        },
+        "warAttitude": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "The attitude below which they may start a war; usually -60"
+        },
+        "warOdds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How much stronger than you they want to be first; usually 1.5"
+        },
+        "needsRoom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "1 if they start wars only when their worlds are full"
+        },
+        "attitude": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Added to what they think of you in the long run"
+        },
+        "offers": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How often they propose something, as a multiple"
+        },
+        "treaties": {
+          "type": "number",
+          "minimum": -200,
+          "maximum": 200,
+          "description": "Added to the attitude they need for treaties"
+        },
+        "demands": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "How often they make demands, as a multiple"
+        }
+      },
+      "additionalProperties": false
+    },
+    "worlds": {
+      "type": "object",
+      "description": "How much they like each world",
+      "propertyNames": {
+        "enum": [
+          "rocky",
+          "desert",
+          "ocean",
+          "terran",
+          "ice",
+          "lava",
+          "toxic",
+          "gas",
+          "ice_giant",
+          "comet",
+          "bio"
+        ]
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -21,13 +21,11 @@ dependencyResolutionManagement {
 
 rootProject.name = "SolarSim-sdk"
 
+// the mods in examples/ are a build of their own: ./gradlew -p examples buildMod
 listOf(
     "solarsim-api",
     "solarsim-sandbox",
-    "solarsim-gradle-plugin",
-    "examples:example-server-admin",
-    "examples:example-universal-content",
-    "examples:example-client-hud"
+    "solarsim-gradle-plugin"
 ).forEach { path ->
     val dir = file(path.replace(':', '/'))
     if (dir.isDirectory) include(":$path")

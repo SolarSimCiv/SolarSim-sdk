@@ -379,10 +379,62 @@ class SolarSimGradlePluginTest {
     }
 
     @Test
+    fun aModWithoutJavaRunsEverywhereUnlessItSaysOtherwise() {
+        fun platforms(name: String, extra: String): List<String> {
+            val dir = datagenProject(name, extra, "on day(e) { empire.add(\\\"red_ore\\\", 1) }")
+            gradle(dir).build()
+            return ModArchiveInspector.inspect(File(dir, "build/libs/gen_mod-1.0.0.ssmod").readBytes(), true, true).manifest().platforms().map { it.id() }.sorted()
+        }
+        val all = listOf("android", "desktop", "ios", "server", "tvos", "vita", "wii", "xbox")
+        assertEquals(all, platforms("any-mod", ""))
+        assertEquals(all - "server", platforms("look-mod", """side.set("client")"""))
+        assertEquals(listOf("android", "desktop", "ios", "tvos", "xbox"), platforms("screen-mod", """capabilities.set(listOf("screens"))""").minus("server"))
+        assertEquals(listOf("wii"), platforms("one-mod", """platforms.set(listOf("wii"))"""))
+    }
+
+    @Test
     fun mistakesStopTheBuild() {
         val script = gradle(datagenProject("bad-script", "", "on day(e) {\\n  emprie.add(1)\\n}")).buildAndFail().output
         assertTrue(script, script.contains("scripts/main.solar:2"))
         val needs = gradle(datagenProject("bad-needs", """platforms.set(listOf("desktop", "wii")); capabilities.set(listOf("screens"))""", "")).buildAndFail().output
         assertTrue(needs, needs.contains("screens of its own, which wii doesn't have"))
+    }
+
+    @Test
+    fun dependenciesReachTheManifestAndMistakesInThemStopTheBuild() {
+        val dir = datagenProject("needs-mod", """requires("base_mod", ">=1.2.0"); optional("nice_mod")""", "")
+        gradle(dir).build()
+        val needs = ModArchiveInspector.inspect(File(dir, "build/libs/gen_mod-1.0.0.ssmod").readBytes(), true, true).manifest().dependencies()
+        assertEquals(listOf("base_mod >=1.2.0 false", "nice_mod * true"), needs.map { "${it.id()} ${it.versionRange()} ${it.optional()}" })
+        val self = gradle(datagenProject("self-mod", """requires("gen_mod")""", "")).buildAndFail().output
+        assertTrue(self, self.contains("can't need itself"))
+        val twice = gradle(datagenProject("twice-mod", """requires("a_mod"); optional("a_mod")""", "")).buildAndFail().output
+        assertTrue(twice, twice.contains("a_mod"))
+        val newer = gradle(datagenProject("newer-mod", """apiVersion.set("0.9.0")""", "")).buildAndFail().output
+        assertTrue(newer, newer.contains("0.9.0"))
+    }
+
+    @Test
+    fun methodsAModLeavesOutAreInItsAndroidCode() {
+        val compile = { name: String, code: String ->
+            val dir = tmp.newFolder()
+            val src = File(dir, "$name.java").apply { writeText(code) }
+            assertEquals(0, javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "17",
+                "-cp", System.getProperty("java.class.path"), "-d", dir.path, src.path))
+            dir.walkTopDown().filter { it.extension == "class" }.map { it.readBytes() }.toList()
+        }
+        fun methods(b: ByteArray) = org.objectweb.asm.tree.ClassNode().also { org.objectweb.asm.ClassReader(b).accept(it, 0) }.let { c -> c.name to c.methods.map { it.name }.toSet() }
+        val filled = SdkDefaults.fill(compile("M", """
+            import net.notaglitch.solarsim.api.*; import net.notaglitch.solarsim.api.client.*;
+            public class M implements SolarSimMod { public void onLoad(ModContext c) {} public void onEnable() { System.gc(); }
+              static abstract class Base implements CustomScreen { public boolean onBack() { return true; } }
+              static class S extends Base { public ModId id() { return null; } public String title() { return ""; } public void build(UiLayout u) {} }
+              static class Plain {} }
+            """)).map(::methods).toMap()
+        assertEquals(setOf("<init>", "onLoad", "onEnable", "onDisable", "onUnload"), filled["M"])
+        assertEquals(setOf("<init>"), filled["M\$Plain"])
+        val screen = filled["M\$S"]!! + filled["M\$Base"]!!
+        assertTrue(screen.toString(), screen.containsAll(listOf("onOpen", "onClose", "renderBackground", "transition", "onBack")))
+        assertFalse("its parent's stays in force", filled["M\$S"]!!.contains("onBack"))
     }
 }

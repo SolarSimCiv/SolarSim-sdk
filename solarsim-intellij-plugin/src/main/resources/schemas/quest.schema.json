@@ -1,0 +1,463 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Quest (data/quests/*.json)",
+  "type": "object",
+  "required": [
+    "id",
+    "stages"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 1000000,
+          "description": "-1 for never by itself"
+        },
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Each day"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "population",
+                  "systems",
+                  "worlds",
+                  "warships",
+                  "resource",
+                  "tech",
+                  "ascension",
+                  "rivals_gone",
+                  "home_lost",
+                  "bankrupt",
+                  "met",
+                  "explored",
+                  "at_war",
+                  "at_peace",
+                  "quest"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000000000,
+                "description": "This many or more"
+              },
+              "target": {
+                "type": "string",
+                "description": "For resource, tech and quest: which one"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 16
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "name, or modid:name"
+          },
+          "maxItems": 16,
+          "description": "Quests that have ended well"
+        },
+        "repeatEvery": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Days; 0 for once in a galaxy"
+        }
+      },
+      "additionalProperties": false
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,40}$"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "day",
+                    "population",
+                    "systems",
+                    "worlds",
+                    "warships",
+                    "resource",
+                    "tech",
+                    "ascension",
+                    "rivals_gone",
+                    "home_lost",
+                    "bankrupt",
+                    "met",
+                    "explored",
+                    "at_war",
+                    "at_peace",
+                    "quest"
+                  ]
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000000000,
+                  "description": "This many or more"
+                },
+                "target": {
+                  "type": "string",
+                  "description": "For resource, tech and quest: which one"
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 16
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "effects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "resource",
+                          "tech",
+                          "modifier",
+                          "warships",
+                          "reputation",
+                          "attitude",
+                          "war",
+                          "peace",
+                          "civilization",
+                          "pirates",
+                          "quest",
+                          "event",
+                          "reveal",
+                          "message"
+                        ]
+                      },
+                      "target": {
+                        "type": "string",
+                        "description": "For resource, tech, attitude, war, peace, civilization, quest and event: which one"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "minimum": -1000000000,
+                        "maximum": 1000000000
+                      },
+                      "key": {
+                        "type": "string",
+                        "enum": [
+                          "CREDITS_INCOME_MULT",
+                          "FOOD_INCOME_MULT",
+                          "STRUCTURALS_INCOME_MULT",
+                          "VOLATILES_INCOME_MULT",
+                          "EXOTICS_INCOME_MULT",
+                          "SCIENCE_RATE_MULT",
+                          "UPKEEP_COST_MULT",
+                          "LAUNCH_FUEL_COST_MULT",
+                          "CRAFT_COST_MULT",
+                          "POPULATION_CAP_MULT",
+                          "POPULATION_GROWTH_MULT",
+                          "CRAFT_SPEED_MULT",
+                          "COMBAT_ATTACK_MULT",
+                          "COMBAT_DEFENSE_MULT"
+                        ],
+                        "description": "For modifier"
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Shown to the player; needed for message",
+                        "maxLength": 400
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "maxItems": 32
+                },
+                "next": {
+                  "type": "string",
+                  "description": "A stage, done or failed"
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 6
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "0 for as long as it takes"
+          },
+          "begin": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "resource",
+                    "tech",
+                    "modifier",
+                    "warships",
+                    "reputation",
+                    "attitude",
+                    "war",
+                    "peace",
+                    "civilization",
+                    "pirates",
+                    "quest",
+                    "event",
+                    "reveal",
+                    "message"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "description": "For resource, tech, attitude, war, peace, civilization, quest and event: which one"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": -1000000000,
+                  "maximum": 1000000000
+                },
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "CREDITS_INCOME_MULT",
+                    "FOOD_INCOME_MULT",
+                    "STRUCTURALS_INCOME_MULT",
+                    "VOLATILES_INCOME_MULT",
+                    "EXOTICS_INCOME_MULT",
+                    "SCIENCE_RATE_MULT",
+                    "UPKEEP_COST_MULT",
+                    "LAUNCH_FUEL_COST_MULT",
+                    "CRAFT_COST_MULT",
+                    "POPULATION_CAP_MULT",
+                    "POPULATION_GROWTH_MULT",
+                    "CRAFT_SPEED_MULT",
+                    "COMBAT_ATTACK_MULT",
+                    "COMBAT_DEFENSE_MULT"
+                  ],
+                  "description": "For modifier"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Shown to the player; needed for message",
+                  "maxLength": 400
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "description": "As it starts"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "resource",
+                    "tech",
+                    "modifier",
+                    "warships",
+                    "reputation",
+                    "attitude",
+                    "war",
+                    "peace",
+                    "civilization",
+                    "pirates",
+                    "quest",
+                    "event",
+                    "reveal",
+                    "message"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "description": "For resource, tech, attitude, war, peace, civilization, quest and event: which one"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": -1000000000,
+                  "maximum": 1000000000
+                },
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "CREDITS_INCOME_MULT",
+                    "FOOD_INCOME_MULT",
+                    "STRUCTURALS_INCOME_MULT",
+                    "VOLATILES_INCOME_MULT",
+                    "EXOTICS_INCOME_MULT",
+                    "SCIENCE_RATE_MULT",
+                    "UPKEEP_COST_MULT",
+                    "LAUNCH_FUEL_COST_MULT",
+                    "CRAFT_COST_MULT",
+                    "POPULATION_CAP_MULT",
+                    "POPULATION_GROWTH_MULT",
+                    "CRAFT_SPEED_MULT",
+                    "COMBAT_ATTACK_MULT",
+                    "COMBAT_DEFENSE_MULT"
+                  ],
+                  "description": "For modifier"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Shown to the player; needed for message",
+                  "maxLength": 400
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "description": "When it is over"
+          },
+          "next": {
+            "type": "string",
+            "description": "A stage, done or failed; the next in the list if left out"
+          },
+          "late": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "resource",
+                    "tech",
+                    "modifier",
+                    "warships",
+                    "reputation",
+                    "attitude",
+                    "war",
+                    "peace",
+                    "civilization",
+                    "pirates",
+                    "quest",
+                    "event",
+                    "reveal",
+                    "message"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "description": "For resource, tech, attitude, war, peace, civilization, quest and event: which one"
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": -1000000000,
+                  "maximum": 1000000000
+                },
+                "key": {
+                  "type": "string",
+                  "enum": [
+                    "CREDITS_INCOME_MULT",
+                    "FOOD_INCOME_MULT",
+                    "STRUCTURALS_INCOME_MULT",
+                    "VOLATILES_INCOME_MULT",
+                    "EXOTICS_INCOME_MULT",
+                    "SCIENCE_RATE_MULT",
+                    "UPKEEP_COST_MULT",
+                    "LAUNCH_FUEL_COST_MULT",
+                    "CRAFT_COST_MULT",
+                    "POPULATION_CAP_MULT",
+                    "POPULATION_GROWTH_MULT",
+                    "CRAFT_SPEED_MULT",
+                    "COMBAT_ATTACK_MULT",
+                    "COMBAT_DEFENSE_MULT"
+                  ],
+                  "description": "For modifier"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Shown to the player; needed for message",
+                  "maxLength": 400
+                }
+              },
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "description": "When time runs out"
+          },
+          "onLate": {
+            "type": "string",
+            "description": "A stage, done or failed"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 64,
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

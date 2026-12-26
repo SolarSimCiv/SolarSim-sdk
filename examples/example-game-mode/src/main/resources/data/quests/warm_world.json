@@ -1,0 +1,20 @@
+{
+  "id": "example_game_mode:warm_world",
+  "title": "The warm world",
+  "start": { "day": 10 },
+  "stages": [
+    {
+      "id": "look",
+      "text": "Old charts speak of a warm world. Explore five star systems.",
+      "goals": [{ "type": "explored", "amount": 5 }]
+    },
+    {
+      "id": "found",
+      "text": "It is there. What do you tell your people?",
+      "choices": [
+        { "label": "Everyone may go", "effects": [{ "type": "resource", "target": "solarsim:food", "amount": 300 }] },
+        { "label": "Keep it for science", "effects": [{ "type": "resource", "target": "solarsim:science", "amount": 200 }] }
+      ]
+    }
+  ]
+}

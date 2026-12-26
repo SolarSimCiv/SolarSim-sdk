@@ -1,0 +1,15 @@
+{
+  "id": "example_rivals:korvath_arrive",
+  "title": "Ships at the Rim",
+  "start": { "day": 40 },
+  "stages": [
+    {
+      "id": "warning",
+      "text": "An armada is on its way. Have five warships ready before it is here.",
+      "goals": [{ "type": "warships", "amount": 5 }],
+      "days": 30,
+      "effects": [{ "type": "attitude", "target": "example_rivals:korvath", "amount": 20, "text": "The Korvath see your fleet and think again." }],
+      "late": [{ "type": "reputation", "amount": -5, "text": "The Korvath found nobody on guard." }]
+    }
+  ]
+}

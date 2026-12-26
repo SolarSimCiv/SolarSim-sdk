@@ -991,14 +991,13 @@ export default {
           if (mod.author_id !== user.userId) return err("Forbidden: only the mod author can upload versions", 403);
           const contentLen = Number(request.headers.get("Content-Length") || 0);
           if (contentLen > MAX_UPLOAD_BYTES) return err("Archive exceeds 64 MB limit", 413);
-          const version = (request.headers.get("X-SolarSim-Version") || url.searchParams.get("version") || "").trim();
-          const apiVersion = (request.headers.get("X-SolarSim-Api-Version") || "0.1.0").trim();
-          if (!version || version.length > 40) return err("X-SolarSim-Version header is required");
-          const gameVersionHeader = cleanGameVersion(request.headers.get("X-SolarSim-Game-Version") || currentGameVersion(env));
-          if (!parseGameVersion(gameVersionHeader)) return err("Game version must look like 0.8.8c8.6 or 0.8.8c8.7-snapshot2");
+          if (typeof env.CHECK_MOD !== "function") return err("Uploads are closed: this server can't check mods", 503);
+          const saidVersion = (request.headers.get("X-SolarSim-Version") || url.searchParams.get("version") || "").trim();
+          const saidGame = cleanGameVersion(request.headers.get("X-SolarSim-Game-Version") || "");
+          if (saidGame && !parseGameVersion(saidGame)) return err("Game version must look like 0.8.8c8.6 or 0.8.8c8.7-snapshot2");
           let changelog = "";
           try { changelog = decodeURIComponent(request.headers.get("X-SolarSim-Changelog") || "").slice(0, 1000); } catch { return err("Invalid changelog encoding"); }
-          const rawFile = (request.headers.get("X-SolarSim-Filename") || `${mod.slug}-${version}.ssmod`).replace(/[^a-zA-Z0-9_.-]/g, "_");
+          const rawFile = (request.headers.get("X-SolarSim-Filename") || `${mod.slug}.ssmod`).replace(/[^a-zA-Z0-9_.-]/g, "_");
           if (!rawFile.endsWith(".ssmod") && !rawFile.endsWith(".jar")) return err("Filename must end in .ssmod or .jar");
 
           const bytes = new Uint8Array(await request.arrayBuffer());
@@ -1007,6 +1006,31 @@ export default {
 
           const sha256 = await shaHex("SHA-256", bytes);
           const sha512 = await shaHex("SHA-512", bytes);
+          let checked;
+          try { checked = await env.CHECK_MOD(bytes); } catch (e) {
+            console.error("[mod check]", e?.message || e);
+            return err("The mod couldn't be checked right now. Nothing was published, so try again later.", 503);
+          }
+          if (!checked.passed) {
+            const reasons = (checked.reasons || []).map(String);
+            const more = reasons.length > 3 ? `, and ${reasons.length - 3} more` : "";
+            return json({ error: "The mod didn't pass the sandbox check. " + reasons.slice(0, 3).join("; ") + more, reasons }, 422);
+          }
+          // Everything listed about a release comes from the archive that was checked, not from what the uploader says.
+          const made = checked.manifest;
+          if (checked.sha256 !== sha256 || !made) return err("The mod couldn't be checked right now. Nothing was published, so try again later.", 503);
+          if (made.id !== mod.slug) return err(`This archive is the mod "${made.id}", not "${mod.slug}"`, 422);
+          const version = made.version;
+          if (!/^[0-9A-Za-z][0-9A-Za-z.+_-]{0,39}$/.test(version)) return err("The version in mod.json must be 1-40 letters, digits, dots, dashes or plus signs", 422);
+          if (saidVersion && saidVersion !== version) return err(`The archive is version ${version}, not ${saidVersion}`, 422);
+          const minGame = cleanGameVersion(made.minGameVersion);
+          if (!parseGameVersion(minGame)) return err("minGameVersion in mod.json must look like 0.8.8c8.6 or 0.8.8c8.7-snapshot2", 422);
+          if (saidGame && compareGameVersions(saidGame, minGame) < 0) return err(`The archive needs game ${minGame}, which is newer than ${saidGame}`, 422);
+          const verPlatforms = normalizePlatforms(made.platforms, made.side);
+          if (!verPlatforms) return err("The archive lists a platform this site doesn't know", 422);
+          const same = await env.DB.prepare("SELECT id FROM mod_versions WHERE mod_id = ? AND version = ?").bind(mod.id, version).first();
+          if (same) return err(`Version ${version} is already published. Raise the version, or delete that release first.`, 409);
+
           const verId = crypto.randomUUID();
           const r2Key = `mods/${mod.slug}/${version}/${rawFile}`;
           await env.MODS_BUCKET.put(r2Key, bytes, {
@@ -1014,27 +1038,27 @@ export default {
             customMetadata: { modId: mod.id, version, sha256 },
           });
           const now = Date.now();
-          const signed = request.headers.get("X-SolarSim-Signed") === "true" ? 1 : 0;
-          const verPlatformsHeader = request.headers.get("X-SolarSim-Platforms");
-          const verPlatforms = verPlatformsHeader
-            ? normalizePlatforms(verPlatformsHeader, mod.side)
-            : parseJsonSafe(mod.platforms_json, defaultPlatformsForSide(mod.side));
-          if (!verPlatforms) return err("X-SolarSim-Platforms must only contain android, desktop, or server");
-          await env.DB.prepare(
-            `INSERT INTO mod_versions (id, mod_id, version, api_version, game_versions_json, platforms_json, changelog_md, file_name, r2_key, file_size, sha256, sha512, signed, signer_fingerprint, signer_label, sandbox_verified, dependencies_json, downloads, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', 0, ?)`
-          )
-            .bind(
-              verId, mod.id, version, apiVersion,
-              JSON.stringify([gameVersionHeader]),
-              JSON.stringify(verPlatforms), changelog,
-              rawFile, r2Key, bytes.byteLength,
-              sha256, sha512, signed,
-              request.headers.get("X-SolarSim-Signer-Fingerprint") || null,
-              request.headers.get("X-SolarSim-Signer-Label") || null,
-              now
+          try {
+            await env.DB.prepare(
+              `INSERT INTO mod_versions (id, mod_id, version, api_version, game_versions_json, platforms_json, changelog_md, file_name, r2_key, file_size, sha256, sha512, signed, signer_fingerprint, signer_label, sandbox_verified, dependencies_json, downloads, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, ?)`
             )
-            .run();
+              .bind(
+                verId, mod.id, version, made.apiVersion,
+                JSON.stringify([saidGame || minGame]),
+                JSON.stringify(verPlatforms), changelog,
+                rawFile, r2Key, bytes.byteLength,
+                sha256, sha512, checked.signed ? 1 : 0,
+                checked.signerFingerprint || null,
+                checked.signerLabel || null,
+                JSON.stringify(made.dependencies || []),
+                now
+              )
+              .run();
+          } catch (e) {
+            await env.MODS_BUCKET.delete(r2Key);
+            throw e;
+          }
           await env.DB.prepare("UPDATE mods SET updated_at = ? WHERE id = ?").bind(now, mod.id).run();
           const saved = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(verId).first();
           return json(formatVersionV1(saved, mod.slug), 201);

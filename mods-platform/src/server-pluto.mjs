@@ -9,6 +9,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import worker from "./worker.js";
+import { createModChecker } from "./mod-check.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.join(__dirname, "..");
@@ -114,6 +115,7 @@ export function createModsPlutoApp({
   nagClientId = process.env.NAG_CLIENT_ID || "solarsim-mods",
   nagClientSecret = process.env.NAG_CLIENT_SECRET || "",
   sessionDays = Number(process.env.SESSION_DAYS || 30),
+  checkMod = createModChecker({ jar: process.env.MOD_CHECK_JAR || path.join(ROOT_DIR, "checker", "mod-check.jar"), java: process.env.JAVA_BIN || "java" }),
   nagRefreshMs = process.env.NAG_REFRESH_MS ? Number(process.env.NAG_REFRESH_MS) : undefined,
 } = {}) {
   const resolvedDbFile = dbFile || path.join(dataDir, "mods.db");
@@ -145,6 +147,7 @@ export function createModsPlutoApp({
     get CURRENT_GAME_VERSION() { return currentGameVersion || readCurrentRelease(); },
     DB: createD1Shim(sqlite),
     MODS_BUCKET: createR2DiskShim(resolvedArtifactsDir),
+    CHECK_MOD: checkMod,
     PUBLIC_BASE_URL: publicBaseUrl.replace(/\/+$/, ""),
     ACCOUNTS_URL: accountsUrl.replace(/\/+$/, ""),
     ACCOUNTS_INTERNAL_URL: (accountsInternalUrl || accountsUrl).replace(/\/+$/, ""),

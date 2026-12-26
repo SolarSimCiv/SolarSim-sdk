@@ -28,3 +28,17 @@ publishing {
         }
     }
 }
+
+// The check the mod site runs on every upload, as one file to copy next to the site.
+tasks.register<Jar>("checkerJar") {
+    description = "Builds mods-platform/checker/mod-check.jar."
+    group = "build"
+    archiveFileName.set("mod-check.jar")
+    destinationDirectory.set(rootProject.layout.projectDirectory.dir("mods-platform/checker"))
+    manifest { attributes("Main-Class" to "net.notaglitch.solarsim.sandbox.ModCheck") }
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(sourceSets.main.get().output)
+    from(configurations.runtimeClasspath.map { files -> files.map { if (it.isDirectory) it else zipTree(it) } })
+}

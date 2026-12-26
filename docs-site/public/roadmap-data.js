@@ -1,7 +1,7 @@
 // Update task statuses only when their acceptance checks have passed.
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
 // verified = shown as "Tested locally": finished and tested here, not released; mostly = shown as "Partially": confirmed on the main platforms, others remain, counted as done; partial = in progress; planned = not verified.
-export const updated = "2026-12-24";
+export const updated = "2026-12-26";
 export const target = "SDK v0.2.0";
 export const snapshot = {
   game: "0.8.8c8.7-snapshot3",
@@ -103,10 +103,10 @@ export const milestones = [
     ["verified", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]
   ] },
   { id: "release", title: "SDK v0.2.0 readiness", short: "Release", tasks: [
-    ["planned", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes."],
-    ["planned", "Complete performance, security, compatibility, save migration and mod-unload tests."],
-    ["planned", "Update SDK tooling, templates, docs, and source artifacts with the matching game version."],
-    ["planned", "Run platform CI, device testing and dedicated server integration; verify playable examples."],
+    ["verified", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes. There are nine complete mods to copy from, and the game's own tests play them."],
+    ["verified", "Complete performance, security, compatibility, save migration and mod-unload tests. Galaxies from c8.6 and snapshot3 open with their progress, published mods still run, mods leave nothing behind when switched off, and tests with hostile mods made the sandbox stricter."],
+    ["verified", "Update SDK tooling, templates, docs, and source artifacts with the matching game version. The editor plugin checks every kind of data file, mods without Java are built for every platform, and Java mods that leave out optional methods now work on Android."],
+    ["partial", "Run platform CI, device testing and dedicated server integration; verify playable examples. The examples are played on desktop, on servers with several players, and in the Wii and Vita emulators. Real devices and a CI run with them remain."],
     ["planned", "Publish the SDK and corresponding game build, with changelog and accurate compatibility matrix."]
   ] }
 ];

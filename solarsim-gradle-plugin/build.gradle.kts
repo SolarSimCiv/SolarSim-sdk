@@ -24,6 +24,7 @@ dependencies {
     implementation(project(":solarsim-api"))
     implementation(project(":solarsim-sandbox"))
     implementation("com.android.tools:r8:8.7.18")
+    implementation("org.ow2.asm:asm-tree:9.8")
     testImplementation("junit:junit:4.13.2")
 }
 

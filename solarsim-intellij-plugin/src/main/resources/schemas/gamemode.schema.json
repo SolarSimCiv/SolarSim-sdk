@@ -1,0 +1,299 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Game Mode (data/gamemodes/*.json)",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "setup": {
+      "type": "object",
+      "description": "How the galaxy is made. What is left out is the player's choice",
+      "properties": {
+        "stars": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 2000
+        },
+        "habitable": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percent of stars with living worlds"
+        },
+        "shape": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Number of the galaxy shape, from 0"
+        },
+        "lanes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "0 for the fewest hyperlanes"
+        },
+        "hazards": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percent of stars that are hazard stars"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999999999
+        },
+        "rivals": {
+          "type": "boolean",
+          "description": "Computer civilizations"
+        },
+        "reveal": {
+          "type": "boolean",
+          "description": "The whole map known from the start"
+        },
+        "species": {
+          "type": "string",
+          "description": "solarsim:aquatic, solarsim:terrestrial, solarsim:robotic or a mod's species"
+        },
+        "worldgen": {
+          "type": "string",
+          "description": "A data/worldgen definition that makes the galaxy"
+        }
+      },
+      "additionalProperties": false
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "resources": {
+          "type": "object",
+          "description": "Set to these amounts",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "techs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "name, or modid:name"
+          },
+          "description": "Known from the start"
+        },
+        "worlds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "jumps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50,
+                "description": "At least this far from home"
+              },
+              "population": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000,
+                "description": "Millions; 0 for the usual"
+              },
+              "mine": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "farm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "spaceport": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        },
+        "warships": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      },
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "modifiers": {
+          "type": "object",
+          "description": "What they multiply by",
+          "propertyNames": {
+            "enum": [
+              "CREDITS_INCOME_MULT",
+              "FOOD_INCOME_MULT",
+              "STRUCTURALS_INCOME_MULT",
+              "VOLATILES_INCOME_MULT",
+              "EXOTICS_INCOME_MULT",
+              "SCIENCE_RATE_MULT",
+              "UPKEEP_COST_MULT",
+              "LAUNCH_FUEL_COST_MULT",
+              "CRAFT_COST_MULT",
+              "POPULATION_CAP_MULT",
+              "POPULATION_GROWTH_MULT",
+              "CRAFT_SPEED_MULT",
+              "COMBAT_ATTACK_MULT",
+              "COMBAT_DEFENSE_MULT"
+            ]
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          }
+        },
+        "off": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "war",
+              "demands",
+              "pirates",
+              "hazards",
+              "market",
+              "ascension"
+            ]
+          },
+          "description": "Parts of the game that don't happen"
+        },
+        "lockedTechs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "name, or modid:name"
+          },
+          "description": "Nobody can research these"
+        },
+        "only": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "name, or modid:name"
+          },
+          "description": "Rules, quests, events, civilizations and roles of this mod that work only in this mode"
+        },
+        "overrides": {
+          "type": "boolean",
+          "description": "Choosing the mode also allows this mod's overrides"
+        }
+      },
+      "additionalProperties": false
+    },
+    "victory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "day",
+              "population",
+              "systems",
+              "worlds",
+              "warships",
+              "resource",
+              "tech",
+              "ascension",
+              "rivals_gone",
+              "home_lost",
+              "bankrupt",
+              "met",
+              "explored",
+              "at_war",
+              "at_peace",
+              "quest"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "description": "This many or more"
+          },
+          "target": {
+            "type": "string",
+            "description": "For resource, tech and quest: which one"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 16
+    },
+    "defeat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "day",
+              "population",
+              "systems",
+              "worlds",
+              "warships",
+              "resource",
+              "tech",
+              "ascension",
+              "rivals_gone",
+              "home_lost",
+              "bankrupt",
+              "met",
+              "explored",
+              "at_war",
+              "at_peace",
+              "quest"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "description": "This many or more"
+          },
+          "target": {
+            "type": "string",
+            "description": "For resource, tech and quest: which one"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 16
+    }
+  },
+  "additionalProperties": false
+}

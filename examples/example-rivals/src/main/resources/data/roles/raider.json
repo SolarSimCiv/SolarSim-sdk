@@ -1,0 +1,9 @@
+{
+  "id": "example_rivals:raider",
+  "name": "Raider",
+  "description": "Builds warships first and asks later.",
+  "species": ["solarsim:robotic"],
+  "weight": 1,
+  "policy": { "aggression": 4, "warAttitude": -20, "needsRoom": 0, "fleet": 2, "demands": 3, "growth": 0.8 },
+  "worlds": { "rocky": 3 }
+}

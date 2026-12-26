@@ -1,0 +1,11 @@
+// The mode is data; this adds what data can't say. The script is on in every galaxy with the mod, so it asks for the mode.
+fn winter(day) { return day % 60 >= 45 }
+
+on day(e) {
+    if galaxy.gameMode != mod.id + ":long_winter" { return }
+    let cold = winter(e.day)
+    if cold == load("cold", false) { return }
+    save("cold", cold)
+    empire.setModifier("winter", "FOOD_INCOME_MULT", cold ? 0.5 : 1)
+    say(cold ? "Winter. The farms bring half for 15 days." : "The thaw has come.")
+}

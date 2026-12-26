@@ -63,6 +63,33 @@ public final class ApiCompatibility {
         return out;
     }
 
+    /**
+     * The API versions this SDK's game runs mods of, one for each line. A line stays here for as long as {@code ApiBaselineTest}
+     * holds for what it released, so a new line is added and the old ones are kept.
+     */
+    public static final List<Version> IMPLEMENTED = List.of(new Version(0, 1, 2));
+
+    /** Why this mod can't run here, in words for the player, or null when it can. */
+    public static String refusal(ModManifest m, ModPlatform platform, String gameVersion) {
+        return refusal(m.apiVersion(), m.requestedCapabilities(), m.minGameVersion(), platform, gameVersion);
+    }
+
+    /** The same, for a loader that reads mod.json by itself. */
+    public static String refusal(String apiVersion, Collection<String> capabilities, String minGameVersion, ModPlatform platform, String gameVersion) {
+        String why = apiRefusal(apiVersion, IMPLEMENTED);
+        return why != null ? why : refusal(capabilities, minGameVersion, platform, gameVersion);
+    }
+
+    static String apiRefusal(String requested, Collection<Version> implemented) {
+        Version v;
+        try {
+            v = Version.parse(requested);
+        } catch (IllegalArgumentException unknown) { return null; } // a version from before they were checked
+        if (implemented.stream().anyMatch(i -> supports(i, v))) return null;
+        return implemented.stream().allMatch(i -> i.compareTo(v) < 0) ? "Needs a newer version of SolarSim Civ (mod API " + v + ")"
+                : "Made for mod API " + v + ", which this version doesn't run";
+    }
+
     /** Why a mod that asks for this can't run here, in words for the player, or null when it can. */
     public static String refusal(Collection<String> capabilities, String minGameVersion, ModPlatform platform, String gameVersion) {
         List<String> missing = ModCapability.missing(capabilities, platform);

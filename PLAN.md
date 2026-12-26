@@ -9,7 +9,7 @@ Design and build an official, end-to-end **Java 17 Modding Ecosystem** for **Sol
    - **`:solarsim-sandbox`** — Pure Java 17 pre-load **JVM `.class` + Android `.dex` bytecode allowlist verifier**, SHA-256 integrity verifier, and pure-Java RFC 8032 **Ed25519 author signing/verification** library shared by the game runtime, Gradle plugin, and IntelliJ plugin.
    - **`:solarsim-gradle-plugin`** — Modder build toolchain (`net.notaglitch.solarsim.mod`) compiling Java 17, running build-time sandbox verification, invoking `com.android.tools:r8` (**D8**) in-process to produce Android `classes.dex` **without requiring the Android SDK**, packaging universal `.ssmod` (and optional `.jar`) archives, optionally signing with Ed25519, and providing `runDevServer`, `runDevDesktop`, and `deployDevAndroid` tasks.
    - **`:solarsim-intellij-plugin`** — IntelliJ IDEA & Android Studio plugin (`sinceBuild = "242"`, IntelliJ Platform Gradle Plugin 2.x) featuring a New Project Wizard, **Live Sandbox Violation Inspector + Quick-Fixes**, `mod.json` schema/completions/gutter icons, Server/Desktop/Android ADB Run & Debug Configurations + Tool Window, and **Visual Content Designers** for JSON Techs, Craft, Species, Resources, and Events.
-   - **`:examples`** — Three runnable reference mods (`example-server-admin`, `example-universal-content`, `example-client-hud`).
+   - **`examples/`** — Nine runnable reference mods, in a Gradle build of their own.
 2. **`game.git` Runtime Integration** on clean feature branches:
    - **`SolarSimCiv` (`feat/mod-sdk-android`)** — Android `:app` (both `standalone` and `play` variants) + Dedicated `:server`.
    - **`SolarSimCiv-windows` (`feat/mod-sdk-desktop`)** — Desktop `:desktop` + Dedicated `:server`.
@@ -65,7 +65,8 @@ Java's legacy `SecurityManager` is deprecated in JDK 17, removed in JDK 24/25, a
 
 1. `SolarSim-sdk`:
    - `.\gradlew.bat :solarsim-api:test :solarsim-sandbox:test`
-   - `.\gradlew.bat :solarsim-gradle-plugin:test :examples:example-server-admin:buildMod :examples:example-universal-content:buildMod :examples:example-client-hud:buildMod publishToMavenLocal`
+   - `.\gradlew.bat :solarsim-gradle-plugin:test publishToMavenLocal`
+   - `.\gradlew.bat -p examples buildMod`
    - `.\gradlew.bat :solarsim-intellij-plugin:test :solarsim-intellij-plugin:buildPlugin`
 2. `SolarSimCiv` (`feat/mod-sdk-android`):
    - `.\gradlew.bat :server:test :app:testStandaloneDebugUnitTest :app:assembleStandaloneDebug :app:assemblePlayDebug`

@@ -1,5 +1,6 @@
 package net.notaglitch.solarsim.gradle
 
+import net.notaglitch.solarsim.api.ModCapability
 import net.notaglitch.solarsim.api.ModPlatform
 import net.notaglitch.solarsim.api.ModSide
 import org.gradle.api.Plugin
@@ -29,6 +30,14 @@ class SolarSimModPlugin : Plugin<Project> {
 
         val sourceSets = project.extensions.getByType(SourceSetContainer::class.java)
         val mainSourceSet = sourceSets.getByName("main")
+
+        // without Java a mod runs everywhere, so it needn't say so; one with a mod.json of its own says it there
+        ext.platforms.convention(project.provider {
+            val side = ModSide.parse(ext.side.get())
+            val java = !mainSourceSet.allJava.isEmpty || listOf(ext.entrypoint, ext.clientEntrypoint, ext.serverEntrypoint).any { !it.orNull.isNullOrBlank() }
+            if (java || side == ModSide.SERVER || project.file("src/main/resources/mod.json").exists()) emptyList()
+            else ModPlatform.values().filter { (it != ModPlatform.SERVER || side != ModSide.CLIENT) && ModCapability.missing(ext.capabilities.get(), it).isEmpty() }.map { it.id() }
+        })
 
         // Data generators are kept apart from the mod's own classes, so they never ship with it.
         val datagen = sourceSets.create("datagen") {
@@ -97,6 +106,7 @@ class SolarSimModPlugin : Plugin<Project> {
             allowedPackages.set(ext.allowedPackages)
             downloadUrl.set(ext.downloadUrl)
             capabilities.set(ext.capabilities)
+            modDependencies.set(ext.modDependencies)
             outputFile.set(genModJsonFile)
         }
 

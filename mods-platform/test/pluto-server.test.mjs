@@ -6,6 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { createModsPlutoApp } from "../src/server-pluto.mjs";
+import { mod } from "./archive.mjs";
 
 test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.json flow", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "solarsim-mods-pluto-"));
@@ -73,7 +74,7 @@ test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.
     assert.equal((await (await fetch(galleryPath)).json()).images.length,11);
 
 
-    const fakeZip = Buffer.from([0x50, 0x4b, 0x03, 0x04, 9, 8, 7, 6]);
+    const fakeZip = mod("pluto_mod", "0.1.0");
     const expectedSha = crypto.createHash("sha256").update(fakeZip).digest("hex");
     const upRes = await fetch(`${base}/v1/mods/pluto_mod/versions`, {
       method: "POST",
@@ -255,7 +256,7 @@ test("Not a Glitch OAuth 2 PKCE flow, CSRF protection, cookie creator API, custo
     });
     assert.equal(mkMod.status, 201);
 
-    const fakeZip = Buffer.from([0x50, 0x4b, 0x03, 0x04, 1, 3, 5, 7]);
+    const fakeZip = mod("dash_mod", "1.2.3", { side: "client", platforms: ["android", "desktop"] });
     const up = await fetch(`${base}/v1/mods/dash_mod/versions`, {
       method: "POST",
       headers: {
@@ -346,7 +347,7 @@ test("each game version gets the newest release that runs on it", async () => {
     const auth = { Authorization: "Bearer tok" };
     let clock = 1000;
     const upload = async (slug, version, game) => {
-      const res = await fetch(`${base}/v1/mods/${slug}/versions`, { method: "POST", headers: { ...auth, "X-SolarSim-Version": version, "X-SolarSim-Game-Version": game }, body: Buffer.from([0x50, 0x4b, 3, 4, clock & 255]) });
+      const res = await fetch(`${base}/v1/mods/${slug}/versions`, { method: "POST", headers: { ...auth, "X-SolarSim-Version": version, "X-SolarSim-Game-Version": game }, body: mod(slug, version) });
       if (res.status === 201) sqlite.prepare("UPDATE mod_versions SET created_at = ? WHERE id = ?").run(clock++, (await res.json()).id);
       return res.status;
     };

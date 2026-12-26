@@ -1,0 +1,10 @@
+{
+  "id": "example_rivals:korvath",
+  "name": "Korvath",
+  "polity": "Armada",
+  "species": "solarsim:robotic",
+  "color": "#FF7043",
+  "role": "example_rivals:raider",
+  "start": { "population": 600, "techAge": 2, "warships": 8, "attitude": -30 },
+  "spawn": { "day": 60, "distance": 4 }
+}

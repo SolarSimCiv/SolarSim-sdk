@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Override (data/overrides/<category>/*.json)",
+  "description": "A suggested change to one of the game's own numbers. It waits for the player's approval. Craft take buildCosts, techs scienceCost, and every other category properties.",
+  "type": "object",
+  "required": [
+    "target"
+  ],
+  "properties": {
+    "target": {
+      "type": "string",
+      "description": "What it changes, such as solarsim:starship",
+      "pattern": "^solarsim:"
+    },
+    "buildCosts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1000000000
+      }
+    },
+    "scienceCost": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "properties": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16
+          }
+        ]
+      }
+    }
+  }
+}

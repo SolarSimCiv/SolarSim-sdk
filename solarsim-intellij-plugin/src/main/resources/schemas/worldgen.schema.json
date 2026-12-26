@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim World Generation (data/worldgen/*.json)",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "stars": {
+      "type": "object",
+      "description": "How common each star is, as a multiple",
+      "propertyNames": {
+        "enum": [
+          "red_dwarf",
+          "orange_dwarf",
+          "sun_like",
+          "blue_giant",
+          "binary",
+          "white_dwarf",
+          "pulsar",
+          "black_hole"
+        ]
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "worlds": {
+      "type": "object",
+      "description": "How common each world is, as a multiple. Living worlds follow the galaxy's own setting",
+      "propertyNames": {
+        "enum": [
+          "rocky",
+          "desert",
+          "ocean",
+          "terran",
+          "ice",
+          "lava",
+          "toxic",
+          "gas",
+          "ice_giant"
+        ]
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "planets": {
+      "type": "object",
+      "description": "Worlds around a star",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        }
+      },
+      "additionalProperties": false
+    },
+    "moons": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "How many of the usual moons there are"
+    },
+    "resources": {
+      "type": "object",
+      "description": "Multiples of the usual, by resource: credits, food, structurals, volatiles, exotics or science",
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10
+      }
+    },
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "More than one are numbered",
+            "maxLength": 30
+          },
+          "star": {
+            "type": "string",
+            "enum": [
+              "red_dwarf",
+              "orange_dwarf",
+              "sun_like",
+              "blue_giant",
+              "binary",
+              "white_dwarf",
+              "pulsar",
+              "black_hole"
+            ]
+          },
+          "where": {
+            "type": "string",
+            "enum": [
+              "anywhere",
+              "core",
+              "middle",
+              "rim"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "chance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "worlds": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "rocky",
+                    "desert",
+                    "ocean",
+                    "terran",
+                    "ice",
+                    "lava",
+                    "toxic",
+                    "gas",
+                    "ice_giant",
+                    "bio"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "maxLength": 30
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "rocky",
+                        "desert",
+                        "ocean",
+                        "terran",
+                        "ice",
+                        "lava",
+                        "toxic",
+                        "gas",
+                        "ice_giant",
+                        "bio"
+                      ]
+                    },
+                    "mass": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 120,
+                      "description": "0 for the usual"
+                    },
+                    "orbit": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1150,
+                      "description": "0 for the next free orbit"
+                    },
+                    "rings": {
+                      "type": "boolean"
+                    },
+                    "moons": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 8
+                    },
+                    "resources": {
+                      "type": "object",
+                      "description": "Multiples of the usual, by resource: credits, food, structurals, volatiles, exotics or science",
+                      "additionalProperties": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 12,
+            "description": "From the inside out"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 64,
+      "description": "Systems made by hand"
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 30,
+        "minLength": 1
+      },
+      "maxItems": 2000,
+      "description": "Names for stars"
+    }
+  },
+  "additionalProperties": false
+}

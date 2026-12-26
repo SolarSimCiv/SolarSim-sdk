@@ -278,6 +278,90 @@ public class SandboxSecurityTest {
         assertFalse(SandboxPolicy.isClassAllowed("java/lang/invoke/MethodHandle", Set.of(), Set.of()));
     }
 
+    /** a whole archive with this class, as the game and the mod site check it */
+    private ModArchiveInspector.InspectionResult archive(String className, String source, String packages, boolean dex) throws Exception {
+        Path out = compileJava(className, source);
+        Map<String, byte[]> entries = new LinkedHashMap<>();
+        entries.put("mod.json", ("{\"id\":\"evil\",\"name\":\"Evil\",\"version\":\"1.0.0\",\"side\":\"universal\",\"entrypoint\":\"" + className + "\",\"packages\":[" + packages + "]}").getBytes(StandardCharsets.UTF_8));
+        if (dex) entries.put("classes.dex", dexClasses(out));
+        else entries.put(className + ".class", Files.readAllBytes(out.resolve(className + ".class")));
+        return ModArchiveInspector.inspect(makeZip(entries), true, true);
+    }
+
+    @Test
+    public void aModCantClaimTheGamesOrJavasPackages() throws Exception {
+        String evil = "public class Claim { void go() { System.exit(1); } }";
+        for (boolean dex : new boolean[]{false, true}) {
+            assertFalse(archive("Claim", evil, "\"good\"", dex).passed());
+            for (String claim : new String[]{"\"java.lang\"", "\"java\"", "\"java/lang\"", "\" java.lang \"", "\"[Ljava/lang\"", "\"good\",\"java.lang.System\""})
+                assertFalse(claim + " " + dex, archive("Claim", evil, claim, dex).passed());
+        }
+        for (String p : new String[]{"net.notaglitch.SolarSim", "net.notaglitch.solarsim.api", "android.os", "dalvik.system", "jdk.internal.misc", "sun.misc", "javax.script", "com.sun.jna", "org.json"})
+            assertFalse(p, archive("Fine", "public class Fine { int two() { return 2; } }", "\"" + p + "\"", false).passed());
+        assertFalse("too wide a name gives nothing", archive("Wide", "public class Wide { Object go() { return new java.net.Socket(); } }", "\"\",\"net\",\"j\",\"/\"", false).passed());
+        assertTrue(archive("Fine", "public class Fine { int two() { return 2; } }", "\"com.example\",\"net.example.mod\"", false).passed());
+    }
+
+    @Test
+    public void aClassNamedLikeOneOfJavasIsRefused() throws Exception {
+        for (String name : new String[]{"java.lang.System", "net.notaglitch.SolarSim.Civ", "net.notaglitch.solarsim.api.ModId"}) {
+            int dot = name.lastIndexOf('.');
+            Path out = tmp.newFolder().toPath(), src = tmp.newFolder().toPath().resolve(name.substring(dot + 1) + ".java");
+            Files.writeString(src, "package " + name.substring(0, dot) + "; public class " + name.substring(dot + 1) + " { public static void exit(int n) {} }");
+            List<String> args = new java.util.ArrayList<>(List.of("-d", out.toString(), src.toString()));
+            if (name.startsWith("java")) args.addAll(0, List.of("--patch-module", "java.base=" + src.getParent()));
+            assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, args.toArray(String[]::new)));
+            Map<String, byte[]> entries = new LinkedHashMap<>();
+            entries.put("mod.json", "{\"id\":\"evil\",\"name\":\"Evil\",\"version\":\"1.0.0\",\"side\":\"universal\"}".getBytes(StandardCharsets.UTF_8));
+            entries.put("x.class", Files.readAllBytes(out.resolve(name.replace('.', '/') + ".class")));
+            assertFalse(name, ModArchiveInspector.inspect(makeZip(entries), true, true).passed());
+        }
+    }
+
+    @Test
+    public void allowedPackagesOfJavaHideNoWayOut() throws Exception {
+        assertBlockedJvmAndDex("Writes", "public class Writes { void go() throws Exception { new java.util.Formatter(\"/tmp/x\").format(\"hi\").close(); } }");
+        assertBlockedJvmAndDex("Bundles", "public class Bundles { Object go() { return java.util.ResourceBundle.getBundle(\"x\"); } }");
+        assertBlockedJvmAndDex("Reads", "public class Reads { Object go() throws Exception { return new java.util.Scanner(new java.io.File(\"x\")); } }");
+        assertBlockedJvmAndDex("Locales", "public class Locales { void go() { java.util.Locale.setDefault(java.util.Locale.ROOT); } }");
+        assertBlockedJvmAndDex("Zones", "public class Zones { void go() { java.util.TimeZone.setDefault(null); } }");
+        assertBlockedJvmAndDex("Async", "public class Async { void go() { java.util.concurrent.CompletableFuture.runAsync(() -> {}); } }");
+    }
+
+    @Test
+    public void damagedAndHostileArchivesAreRefused() throws Exception {
+        byte[] mod = "{\"id\":\"evil\",\"name\":\"Evil\",\"version\":\"1.0.0\",\"side\":\"universal\"}".getBytes(StandardCharsets.UTF_8);
+        for (byte[] rubbish : new byte[][]{{}, {1, 2, 3}, "PK".getBytes(StandardCharsets.UTF_8), new byte[1 << 16]}) assertFalse(ModArchiveInspector.inspect(rubbish, true, true).passed());
+        byte[] whole = makeZip(new LinkedHashMap<>(Map.of("mod.json", mod)));
+        for (int cut = 1; cut < whole.length; cut += 7) ModArchiveInspector.inspect(java.util.Arrays.copyOf(whole, cut), true, true); // never throws
+        for (String name : new String[]{"../a", "a/../../b", "..\\a", "/etc/x", "C:/x", "\\\\server\\x"}) {
+            Map<String, byte[]> e = new LinkedHashMap<>();
+            e.put("mod.json", mod);
+            e.put(name, new byte[1]);
+            assertFalse(name, ModArchiveInspector.inspect(makeZip(e), true, true).passed());
+        }
+        // the first of two entries would run where the last was looked at
+        Map<String, byte[]> twice = new LinkedHashMap<>();
+        twice.put("mod.json", mod);
+        twice.put("a/classes.txt", new byte[]{1});
+        twice.put("a\\classes.txt", new byte[]{2});
+        assertFalse("the same name twice", ModArchiveInspector.inspect(makeZip(twice), true, true).passed());
+        // a small file that unpacks to more than fits
+        Map<String, byte[]> bomb = new LinkedHashMap<>();
+        bomb.put("mod.json", mod);
+        for (int i = 0; i < 5; i++) bomb.put("big" + i, new byte[20 << 20]);
+        byte[] packed = makeZip(bomb);
+        assertTrue(packed.length < 1 << 20);
+        assertFalse(ModArchiveInspector.inspect(packed, true, true).passed());
+        // code that isn't code
+        for (String name : new String[]{"A.class", "classes.dex"}) {
+            Map<String, byte[]> e = new LinkedHashMap<>();
+            e.put("mod.json", mod);
+            e.put(name, new byte[]{(byte) 0xCA, (byte) 0xFE, (byte) 0xBA, (byte) 0xBE, 0, 0});
+            assertFalse(name, ModArchiveInspector.inspect(makeZip(e), true, true).passed());
+        }
+    }
+
     private byte[] makeZip(Map<String, byte[]> entries) throws Exception {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {

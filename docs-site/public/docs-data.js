@@ -23,6 +23,20 @@ export const DOC_SECTIONS = [
 <p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. From snapshot4, <a href="#scripts">scripts</a> bring behavior and screens to those targets too. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
 <h3>Multiplayer and saves</h3>
 <p>Clients and servers must use compatible network protocols. Versions with different protocols cannot play together: c8.6 uses 78, c8.7-snapshot1 uses 79, c8.7-snapshot2 uses 80 and c8.7-snapshot3 uses 81. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
+<h3>Which versions go together</h3>
+<table><thead><tr><th>Game</th><th>SDK to build with</th><th>Protocol</th><th>New for mods</th></tr></thead><tbody>
+<tr><td><code>0.8.8c8.6</code> (the default download)</td><td><code>0.1.0-0.8.8c8.6</code></td><td>78</td><td>JSON content, basic Java</td></tr>
+<tr><td><code>0.8.8c8.7-snapshot1</code></td><td><code>0.1.1-0.8.8c8.7-snapshot1</code></td><td>79</td><td>JSON on consoles and Apple devices, overrides</td></tr>
+<tr><td><code>0.8.8c8.7-snapshot2</code></td><td><code>0.1.2-0.8.8c8.7-snapshot2</code></td><td>80</td><td>Screens, art, sound, input</td></tr>
+<tr><td><code>0.8.8c8.7-snapshot3</code></td><td><code>0.1.2-0.8.8c8.7-snapshot3</code></td><td>81</td><td>Simulation, game modes, multiplayer</td></tr>
+<tr><td><code>0.8.8c8.7-snapshot4</code>, not out yet</td><td><code>0.1.2-0.8.8c8.7-snapshot4</code></td><td>82</td><td>World generation, rivals, quests, scripts</td></tr>
+</tbody></table>
+<ul>
+<li><strong>Older mods in a newer game:</strong> supported. The game's tests start the published Antimatter Frontier 0.1.1, 0.2.1 and 0.3.0. A test also checks that every method of the SDKs for c8.6 and snapshots 1 to 3 is still there.</li>
+<li><strong>Newer mods in an older game:</strong> refused with the version they need, from snapshot4. Earlier games may start them and fail. Set <code>minGameVersion</code> to the oldest game you have tried.</li>
+<li><strong>Older saves:</strong> galaxies made in c8.6 and snapshot3 open in snapshot4, with and without the mod they were made with. Opening a newer galaxy in an older game isn't supported.</li>
+<li><strong>Multiplayer:</strong> everyone needs the same protocol.</li>
+</ul>
 <h3>Input, rendering and resource budgets</h3>
 <p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
 <h3>Platform validation</h3>
@@ -163,6 +177,43 @@ solarsim {
 <p>The SDK repository builds cleanly on <code>ubuntu-latest</code> with Temurin Java 21 + Node 22 and zero Android SDK. Tagging <code>v*</code> publishes <code>solarsim-api</code>, <code>solarsim-sandbox</code>, and <code>solarsim-gradle-plugin</code> to GitHub Packages and attaches JARs, the IntelliJ plugin ZIP, and the AMP template ZIP to a GitHub Release.</p>`,
   },
   {
+    id: "example-mods",
+    group: "Getting Started",
+    title: "Example Mods",
+    summary: "Nine complete mods to read, build and copy: assets, menus, a ship, rivals, networking, a game mode, plain content, a display and a server tool.",
+    body: `
+<div class="callout"><strong>Made for <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> They use scripts and data generation, which snapshot3 doesn't have.</div>
+<p>Each example is a complete mod. The game's own tests start, play and stop every one of them, so they show what really works.</p>
+<table>
+  <thead><tr><th>Folder</th><th>Shows</th><th>Runs on</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-assets">example-assets</a></td><td>A ship model, sprite sheet, icon and sound, drawn with formulas when the mod is built</td><td>Everything</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-menus">example-menus</a></td><td>Menu buttons, a screen, a display, a key, a dialog, two languages and saved settings</td><td>Android, desktop</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-ship">example-ship</a></td><td>A technology and the ship it unlocks, made by a data generator, and a script that rewards arrivals</td><td>Everything</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-rivals">example-rivals</a></td><td>Roles, a civilization that arrives later, a quest, and a script that changes what rivals decide</td><td>Everything</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-network">example-network</a></td><td>Packets, a command, tasks, and what belongs on the host in multiplayer</td><td>Android, desktop, servers</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-game-mode">example-game-mode</a></td><td>A game mode with its own galaxy, start, rules, quest, script and end</td><td>Everything</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-universal-content">example-universal-content</a></td><td>A resource, technology, craft, species and rule as plain JSON, with some Java on top</td><td>Everything; the Java on Android, desktop and servers</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-client-hud">example-client-hud</a></td><td>The smallest display over the game</td><td>Android, desktop</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-server-admin">example-server-admin</a></td><td>Commands and messages for a server. Players don't need it</td><td>Servers</td></tr>
+  </tbody>
+</table>
+<h3>Build them</h3>
+<pre><code>git clone https://github.com/SolarSimCiv/SolarSim-sdk
+cd SolarSim-sdk
+./gradlew -p examples buildMod</code></pre>
+<p>The mods are then in <code>examples/example-*/build/libs/*.ssmod</code>. Install one from the game's Mods screen.</p>
+<h3>Start your own from one</h3>
+<ol>
+  <li>Copy the folder closest to what you want.</li>
+  <li>Add a <code>settings.gradle.kts</code> with the SDK version to use. The <a href="https://github.com/SolarSimCiv/SolarSim-sdk/blob/main/examples/README.md">examples' README</a> has one to copy.</li>
+  <li>Change <code>modId</code>, the name and the package. The ids in <code>data/</code> and the scripts begin with your mod's id too.</li>
+  <li>Run <code>./gradlew buildMod</code>.</li>
+</ol>
+<h3>Keys for mods</h3>
+<p>If a mod asks for a key the game uses, the game keeps it. In a galaxy, <kbd>I</kbd>, <kbd>K</kbd>, <kbd>N</kbd>, <kbd>Q</kbd>, <kbd>U</kbd>, <kbd>V</kbd>, <kbd>X</kbd>, <kbd>Y</kbd> and <kbd>Z</kbd> are free.</p>`,
+  },
+  {
     id: "manifest",
     group: "Getting Started",
     title: "Manifest (mod.json) & Platform Targeting",
@@ -175,7 +226,7 @@ solarsim {
     <tr><td><code>id</code></td><td>string</td><td>Yes</td><td>—</td><td>Unique lowercase namespace matching <code>^[a-z][a-z0-9_.-]{1,47}$</code>.</td></tr>
     <tr><td><code>name</code></td><td>string</td><td>Yes</td><td>—</td><td>Human-readable display name.</td></tr>
     <tr><td><code>version</code></td><td>string</td><td>Yes</td><td>—</td><td>Mod version string (semver recommended, e.g. <code>1.0.0</code>).</td></tr>
-    <tr><td><code>apiVersion</code></td><td>string</td><td>No</td><td><code>"0.1.0"</code></td><td>Target SolarSim SDK API version (<code>ModContext.API_VERSION</code>).</td></tr>
+    <tr><td><code>apiVersion</code></td><td>string</td><td>No</td><td><code>"0.1.0"</code></td><td>Target SolarSim SDK API version (<code>ModContext.API_VERSION</code>). From snapshot4, a game that lacks this version refuses the mod and says why.</td></tr>
     <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code> if omitted from the archive; Gradle/wizard default in SDK 0.1.2 is <code>"0.8.8c8.7-snapshot2"</code></td><td>Minimum SolarSim Civ version. Hybrid JSON on consoles requires the snapshot1 loader.</td></tr>
     <tr><td><code>side</code></td><td>string</td><td>No</td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td>string[]</td><td>No</td><td>From <code>side</code></td><td>Explicit non-empty subset of the 8 granular platforms: <code>["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]</code>.</td></tr>
@@ -197,6 +248,7 @@ solarsim {
   <li><code>"client"</code> &rarr; <code>["android", "desktop"]</code></li>
   <li><code>"server"</code> &rarr; <code>["server"]</code></li>
 </ul>
+<p>From snapshot4, the Gradle plugin lists every platform for a mod without Java, apart from those that lack one of its <code>capabilities</code>. Before that, a mod that left out <code>platforms</code> was refused by consoles and Apple devices, even if it was only JSON.</p>
 <p>You can specify any non-empty combination — for example, a Desktop-only HUD mod sets <code>"side": "client", "platforms": ["desktop"]</code>. Doing so:</p>
 <ol>
   <li>Automatically <strong>skips D8 <code>classes.dex</code> compilation</strong> in <code>solarsim-gradle-plugin</code>.</li>
@@ -238,7 +290,7 @@ solarsim {
     <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
     <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot2"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
-    <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code></td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
+    <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code>; from snapshot4, every platform if the mod has no Java</td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
     <tr><td><code>description</code></td><td><code>Property&lt;String&gt;</code></td><td><code>""</code></td><td>Description written into <code>mod.json</code>.</td></tr>
     <tr><td><code>authors</code></td><td><code>ListProperty&lt;String&gt;</code></td><td><code>[]</code></td><td>Author list.</td></tr>
     <tr><td><code>entrypoint</code></td><td><code>Property&lt;String&gt;</code></td><td>unset</td><td>Common entrypoint class.</td></tr>
@@ -255,6 +307,14 @@ solarsim {
     <tr><td><code>addApiDependency</code></td><td><code>Property&lt;Boolean&gt;</code></td><td><code>true</code></td><td>Auto-add <code>compileOnly("net.notaglitch.solarsim:solarsim-api:...")</code>.</td></tr>
   </tbody>
 </table>
+<h3>Other mods yours builds on (snapshot4)</h3>
+<pre><code>solarsim {
+    requires("some_library", "&gt;=1.2.0 &lt;2.0.0") // yours stays off without it, and starts after it
+    optional("other_mod")                        // starts first if it is there
+}</code></pre>
+<p>These are written to <code>dependencies</code> in <code>mod.json</code>. A range or id that can't be right stops the build.</p>
+<h3>Java mods on Android</h3>
+<div class="callout"><strong>Build Java mods for Android again with the snapshot4 plugin.</strong> With earlier plugins, a mod that left out a method such as <code>onEnable</code> could be switched off as soon as it started on Android. Snapshot4 of the game also lets those older files run.</div>
 <h3><code>signing { ... }</code> &amp; <code>dev { ... }</code> Blocks</h3>
 <pre><code>solarsim {
     signing {
@@ -305,7 +365,7 @@ solarsim {
 <ul>
   <li><strong>New Project Wizard:</strong> <em>File &rarr; New &rarr; Project &rarr; SolarSim Mod</em> chooses game version (<code>0.8.8c8.7-snapshot2</code> or <code>0.8.8c8.7-snapshot1</code>), side (universal / client / server), and all eight platforms, then always scaffolds a hybrid JSON pack plus an optional Java entrypoint for JVM/Android hosts.</li>
   <li><strong>Live Sandbox Violation Inspector:</strong> Highlights disallowed imports/calls (e.g. <code>java.io.File</code>, <code>Runtime.exec</code>, <code>Thread</code>, <code>native</code>) right in the Java editor using the exact same <code>SandboxPolicy</code> rules as the game loader, with Quick-Fixes (remove <code>native</code> modifier, show SDK replacement hint).</li>
-  <li><strong>6 Bundled JSON Schemas:</strong> Full validation &amp; autocomplete for <code>mod.json</code>, <code>data/techs/*.json</code>, <code>data/craft/*.json</code>, <code>data/species/*.json</code>, <code>data/resources/*.json</code>, and <code>data/events/*.json</code>.</li>
+  <li><strong>Bundled JSON Schemas:</strong> Validation &amp; autocomplete for <code>mod.json</code> and for techs, craft, species, resources, events and rules in <code>data/</code>. The snapshot4 plugin covers every folder in <code>data/</code>, adding game modes, world generation, civilizations, roles, quests, buildings, lore, visuals and overrides.</li>
   <li><strong>Navigation, Completions &amp; Live Templates:</strong> Ctrl-click entrypoint references in <code>mod.json</code>, gutter icons on <code>SolarSimMod</code> classes, <code>ModId</code> autocomplete for vanilla/mod IDs, and live templates for events/commands/registries.</li>
   <li><strong>Run Configurations &amp; Tool Window:</strong> One-click <em>SolarSim Server</em>, <em>SolarSim Desktop</em>, and <em>SolarSim Android (ADB)</em> run configurations, plus the <strong>SolarSim Mods</strong> tool window and Settings page.</li>
   <li><strong>Visual Content Designers:</strong> Split visual + JSON editor for <code>data/*.json</code> featuring an interactive <strong>Tech Tree Graph Canvas</strong> and forms for Craft, Species, Resources, and Random Events.</li>
@@ -1682,8 +1742,17 @@ public class MyData implements ModDataGenerator {
   <li>Restricted <code>java.lang.System</code>: <strong>only</strong> <code>currentTimeMillis</code>, <code>nanoTime</code>, <code>arraycopy</code>, <code>identityHashCode</code>, <code>lineSeparator</code> (no <code>exit</code>, <code>getenv</code>, <code>in/out/err</code>, or <code>load*</code>).</li>
   <li>Restricted <code>java.lang.Class</code>: <strong>only</strong> <code>getName</code>, <code>getSimpleName</code>, <code>getCanonicalName</code>, <code>getTypeName</code>, <code>isInstance</code>, <code>isAssignableFrom</code>, <code>cast</code>, <code>isEnum</code>, <code>isInterface</code>, <code>isArray</code>, <code>isPrimitive</code>, <code>getEnumConstants</code>, <code>getSuperclass</code>, <code>desiredAssertionStatus</code>.</li>
   <li>In-memory <code>java.io.*</code>: <code>ByteArray*</code>, <code>Data*</code>, <code>InputStream/OutputStream</code>, <code>Buffered*</code>, <code>Reader/Writer</code>, <code>String*</code>, <code>IOException</code>, <code>Closeable</code>, <code>Flushable</code>, <code>Serializable</code> (no <code>File</code> or <code>Object*Stream</code>).</li>
-  <li><code>java.util.*</code> (excluding <code>ServiceLoader</code>, <code>Timer</code>, <code>Properties</code>, <code>jar/</code>, <code>logging/</code>, <code>prefs/</code>, <code>spi/</code>, <code>Executors</code>/<code>*Pool</code>, <code>zip/Zip*</code>).</li>
+  <li><code>java.util.*</code> (excluding <code>ServiceLoader</code>, <code>ResourceBundle</code>, <code>Timer</code>, <code>Properties</code>, <code>jar/</code>, <code>logging/</code>, <code>prefs/</code>, <code>spi/</code>, <code>Executors</code>/<code>*Pool</code>, <code>zip/Zip*</code>).</li>
   <li><code>java.math.*</code>, <code>java.time.*</code>, <code>java.text.*</code>, <code>java.nio.charset.*</code>, heap <code>java.nio.*Buffer</code> (<code>allocateDirect</code> blocked), and <code>org.json.*</code>.</li>
+</ul>
+<h3>Stricter in snapshot4</h3>
+<p>None of the published mods are affected.</p>
+<ul>
+  <li><strong>Packages:</strong> <code>packages</code> in <code>mod.json</code> can't name a package of Java, Android or the game, and neither can a mod's own classes.</li>
+  <li><strong>Files:</strong> <code>java.util.Formatter</code> can write files, so it is blocked. Use <code>String.format</code>.</li>
+  <li><strong>Threads:</strong> the <code>...Async</code> methods of <code>CompletableFuture</code> and its timeouts are blocked. Use <code>ctx.scheduler()</code>, and <code>thenApply</code> or <code>thenAccept</code>.</li>
+  <li><strong>The whole game:</strong> <code>Locale.setDefault</code> and <code>TimeZone.setDefault</code> are blocked. Pass a locale where you need one.</li>
+  <li><strong>Archives:</strong> two files with the same name in one archive are refused.</li>
 </ul>
 <h3>Blocked APIs &amp; SDK Replacements</h3>
 <table>
@@ -1753,7 +1822,7 @@ public class MyData implements ModDataGenerator {
     <tr><td><code>GET /v1/auth/status</code></td><td>Optional</td><td>Returns signed-in NAG user &amp; <code>nagEnabled</code>.</td></tr>
     <tr><td><code>GET /v1/my/mods</code></td><td>Auth</td><td>Lists projects owned by current user with versions.</td></tr>
     <tr><td><code>POST /v1/mods</code></td><td>Auth</td><td>Create project (<code>slug</code>, <code>name</code>, <code>side</code>, <code>platforms</code>, <code>summary</code>, <code>description</code>, <code>license</code>, <code>sourceUrl</code>).</td></tr>
-    <tr><td><code>POST /v1/mods/:slug/versions</code></td><td>Auth</td><td>Upload raw ZIP body (up to 64 MB). Headers: <code>X-SolarSim-Version</code>, <code>X-SolarSim-Game-Version</code>, <code>X-SolarSim-Platforms</code>, <code>X-SolarSim-Filename</code>, <code>X-SolarSim-Signed</code>, <code>X-SolarSim-Signer-Fingerprint</code>, <code>X-SolarSim-Signer-Label</code>.</td></tr>
+    <tr><td><code>POST /v1/mods/:slug/versions</code></td><td>Auth</td><td>Upload raw ZIP body (up to 64 MB). The archive goes through the game's sandbox check first, and is refused with the reasons if it fails. Version, API version, platforms, dependencies and signature are read from the archive, and its <code>id</code> must be the project's slug. Optional headers: <code>X-SolarSim-Filename</code>, <code>X-SolarSim-Changelog</code>, <code>X-SolarSim-Game-Version</code> (default: <code>minGameVersion</code>), and <code>X-SolarSim-Version</code>, which must match the archive.</td></tr>
     <tr><td><code>DELETE /v1/mods/:slug</code> / <code>.../versions/:verId</code></td><td>Auth</td><td>Delete project or release &amp; stored artifact.</td></tr>
     <tr><td><code>GET / POST / DELETE /v1/tokens</code></td><td>Auth</td><td>List, mint (<code>ssmod_...</code>), or revoke Bearer API tokens.</td></tr>
   </tbody>
@@ -1761,11 +1830,9 @@ public class MyData implements ModDataGenerator {
 <h3>Upload from CI / GitHub Actions</h3>
 <pre><code>curl -X POST "https://mods.solarsim.fun/v1/mods/my_mod/versions" \\
   -H "Authorization: Bearer \${SOLARSIM_MODS_TOKEN}" \\
-  -H "X-SolarSim-Version: 1.0.0" \\
-  -H "X-SolarSim-Game-Version: 0.8.8c8.6" \\
-  -H "X-SolarSim-Platforms: android,desktop,server" \\
   -H "X-SolarSim-Filename: my_mod-1.0.0.ssmod" \\
   --data-binary "@build/libs/my_mod-1.0.0.ssmod"</code></pre>
+<p>Answers: <code>201</code> published, <code>409</code> this version is already published, <code>422</code> refused, with <code>reasons</code>, and <code>503</code> the check couldn't run, so try again later.</p>
 <h3>Modrinth v2 &amp; AMP Store Catalog</h3>
 <ul>
   <li><code>GET /v2/search</code>, <code>GET /v2/project/:idOrSlug</code>, <code>GET /v2/project/:idOrSlug/version</code>, <code>GET /v2/version/:id</code>, <code>GET /v2/version_file/:sha256Or512</code></li>

@@ -1,0 +1,15 @@
+// A calculation of the game's: what a civilization proposes. The galaxy's owner allows it first, under Mods.
+// Returning null leaves the game's own answer.
+replace rival_offer "Traders always offer a trade pact first" (e, usual) {
+    if e.rival.role != mod.id + ":trader" { return null }
+    return e.rival.hasTreaty("trade") ? usual : "trade"
+}
+
+// Something that can be stopped: nobody is asked for tribute in the first days.
+on demand(e) {
+    if empire.day < 30 { e.cancel("Too early for demands") }
+}
+
+on civilization(e) {
+    say("The " + e.rival.name + " have come, with " + round(e.rival.warships) + " warships.")
+}

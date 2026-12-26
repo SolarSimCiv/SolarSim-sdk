@@ -31,17 +31,17 @@ jobs:
       - name: Ensure gradlew is executable
         run: chmod +x gradlew
 
-      - name: Test SDK modules and build examples
+      - name: Test SDK modules
         run: >
           ./gradlew
           :solarsim-api:check
           :solarsim-sandbox:check
           :solarsim-gradle-plugin:check
-          :examples:example-server-admin:build
-          :examples:example-universal-content:build
-          :examples:example-client-hud:build
           -PskipIntellijPlugin=true
           --no-daemon
+
+      - name: Build the example mods with this SDK
+        run: ./gradlew -p examples buildMod -PskipIntellijPlugin=true --no-daemon
 
       - name: Upload SDK JARs
         uses: actions/upload-artifact@v4
@@ -96,6 +96,14 @@ jobs:
       - name: Test docs-site
         working-directory: docs-site
         run: npm test
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build the upload checker
+        run: ./gradlew :solarsim-sandbox:checkerJar -PskipIntellijPlugin=true --no-daemon
 
       - name: Test mods-platform
         working-directory: mods-platform

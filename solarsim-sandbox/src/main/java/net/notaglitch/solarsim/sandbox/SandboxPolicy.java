@@ -140,6 +140,7 @@ public final class SandboxPolicy {
 
     private static final Set<String> ALLOWED_JAVA_UTIL_BLOCKED = Set.of(
             "java/util/ServiceLoader",
+            "java/util/ResourceBundle", // loads classes and files by name
             "java/util/Timer",
             "java/util/TimerTask",
             "java/util/Properties",
@@ -153,11 +154,33 @@ public final class SandboxPolicy {
             "java/util/concurrent/ForkJoinPool",
             "java/util/concurrent/ForkJoinTask",
             "java/util/concurrent/ForkJoinWorkerThread",
+            "java/util/concurrent/RecursiveTask",
+            "java/util/concurrent/RecursiveAction",
+            "java/util/concurrent/CountedCompleter",
+            "java/util/concurrent/SubmissionPublisher",
             "java/util/concurrent/ThreadFactory",
             "java/util/zip/ZipFile",
             "java/util/zip/ZipInputStream",
             "java/util/zip/ZipOutputStream",
             "java/util/zip/ZipEntry"
+    );
+
+    /** Methods of allowed classes that open files, start threads or change the whole game. */
+    private static final Map<String, Set<String>> BLOCKED_METHODS = Map.of(
+            "java/util/Formatter", Set.of("<init>"), // can write a file by its name; String.format makes its own
+            "java/util/Locale", Set.of("setDefault"),
+            "java/util/TimeZone", Set.of("setDefault"),
+            "java/util/concurrent/CompletableFuture", Set.of("delayedExecutor", "defaultExecutor", "orTimeout", "completeOnTimeout"),
+            "java/time/zone/ZoneRulesProvider", Set.of("<init>", "registerProvider", "refresh")
+    );
+
+    /**
+     * Where the classes of Java, Android and the game are. A mod's class can't be in one of these, and naming one as its
+     * own package gives a mod nothing.
+     */
+    private static final Set<String> RESERVED_PREFIXES = Set.of(
+            "java/", "javax/", "jdk/", "sun/", "com/sun/", "android/", "androidx/", "dalvik/", "libcore/", "com/android/internal/",
+            "org/json/", "net/notaglitch/solarsim/"
     );
 
     private static final Set<String> ALLOWED_BOOTSTRAP_OWNERS = Set.of(
@@ -226,8 +249,16 @@ public final class SandboxPolicy {
         return s;
     }
 
+    /** Whether a class or package name belongs to Java, Android or the game, whatever a mod says. */
+    public static boolean isReserved(String name) {
+        String n = normalizeInternalName(name).toLowerCase(java.util.Locale.ROOT);
+        for (String p : RESERVED_PREFIXES) if (n.startsWith(p) || p.equals(n + "/")) return true;
+        return false;
+    }
+
     public static boolean isModOwnClass(String internalName, Collection<String> modClassNames, Collection<String> allowedPackages) {
         String n = normalizeInternalName(internalName);
+        if (isReserved(n)) return false;
         if (modClassNames != null && modClassNames.contains(n)) return true;
         if (allowedPackages != null) {
             for (String pkg : allowedPackages) {
@@ -310,6 +341,11 @@ public final class SandboxPolicy {
         if (owner.equals("java/lang/Class")) {
             return ALLOWED_CLASS_METHODS.contains(methodName);
         }
+        Set<String> blocked = BLOCKED_METHODS.get(owner);
+        if (blocked != null && blocked.contains(methodName)) return false;
+        if (methodName.endsWith("Async") && (owner.equals("java/util/concurrent/CompletableFuture") || owner.equals("java/util/concurrent/CompletionStage"))) {
+            return false; // runs on threads of its own
+        }
         if (owner.equals("java/nio/ByteBuffer") && "allocateDirect".equals(methodName)) {
             return false;
         }
@@ -367,6 +403,15 @@ public final class SandboxPolicy {
         }
         if (n.equals("java/lang/Class")) {
             return "Class.forName and reflective Class methods are forbidden; use typed net.notaglitch.solarsim.api.* APIs.";
+        }
+        if (n.equals("java/util/Formatter")) {
+            return "It can write files. Use String.format instead.";
+        }
+        if (n.equals("java/util/concurrent/CompletableFuture") || n.equals("java/util/concurrent/CompletionStage")) {
+            return "It starts threads. Use ctx.scheduler().runAsync, and thenApply or thenAccept without Async.";
+        }
+        if (n.equals("java/util/Locale") || n.equals("java/util/TimeZone")) {
+            return "Changing the default changes the whole game. Pass a Locale or TimeZone where you need one.";
         }
         if (n.equals("java/nio/ByteBuffer")) {
             return "Direct off-heap ByteBuffer.allocateDirect is blocked; use ByteBuffer.allocate.";

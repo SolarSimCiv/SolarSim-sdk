@@ -1,0 +1,41 @@
+# Changelog
+
+Draft for the next release. Nothing here is out yet, and the version number is still to be decided.
+
+## Next: for SolarSim Civ 0.8.8c8.7-snapshot4
+
+### New
+
+- **World generation, civilizations, roles and quests** as JSON in `data/`, and as calculations Java mods can replace.
+- **Scripts** (`scripts/*.solar`) that run on every platform, consoles and Apple devices included.
+- **Capabilities**: a mod can say what it can't do without, and platforms that lack it refuse it with the reason.
+- **Data generation** in `src/datagen/java`: code that writes a mod's JSON, scripts, pictures and sounds when it is built.
+- **Nine example mods** in `examples/`, which the game's tests play.
+- **`requires(...)` and `optional(...)`** in `solarsim { }` for other mods.
+- **Editor schemas** for every folder in `data/`, and snapshots 2 and 3 in the New Project wizard.
+
+### Changed
+
+- A mod without Java is now built for every platform unless it lists its own.
+- The game refuses mods made for an API version it doesn't have, and says why.
+- The sandbox is stricter. Mods can't claim packages of Java, Android or the game, and can't use `Formatter`, `ResourceBundle`,
+  `CompletableFuture`'s `...Async` methods, or change the default locale or time zone. Two files with one name are refused.
+  Every published mod still passes.
+
+### Fixed
+
+- **Android**: a Java mod that left out a method such as `onEnable` could be switched off as soon as it started. Build it again with
+  this plugin. The game also lets files built earlier run.
+- A mod that failed halfway through its start could leave network handlers, tasks and commands behind.
+
+### Compatibility
+
+| Game | SDK | Protocol |
+|---|---|---|
+| 0.8.8c8.6 | 0.1.0-0.8.8c8.6 | 78 |
+| 0.8.8c8.7-snapshot1 | 0.1.1-0.8.8c8.7-snapshot1 | 79 |
+| 0.8.8c8.7-snapshot2 | 0.1.2-0.8.8c8.7-snapshot2 | 80 |
+| 0.8.8c8.7-snapshot3 | 0.1.2-0.8.8c8.7-snapshot3 | 81 |
+| 0.8.8c8.7-snapshot4 (not out) | 0.1.2-0.8.8c8.7-snapshot4 | 82 |
+
+Mods and galaxies from c8.6 and snapshot3 were tested in this version. Galaxies from newer versions don't open in older ones.

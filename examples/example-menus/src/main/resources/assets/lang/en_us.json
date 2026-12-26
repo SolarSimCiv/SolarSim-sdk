@@ -1,0 +1,14 @@
+{
+  "log.title": "Captain's log",
+  "log.subtitle": "Notes and a day counter",
+  "log.day": "Day {0}",
+  "log.no_galaxy": "No galaxy is open.",
+  "log.empty": "Nothing written yet.",
+  "log.new": "New note",
+  "log.clear": "Clear the log",
+  "log.sure": "All {0} notes will be gone.",
+  "log.keep": "Keep them",
+  "log.show_day": "Show the day over the game",
+  "log.size": "Size of the display",
+  "log.open": "Open the log"
+}

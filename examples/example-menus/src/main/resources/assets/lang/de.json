@@ -1,0 +1,14 @@
+{
+  "log.title": "Logbuch",
+  "log.subtitle": "Notizen und ein Tageszähler",
+  "log.day": "Tag {0}",
+  "log.no_galaxy": "Keine Galaxie ist offen.",
+  "log.empty": "Noch nichts geschrieben.",
+  "log.new": "Neue Notiz",
+  "log.clear": "Logbuch leeren",
+  "log.sure": "Alle {0} Notizen gehen verloren.",
+  "log.keep": "Behalten",
+  "log.show_day": "Tag über dem Spiel zeigen",
+  "log.size": "Größe der Anzeige",
+  "log.open": "Logbuch öffnen"
+}
