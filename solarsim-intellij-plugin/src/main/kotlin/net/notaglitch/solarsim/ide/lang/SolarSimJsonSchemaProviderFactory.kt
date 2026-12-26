@@ -20,6 +20,7 @@ class SolarSimJsonSchemaProviderFactory : JsonSchemaProviderFactory {
         schemaProvider("SolarSim Role", "/schemas/role.schema.json") { it.path.contains("/data/roles/") && it.extension == "json" },
         schemaProvider("SolarSim Civilization", "/schemas/civilization.schema.json") { it.path.contains("/data/civilizations/") && it.extension == "json" },
         schemaProvider("SolarSim Quest", "/schemas/quest.schema.json") { it.path.contains("/data/quests/") && it.extension == "json" },
+        schemaProvider("SolarSim Research Galaxy", "/schemas/research.schema.json") { it.path.contains("/data/research/") && it.extension == "json" },
         schemaProvider("SolarSim Building", "/schemas/building.schema.json") { it.path.contains("/data/buildings/") && it.extension == "json" },
         schemaProvider("SolarSim Lore", "/schemas/lore.schema.json") { it.path.contains("/data/lore/") && it.extension == "json" },
         schemaProvider("SolarSim Art and Sound", "/schemas/visual.schema.json") { it.path.contains("/data/visuals/") && it.extension == "json" },

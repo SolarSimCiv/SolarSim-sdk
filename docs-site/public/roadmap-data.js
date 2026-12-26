@@ -29,9 +29,13 @@ export const snapshot = {
 };
 // finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
 export const next = {
-  game: "",
-  docs: "/#snapshot",
-  highlights: []
+  game: "the next snapshot",
+  docs: "/#registry-techs",
+  highlights: [
+    "Species from mods can start on another kind of world than a bio world.",
+    "A mod can give its research a dwarf galaxy of its own, beside the main one.",
+    "Resources from mods can wait until a technology is researched."
+  ]
 };
 export const milestones = [
   { id: "foundation", title: "SDK foundation", short: "Foundation", tasks: [
@@ -46,6 +50,7 @@ export const milestones = [
     ["snapshot", "Integrate custom resource production, trading and balances."],
     ["snapshot", "Integrate custom research, prerequisites, costs and modifiers."],
     ["snapshot", "Persist mod resource, research, species and event-choice state."],
+    ["verified", "Let species start on another kind of world, resources wait for a technology, and mods have a research galaxy of their own."],
     ["snapshot", "Resolve custom exploration events and rewards."],
     ["snapshot", "Prevent foreign declarative namespaces from overwriting vanilla definitions."],
     ["snapshot", "Implement registry-driven craft, construction, launch, movement, combat and persistence. Multiplayer and portable-platform validation are separate milestones."],

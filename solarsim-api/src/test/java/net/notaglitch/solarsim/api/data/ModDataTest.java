@@ -18,9 +18,12 @@ public class ModDataTest {
         var cond = List.of(new GameModeDef.Condition("day", 5, null), new GameModeDef.Condition("tech", 0, a));
         var fx = List.of(new Effect("resource", ore, -5.5, null, "gone"), new Effect("modifier", null, 1.5, ModifierKey.values()[0].name(), ""), new Effect("message", null, 0, null, "hi"));
         d.resource(new ResourceTypeDef(a, "A", "AA", 0x01020304, "i.png", 1.25, 2, false, 3));
+        d.resource(new ResourceTypeDef(d.id("late"), "L", "L", 0, null, 0, 1, true, 0.5, a));
+        d.researchGalaxy(new ResearchGalaxyDef(a, "A", 0x112233));
         d.tech(new TechDef(a, "A", "about \"x\"\n", 3, 12.5, List.of(ore), Map.of(ModifierKey.values()[0], 1.1, ModifierKey.values()[1], 2.0), List.of(a), "i.png"));
         d.craft(new CraftDef(a, "A", "b", Map.of(ore, 5.0, a, 1.0), Map.of(ore, 0.1), a, 10, 2, true, Map.of(a, 3.0), null));
-        d.species(new SpeciesDef(a, "A", "b", 0.1, 0.2, 0.3, Map.of("ice", 0.5), Map.of(ModifierKey.values()[2], 0.9), Map.of(ore, "Shells"), 0xFF00FF00));
+        d.species(new SpeciesDef(a, "A", "b", 0.1, 0.2, 0.3, Map.of("ice", 0.5), Map.of(ModifierKey.values()[2], 0.9), Map.of(ore, "Shells"), 0xFF00FF00, "ice"));
+        d.species(new SpeciesDef(d.id("plain"), "P", "", 1, 1, 1, null, null, null, 0));
         d.event(new RandomEventDef(a, "A", "b", 2, 4, List.of(new RandomEventDef.EventChoiceDef("c", "L", "o", Map.of(ore, 4.0), a, fx)), new RandomEventDef.Spawn("day", 0.1, 9, cond, 3)));
         d.event(new RandomEventDef(d.id("plain"), "A", "", 1, 0, List.of()));
         d.lore(new LoreDef(a, "C", "T", "B"));
@@ -38,7 +41,7 @@ public class ModDataTest {
                 new QuestDef.Stage("two", "", null, List.of(new QuestDef.Choice("L", fx, "failed"), new QuestDef.Choice("M", null, null)), 0, null, null, null, null, null))));
         d.script("a/b", "on day(e) { print(e.day) }").texts("de", Map.of("k", "ö"));
         d.checkScripts();
-        assertEquals(16, d.files().size());
+        assertEquals(19, d.files().size());
         assertTrue(d.files().containsKey("data/techs/a.json"));
     }
 

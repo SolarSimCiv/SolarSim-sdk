@@ -12,6 +12,7 @@
     "startingAmount": { "type": "number" },
     "tradeValue": { "type": "number" },
     "hudVisible": { "type": "boolean" },
-    "defaultDailyPerColony": { "type": "number" }
+    "defaultDailyPerColony": { "type": "number" },
+    "requiredTech": { "type": "string", "description": "Hidden and not for sale until this technology is researched" }
   }
 }

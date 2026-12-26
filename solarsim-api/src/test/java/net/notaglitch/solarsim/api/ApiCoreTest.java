@@ -177,7 +177,18 @@ public class ApiCoreTest {
                 }
                 """, "example");
         assertEquals(1.0, sp.rockFit(), 0.001);
+        assertEquals("a living world unless it says otherwise", "bio", sp.homeworld());
+        assertEquals("rocky", RegistryJsonLoader.parseSpecies("{\"id\":\"golem\",\"homeworld\":\"rocky\"}", "example").homeworld());
+        for (String no : List.of("gas", "comet", "Rocky"))
+            assertThrows(IllegalArgumentException.class, () -> RegistryJsonLoader.parseSpecies("{\"id\":\"golem\",\"homeworld\":\"" + no + "\"}", "example"));
         assertEquals(VanillaIds.RES_CREDITS, VanillaIds.resourceByIndex(0));
+
+        ResearchGalaxyDef own = RegistryJsonLoader.parseResearchGalaxy("{\"id\":\"frontier\",\"color\":\"#46D9FF\"}", "example");
+        assertEquals("frontier", own.name());
+        assertEquals(0xFF46D9FF, own.color());
+        assertThrows(IllegalArgumentException.class, () -> RegistryJsonLoader.parseResearchGalaxy("{\"id\":\"frontier\",\"colour\":\"#46D9FF\"}", "example"));
+        assertNull(RegistryJsonLoader.parseResource("{\"id\":\"ore\"}", "example").requiredTech());
+        assertEquals(ModId.of("example:mining"), RegistryJsonLoader.parseResource("{\"id\":\"ore\",\"requiredTech\":\"mining\"}", "example").requiredTech());
 
         RuleDef rule = RegistryJsonLoader.parseRule("""
                 {

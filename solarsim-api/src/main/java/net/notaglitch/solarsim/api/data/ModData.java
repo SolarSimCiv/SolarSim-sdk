@@ -77,6 +77,7 @@ public final class ModData {
         o.put("tradeValue", d.tradeBaseValue());
         o.put("hudVisible", d.hudVisible());
         o.put("defaultDailyPerColony", d.defaultDailyPerColony());
+        put(o, "requiredTech", d.requiredTech());
         return add("resources", d.id(), d, o, RegistryJsonLoader::parseResource);
     }
 
@@ -90,6 +91,12 @@ public final class ModData {
         put(o, "unlocksCraft", ids(d.unlocksCraft()));
         put(o, "icon", d.iconPath());
         return add("techs", d.id(), d, o, RegistryJsonLoader::parseTech);
+    }
+
+    public ModData researchGalaxy(ResearchGalaxyDef d) {
+        Map<String, Object> o = start(d.id(), d.name());
+        o.put("color", color(d.color()));
+        return add("research", d.id(), d, o, RegistryJsonLoader::parseResearchGalaxy);
     }
 
     public ModData craft(CraftDef d) {
@@ -115,6 +122,7 @@ public final class ModData {
         zones.put("rock", d.rockFit());
         o.put("zoneFit", zones);
         put(o, "worldTypeFit", map(d.worldTypeFit()));
+        if (!d.homeworld().equals("bio")) o.put("homeworld", d.homeworld());
         put(o, "modifiers", map(d.passiveModifiers()));
         put(o, "resourceNameOverrides", map(d.resourceNameOverrides()));
         o.put("accentColor", color(d.accentArgb()));

@@ -20,6 +20,7 @@ public final class RegistryJsonLoader {
         Map<String, Object> o = ModJson.parseObject(json);
         ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
         int color = parseColor(ModJson.getString(o, "color", "#FFFFFFFF"), 0xFFFFFFFF);
+        String tech = ModJson.getString(o, "requiredTech", null);
         return new ResourceTypeDef(
                 id,
                 ModJson.getString(o, "name", id.path()),
@@ -29,8 +30,16 @@ public final class RegistryJsonLoader {
                 ModJson.getDouble(o, "startingAmount", 0.0),
                 ModJson.getDouble(o, "tradeValue", 1.0),
                 ModJson.getBoolean(o, "hudVisible", true),
-                ModJson.getDouble(o, "defaultDailyPerColony", 0.0)
+                ModJson.getDouble(o, "defaultDailyPerColony", 0.0),
+                tech == null || tech.isBlank() ? null : ModId.parseWithDefaultNamespace(tech, defaultNamespace)
         );
+    }
+
+    public static ResearchGalaxyDef parseResearchGalaxy(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "color");
+        return new ResearchGalaxyDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace),
+                ModJson.getString(o, "name", null), parseColor(ModJson.getString(o, "color", null), 0xFFB79CFF));
     }
 
     public static TechDef parseTech(String json, String defaultNamespace) {
@@ -101,7 +110,8 @@ public final class RegistryJsonLoader {
                 worldFit,
                 parseModifiers(ModJson.getObject(o, "modifiers")),
                 overrides,
-                accent
+                accent,
+                ModJson.getString(o, "homeworld", null)
         );
     }
 

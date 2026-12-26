@@ -803,6 +803,7 @@ ctx.commands().unregister("motd");</code></pre>
     <tr><td><code>tradeValue</code></td><td>number</td><td>No</td><td>Diplomacy / trade weighting.</td></tr>
     <tr><td><code>hudVisible</code></td><td>boolean</td><td>No</td><td>Display in empire resource HUD strip.</td></tr>
     <tr><td><code>defaultDailyPerColony</code></td><td>number</td><td>No</td><td>Daily income automatically added per colony.</td></tr>
+    <tr><td><code>requiredTech</code></td><td>string</td><td>No</td><td>A technology of the game or a mod that the resource waits for. See below.</td></tr>
   </tbody>
 </table>
 <h3>In the game</h3>
@@ -811,7 +812,11 @@ ctx.commands().unregister("motd");</code></pre>
   <li><strong>HUD:</strong> up to three resources with <code>hudVisible</code> are shown, if the screen has room. The Empire panel lists all of them.</li>
   <li><strong>Trading:</strong> with a spaceport in the home system, players buy or sell one unit at a time for <code>tradeValue</code> credits.</li>
   <li><strong>Spending:</strong> craft costs, upkeep, production and event choices can all use mod resources.</li>
-</ul>`,
+</ul>
+<h3>Resources for later in the game</h3>
+<p><em>Needs the snapshot after <code>0.8.8c8.7-snapshot4</code>, which isn't released yet. Earlier versions ignore the setting.</em></p>
+<pre><code>"requiredTech": "example_content:antimatter_drives"</code></pre>
+<p>Until that technology is researched, the resource isn't shown while the player has none, can't be bought, and <code>defaultDailyPerColony</code> brings nothing. Events, rules, quests and game modes can still hand it out, so give those a condition too. What a player has already stays theirs, and they can sell it.</p>`,
   },
   {
     id: "registry-techs",
@@ -852,6 +857,27 @@ ctx.commands().unregister("motd");</code></pre>
   <li>Technologies appear under <strong>Mod research</strong> and as outer nodes on the technology atlas, linked to their prerequisites.</li>
   <li>Research completes at once and spends <code>scienceCost</code>. It needs every prerequisite and a civilization age of at least <code>era</code>.</li>
   <li><code>icon</code> is a PNG path inside <code>assets/</code>, for example <code>icons/drive.png</code>. The limit is 256 &times; 256 pixels and 256 KB. Without a valid icon, the game draws a flask.</li>
+</ul>
+<h3>A galaxy of your own &mdash; <code>data/research/frontier.json</code></h3>
+<p><em>Needs the snapshot after <code>0.8.8c8.7-snapshot4</code>, which isn't released yet. Earlier versions ignore the file.</em></p>
+<p>Technologies of mods circle the game's research galaxy. With this file, yours get a dwarf galaxy beside it, drawn the same way: spiral arms, stars and lanes that light up as things are researched.</p>
+<pre><code>{
+  "id": "example_content:frontier",
+  "name": "Antimatter Frontier",
+  "color": "#C27CFF"
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>string</td><td>Yes</td><td>In your mod's own namespace. A mod has one research galaxy.</td></tr>
+    <tr><td><code>name</code></td><td>string</td><td>No</td><td>Shown at the galaxy, up to 40 characters.</td></tr>
+    <tr><td><code>color</code></td><td>string</td><td>No</td><td>Of its core, lanes and researched technologies. Violet if left out.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>The game places everything. Technologies that need nothing else of yours start near the middle, and each one that follows sits further out on an arm.</li>
+  <li>A prerequisite from the game or another mod shows as a dashed line while your technology is selected.</li>
+  <li>It only changes where technologies are drawn. Costs, ages and prerequisites work as before.</li>
 </ul>`,
   },
   {
@@ -919,8 +945,11 @@ ctx.commands().unregister("motd");</code></pre>
   "zoneFit": { "ocean": 0.05, "land": 0.55, "rock": 1.0 },
   "worldTypeFit": { "rocky": 0.95, "desert": 0.8, "ocean": 0.25, "terran": 0.75 },
   "modifiers": { "SCIENCE_RATE_MULT": 1.15 },
-  "resourceNameOverrides": { "solarsim:food": "Crystal Energy" }
+  "resourceNameOverrides": { "solarsim:food": "Crystal Energy" },
+  "homeworld": "rocky"
 }</code></pre>
+<p><strong><code>homeworld</code></strong> is the kind of world the species starts on: <code>bio</code> (the default), <code>rocky</code>, <code>desert</code>, <code>ocean</code>, <code>terran</code>, <code>ice</code>, <code>lava</code> or <code>toxic</code>. It has farms from the first day, like a bio world. Other worlds of that kind don't. Give the species a good fit for it in <code>zoneFit</code> and <code>worldTypeFit</code>, or its people won't fill it. Galaxies started earlier keep the homeworld they have.</p>
+<p><em>Needs the snapshot after <code>0.8.8c8.7-snapshot4</code>, which isn't released yet. Earlier versions ignore the setting, and start the species on a bio world.</em></p>
 <h3>Random Events — <code>data/events/anomaly.json</code></h3>
 <pre><code>{
   "id": "mymod:ancient_beacon",

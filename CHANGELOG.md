@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased, for the snapshot after 0.8.8c8.7-snapshot4
+
+Game versions up to snapshot4 ignore these settings, so a mod that uses them still loads there.
+
+- **`homeworld`** for species: the kind of world they start on, instead of always a bio world.
+- **Research galaxies** (`data/research/*.json`): a mod's technologies get a dwarf galaxy of their own in the Technology Atlas.
+- **`requiredTech`** for resources: hidden, not for sale and without daily income until a technology is researched.
+
 ## 0.2.0 (2026-12-26), for SolarSim Civ 0.8.8c8.7-snapshot4
 
 Mods made with SDK 0.1.x keep running. New projects declare mod API 0.2.0.

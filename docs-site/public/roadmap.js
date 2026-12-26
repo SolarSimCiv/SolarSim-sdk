@@ -1,4 +1,4 @@
-import { updated, target, snapshot, next, milestones, measured, percentage } from "./roadmap-data.js?v=21";
+import { updated, target, snapshot, next, milestones, measured, percentage } from "./roadmap-data.js?v=22";
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);

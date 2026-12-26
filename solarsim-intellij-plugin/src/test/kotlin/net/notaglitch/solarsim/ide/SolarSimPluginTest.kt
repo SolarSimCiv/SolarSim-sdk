@@ -172,6 +172,6 @@ class SolarSimPluginTest : BasePlatformTestCase() {
         /** by folder in data/ */
         val SCHEMAS = mapOf("resources" to "resource", "techs" to "tech", "craft" to "craft", "species" to "species", "events" to "event", "rules" to "rule",
             "gamemodes" to "gamemode", "worldgen" to "worldgen", "roles" to "role", "civilizations" to "civilization", "quests" to "quest",
-            "buildings" to "building", "lore" to "lore", "visuals" to "visual", "overrides" to "override")
+            "buildings" to "building", "lore" to "lore", "visuals" to "visual", "overrides" to "override", "research" to "research")
     }
 }

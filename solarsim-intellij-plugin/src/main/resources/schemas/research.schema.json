@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Research Galaxy (data/research/*.json)",
+  "description": "Gives the mod's technologies a dwarf galaxy of their own in the Technology Atlas. One for each mod",
+  "type": "object",
+  "required": ["id"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string", "maxLength": 40, "description": "Shown at its center" },
+    "color": { "type": "string", "description": "#RRGGBB: its core, lanes and researched technologies" }
+  }
+}
