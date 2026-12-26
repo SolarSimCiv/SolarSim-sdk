@@ -103,7 +103,7 @@ jobs:
           java-version: "21"
 
       - name: Build the upload checker
-        run: ./gradlew :solarsim-sandbox:checkerJar -PskipIntellijPlugin=true --no-daemon
+        run: bash ./gradlew :solarsim-sandbox:checkerJar -PskipIntellijPlugin=true --no-daemon
 
       - name: Test mods-platform
         working-directory: mods-platform

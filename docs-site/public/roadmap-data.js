@@ -4,26 +4,22 @@
 export const updated = "2026-12-26";
 export const target = "SDK v0.2.0";
 export const snapshot = {
-  game: "0.8.8c8.7-snapshot3",
-  protocol: 81,
-  published: "2026-12-24",
-  sdk: "0.1.2-0.8.8c8.7-snapshot3",
+  game: "0.8.8c8.7-snapshot4",
+  protocol: 82,
+  published: "2026-12-26",
+  sdk: "0.2.0-0.8.8c8.7-snapshot4",
   stable: "0.8.8c8.6 (protocol 78)",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot3",
+  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot4",
   highlights: [
-    "Mods can add game modes: their own galaxy, start, rules, and ways to win or lose.",
-    "Java mods receive all 27 simulation events, and can stop 11 kinds of action before they happen.",
-    "Rivals make demands of the player. Mods can stop them, see the answers, and change how often they come and what refusing or stalling costs.",
-    "Java mods can read and change the open galaxy, its empire, colonies, craft, economy and rivals.",
-    "Java mods can plan work by galaxy day, add forces to star systems, and move craft.",
-    "Mods can replace 16 of the game's calculations, from research and combat to orbits, prices and winning, once the owner allows it.",
-    "A mod's saved data is upgraded when the mod changes its format, and server owners can replay a galaxy to check that it plays the same.",
-    "In co-op, the host applies its mods' rules to every player, including those on consoles and Apple devices.",
-    "In Versus, the host's mods can now refuse what any player starts, such as research, launches and wars.",
-    "Mods start after the mods they need, and players get exactly the host's versions when they join.",
-    "Server owners can ban players, limit what mods may do, and choose who may use their commands.",
-    "Players who join a co-op game share all of the civilization, including warships and launch orders."
+    "Mods can hold scripts that run the same on every platform, including Wii, Vita, Xbox and Apple devices.",
+    "Mods can shape how galaxies are made: stars, planets, resources and landmarks.",
+    "Mods can add civilizations, with roles that decide how they behave, and quests with stages, choices and rewards.",
+    "Mods can change how rivals settle, grow, build warships, attack and make offers.",
+    "Mods can write their own data, scripts, pictures and sounds when they are built.",
+    "Mods can say what they need. A platform that lacks it refuses the mod and says why.",
+    "SDK 0.2.0 has nine complete example mods to copy from, and editor help for every kind of data file.",
+    "The sandbox is stricter, and the mod site checks every upload with it."
   ],
   limits: [
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
@@ -80,11 +76,11 @@ export const milestones = [
     ["snapshot", "Support custom persistent state, version migration, replay and deterministic tests. Java mods keep data in the galaxy, and the game upgrades it when a mod changes its format. The dedicated server can record a galaxy, play it again and report the first day that differs. Recordings contain commands, not what players do on screen."]
   ] },
   { id: "world-ai", title: "World generation and NPC AI", short: "World / AI", tasks: [
-    ["verified", "Expose galaxy, star system, planet and resource generation hooks. Mods choose which stars and worlds there are, what they yield, and place star systems made by hand. Java mods can also shape the map with code. The result is saved with the galaxy."],
-    ["verified", "Support custom species behavior, civilizations, NPC roles and AI decision policies. Mods add computer civilizations with their own start, and roles that set how they settle, grow, trade and go to war."],
-    ["verified", "Allow behavioral replacements for exploration, diplomacy, economy and combat. Java mods can decide where rivals settle, how they grow, advance and build ships, when they attack and what they offer, once the owner allows it."],
-    ["verified", "Expose scripted scenarios, quests, narrative, events and spawn rules. Quests have stages, goals, choices and time limits. Events and civilizations have rules for when they come."],
-    ["verified", "Validate deterministic generation, AI performance and safe fallback behavior. Galaxies come out the same after loading, on joining and without the mod, and the usual ones are unchanged. If a mod's code fails, the game decides."]
+    ["snapshot", "Expose galaxy, star system, planet and resource generation hooks. Mods choose which stars and worlds there are, what they yield, and place star systems made by hand. Java mods can also shape the map with code. The result is saved with the galaxy."],
+    ["snapshot", "Support custom species behavior, civilizations, NPC roles and AI decision policies. Mods add computer civilizations with their own start, and roles that set how they settle, grow, trade and go to war."],
+    ["snapshot", "Allow behavioral replacements for exploration, diplomacy, economy and combat. Java mods can decide where rivals settle, how they grow, advance and build ships, when they attack and what they offer, once the owner allows it."],
+    ["snapshot", "Expose scripted scenarios, quests, narrative, events and spawn rules. Quests have stages, goals, choices and time limits. Events and civilizations have rules for when they come."],
+    ["snapshot", "Validate deterministic generation, AI performance and safe fallback behavior. Galaxies come out the same after loading, on joining and without the mod, and the usual ones are unchanged. If a mod's code fails, the game decides."]
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [
     ["snapshot", "Complete existing network messages, server commands, player handles and scheduling APIs. Packets, players, kicks, bans, chat and server events work the same in single player, in a player's own hosted game and on a dedicated server."],
@@ -95,19 +91,19 @@ export const milestones = [
     ["snapshot", "Test singleplayer, hosted co-op, competitive and dedicated server modes. All four are tested with separate players on PC, and the console game joins and hosts with mods on a PC. Not yet tried on real devices."]
   ] },
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
-    ["verified", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
-    ["verified", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for all four, and its Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
-    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot2 sideload packages are published, and newer test builds run on a real iPhone, iPad and Apple TV. Distribution checks remain."],
-    ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot2 sideload packages are published; device testing remains."],
-    ["verified", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]
+    ["snapshot", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
+    ["snapshot", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot4 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot4 sideload packages are published, and earlier test builds ran on a real iPhone, iPad and Apple TV. Distribution checks remain."],
+    ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot4 sideload packages are published; device testing remains."],
+    ["snapshot", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]
   ] },
   { id: "release", title: "SDK v0.2.0 readiness", short: "Release", tasks: [
-    ["verified", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes. There are nine complete mods to copy from, and the game's own tests play them."],
-    ["verified", "Complete performance, security, compatibility, save migration and mod-unload tests. Galaxies from c8.6 and snapshot3 open with their progress, published mods still run, mods leave nothing behind when switched off, and tests with hostile mods made the sandbox stricter."],
-    ["verified", "Update SDK tooling, templates, docs, and source artifacts with the matching game version. The editor plugin checks every kind of data file, mods without Java are built for every platform, and Java mods that leave out optional methods now work on Android."],
-    ["partial", "Run platform CI, device testing and dedicated server integration; verify playable examples. The examples are played on desktop, on servers with several players, and in the Wii and Vita emulators. Real devices and a CI run with them remain."],
-    ["planned", "Publish the SDK and corresponding game build, with changelog and accurate compatibility matrix."]
+    ["snapshot", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes. There are nine complete mods to copy from, and the game's own tests play them."],
+    ["snapshot", "Complete performance, security, compatibility, save migration and mod-unload tests. Galaxies from c8.6 and snapshot3 open with their progress, published mods still run, mods leave nothing behind when switched off, and tests with hostile mods made the sandbox stricter."],
+    ["snapshot", "Update SDK tooling, templates, docs, and source artifacts with the matching game version. The editor plugin checks every kind of data file, mods without Java are built for every platform, and Java mods that leave out optional methods now work on Android."],
+    ["partial", "Run platform CI, device testing and dedicated server integration; verify playable examples. The examples are played on desktop, on servers with several players, in CI, and in the Wii and Vita emulators. Real devices remain."],
+    ["snapshot", "Publish the SDK and corresponding game build, with changelog and accurate compatibility matrix. SDK 0.2.0 is published with snapshot4."]
   ] }
 ];
 const DONE = new Set(["released", "snapshot", "verified", "mostly"]);

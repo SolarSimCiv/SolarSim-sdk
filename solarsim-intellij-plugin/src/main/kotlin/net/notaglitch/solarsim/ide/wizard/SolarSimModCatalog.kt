@@ -6,9 +6,9 @@ package net.notaglitch.solarsim.ide.wizard
  * builds are omitted until the next snapshot that carries the same loader.
  */
 object SolarSimModCatalog {
-    const val API_VERSION = "0.1.0"
+    const val API_VERSION = "0.2.0"
     const val GAME_C87_SNAPSHOT4 = "0.8.8c8.7-snapshot4"
-    const val SDK_C87_SNAPSHOT4 = "0.1.2-0.8.8c8.7-snapshot4"
+    const val SDK_C87_SNAPSHOT4 = "0.2.0-0.8.8c8.7-snapshot4"
     const val GAME_C87_SNAPSHOT3 = "0.8.8c8.7-snapshot3"
     const val SDK_C87_SNAPSHOT3 = "0.1.2-0.8.8c8.7-snapshot3"
     const val GAME_C87_SNAPSHOT2 = "0.8.8c8.7-snapshot2"
@@ -24,7 +24,7 @@ object SolarSimModCatalog {
         GameTarget(
             GAME_C87_SNAPSHOT4,
             SDK_C87_SNAPSHOT4,
-            "0.8.8c8.7-snapshot4  (SDK 0.1.2, hybrid .ssmod)"
+            "0.8.8c8.7-snapshot4  (SDK 0.2.0, hybrid .ssmod)"
         ),
         GameTarget(
             GAME_C87_SNAPSHOT3,

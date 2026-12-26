@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/styles.css?v=mobile-sites-20261220">
   <link rel="stylesheet" href="/roadmap.css?v=4">
   <script src="/nav.js?v=mobile-sites-20261220"></script>
-  <script type="module" src="/roadmap.js?v=19"></script>
+  <script type="module" src="/roadmap.js?v=20"></script>
 </head>
 <body data-page="sdk-contracts">
   <div id="site-nav"></div><script src="/chrome.js?v=mobile-sites-20261220"></script>
@@ -19,7 +19,7 @@
       <a class="roadmap-back" href="/roadmap.html">&larr; SDK roadmap</a>
       <p class="roadmap-eyebrow">SDK v0.2.0 foundation &middot; reference helpers published since SDK 0.1.1</p>
       <h1>Extension contracts and compatibility</h1>
-      <p>These contracts define how extensions register and coexist, how supported versions are negotiated, and how mod-owned data migrates without silently replacing or destroying existing state. The reference helpers have shipped since SDK 0.1.1 and are in every SDK after it. The game enforces the version and platform checks from snapshot4, which isn't out yet.</p>
+      <p>These contracts define how extensions register and coexist, how supported versions are negotiated, and how mod-owned data migrates without silently replacing or destroying existing state. The reference helpers have shipped since SDK 0.1.1 and are in every SDK after it. The game enforces the version and platform checks from snapshot4.</p>
     </header>
     <div class="roadmap-grid">
       <section class="roadmap-card">
@@ -49,7 +49,7 @@
       </section>
       <section class="roadmap-card">
         <h2>Implementation and release gates</h2>
-        <p>The SDK contracts, reference helpers and regression tests have been published since SDK 0.1.1. The snapshot game adds owner-scoped registration and approval for a limited set of vanilla overrides. Snapshot3 adds dependency order, replaceable calculations with the owner's approval, and saved mod data that is upgraded when its format changes. Snapshot4 will add the version check in every loader and full clean-up after a failed start.</p>
+        <p>The SDK contracts, reference helpers and regression tests have been published since SDK 0.1.1. The snapshot game adds owner-scoped registration and approval for a limited set of vanilla overrides. Snapshot3 adds dependency order, replaceable calculations with the owner's approval, and saved mod data that is upgraded when its format changes. Snapshot4 adds the version check in every loader and full clean-up after a failed start.</p>
         <p>Before v0.2.0 is released, a matching game and SDK must pass API regression, mod integration, save migration, platform compatibility and security checks. Documentation and downloads must reflect actual supported capabilities.</p>
       </section>
     </div>

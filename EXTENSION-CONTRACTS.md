@@ -2,8 +2,8 @@
 
 Status: **v0.2.0 foundation; reference helpers published in SDK 0.1.1.** This document
 defines the contract for new extension points. It does not imply every
-runtime system already implements these contracts. From snapshot4 (in
-development) every game loader calls `ApiCompatibility.refusal` before a mod
+runtime system already implements these contracts. From snapshot4
+every game loader calls `ApiCompatibility.refusal` before a mod
 starts, and a mod that fails to start is cleaned up like one that is switched off.
 
 ## 1. Identity, ownership and extension lifecycle
@@ -56,7 +56,7 @@ starts, and a mod that fails to start is cleaned up like one that is switched of
   version are likewise independent.
 - Before 1.0, a minor increment is a new compatibility line; a patch
   within the line is backward-compatible. A 0.2 runtime does not
-  automatically support 0.1: when the API becomes 0.2.0, keep 0.1.2 in
+  automatically support 0.1. Snapshot4 of the game runs both: 0.1.2 stays in
   `ApiCompatibility.IMPLEMENTED` as long as the baseline tests pass. Starting at 1.0, a major increment is the
   breaking boundary; minor/patch upgrades preserve the contract.
 - An implemented API version accepts requests on its compatible line

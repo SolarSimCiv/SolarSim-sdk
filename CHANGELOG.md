@@ -1,8 +1,8 @@
 # Changelog
 
-Draft for the next release. Nothing here is out yet, and the version number is still to be decided.
+## 0.2.0 (2026-12-26), for SolarSim Civ 0.8.8c8.7-snapshot4
 
-## Next: for SolarSim Civ 0.8.8c8.7-snapshot4
+Mods made with SDK 0.1.x keep running. New projects declare mod API 0.2.0.
 
 ### New
 
@@ -10,6 +10,7 @@ Draft for the next release. Nothing here is out yet, and the version number is s
 - **Scripts** (`scripts/*.solar`) that run on every platform, consoles and Apple devices included.
 - **Capabilities**: a mod can say what it can't do without, and platforms that lack it refuse it with the reason.
 - **Data generation** in `src/datagen/java`: code that writes a mod's JSON, scripts, pictures and sounds when it is built.
+- **Upload checks**: mods.solarsim.fun runs the sandbox on every upload, and reads the version, platforms and signature from the file.
 - **Nine example mods** in `examples/`, which the game's tests play.
 - **`requires(...)` and `optional(...)`** in `solarsim { }` for other mods.
 - **Editor schemas** for every folder in `data/`, and snapshots 2 and 3 in the New Project wizard.
@@ -36,6 +37,6 @@ Draft for the next release. Nothing here is out yet, and the version number is s
 | 0.8.8c8.7-snapshot1 | 0.1.1-0.8.8c8.7-snapshot1 | 79 |
 | 0.8.8c8.7-snapshot2 | 0.1.2-0.8.8c8.7-snapshot2 | 80 |
 | 0.8.8c8.7-snapshot3 | 0.1.2-0.8.8c8.7-snapshot3 | 81 |
-| 0.8.8c8.7-snapshot4 (not out) | 0.1.2-0.8.8c8.7-snapshot4 | 82 |
+| 0.8.8c8.7-snapshot4 | 0.2.0-0.8.8c8.7-snapshot4 | 82 |
 
 Mods and galaxies from c8.6 and snapshot3 were tested in this version. Galaxies from newer versions don't open in older ones.

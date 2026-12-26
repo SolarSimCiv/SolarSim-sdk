@@ -6,7 +6,7 @@ export const DOC_SECTIONS = [
     summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
     body: `
 <div class="callout callout-info"><strong>[CURRENTLY BROKEN] Release status:</strong> SolarSim Civ Alpha 0.8.8c8.6 (protocol 78) introduces official mod support and the SolarSim SDK. Platform compatibility and mod capabilities may vary by runtime.</div>
-<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot3</code> (protocol 81) is available for testing. See <a href="#snapshot">what's new</a>.</div>
+<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot4</code> (protocol 82) is available for testing. See <a href="#snapshot">what's new</a>.</div>
 <h3>Platform families</h3>
 <table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
 <tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
@@ -22,14 +22,14 @@ export const DOC_SECTIONS = [
 <h3>Choosing a portable mod</h3>
 <p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. From snapshot4, <a href="#scripts">scripts</a> bring behavior and screens to those targets too. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
 <h3>Multiplayer and saves</h3>
-<p>Clients and servers must use compatible network protocols. Versions with different protocols cannot play together: c8.6 uses 78, c8.7-snapshot1 uses 79, c8.7-snapshot2 uses 80 and c8.7-snapshot3 uses 81. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
+<p>Clients and servers must use compatible network protocols. Versions with different protocols cannot play together: c8.6 uses 78, c8.7-snapshot1 uses 79, c8.7-snapshot2 uses 80, c8.7-snapshot3 uses 81 and c8.7-snapshot4 uses 82. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
 <h3>Which versions go together</h3>
 <table><thead><tr><th>Game</th><th>SDK to build with</th><th>Protocol</th><th>New for mods</th></tr></thead><tbody>
 <tr><td><code>0.8.8c8.6</code> (the default download)</td><td><code>0.1.0-0.8.8c8.6</code></td><td>78</td><td>JSON content, basic Java</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot1</code></td><td><code>0.1.1-0.8.8c8.7-snapshot1</code></td><td>79</td><td>JSON on consoles and Apple devices, overrides</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot2</code></td><td><code>0.1.2-0.8.8c8.7-snapshot2</code></td><td>80</td><td>Screens, art, sound, input</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot3</code></td><td><code>0.1.2-0.8.8c8.7-snapshot3</code></td><td>81</td><td>Simulation, game modes, multiplayer</td></tr>
-<tr><td><code>0.8.8c8.7-snapshot4</code>, not out yet</td><td><code>0.1.2-0.8.8c8.7-snapshot4</code></td><td>82</td><td>World generation, rivals, quests, scripts</td></tr>
+<tr><td><code>0.8.8c8.7-snapshot4</code></td><td><code>0.2.0-0.8.8c8.7-snapshot4</code></td><td>82</td><td>World generation, rivals, quests, scripts</td></tr>
 </tbody></table>
 <ul>
 <li><strong>Older mods in a newer game:</strong> supported. The game's tests start the published Antimatter Frontier 0.1.1, 0.2.1 and 0.3.0. A test also checks that every method of the SDKs for c8.6 and snapshots 1 to 3 is still there.</li>
@@ -40,21 +40,35 @@ export const DOC_SECTIONS = [
 <h3>Input, rendering and resource budgets</h3>
 <p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
 <h3>Platform validation</h3>
-<p>Alpha 0.8.8c8.6 builds are available through the official downloads page, and <a href="#snapshot">0.8.8c8.7-snapshot3</a> builds are published for testing on every platform. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
+<p>Alpha 0.8.8c8.6 builds are available through the official downloads page, and <a href="#snapshot">0.8.8c8.7-snapshot4</a> builds are published for testing on every platform. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
 <p>Use <a href="https://solarsim.fun/downloads">official downloads</a> for released builds and <a href="https://mods.solarsim.fun">the mod hub</a> for published mod compatibility. No retail console store availability is implied.</p>`,
   },
   {
     id: "snapshot",
     group: "Getting Started",
-    title: "What's New in 0.8.8c8.7-snapshot3",
+    title: "What's New in 0.8.8c8.7-snapshot4",
     summary: "What the latest snapshot adds for mods, how to get it, and what still has limits.",
     body: `
-<div class="callout"><strong>Testing build.</strong> SolarSim Civ <code>0.8.8c8.7-snapshot3</code> (<code>Net.PROTO = 81</code>) was published on 2026-12-24 and pairs with SDK <code>0.1.2-0.8.8c8.7-snapshot3</code>. The default download is still <code>0.8.8c8.6</code> (protocol 78). Players can only play online with others on snapshot3. Back up your saves first.</div>
+<div class="callout"><strong>Testing build.</strong> SolarSim Civ <code>0.8.8c8.7-snapshot4</code> (<code>Net.PROTO = 82</code>) was published on 2026-12-26 and pairs with SDK <code>0.2.0-0.8.8c8.7-snapshot4</code>. The default download is still <code>0.8.8c8.6</code> (protocol 78). Players can only play online with others on snapshot4. Back up your saves first.</div>
 <h3>Get the snapshot</h3>
-<p>On Windows, macOS and Linux, choose it by version in the SolarSim launcher, where it is marked as a test build; on a Mac, update to launcher 1.0.3 first. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot3/SolarSimCiv-v0.8.8c8.7-snapshot3-261223200.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot3">patch notes</a> for players. For iPhone and iPad, sideload the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot3/SolarSimCiv-iOS-iPadOS-adhoc-0.8.8c8.7-snapshot3.ipa">iOS package</a>; for Apple TV, the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot3/SolarSimCiv-tvOS-adhoc-0.8.8c8.7-snapshot3.ipa">tvOS package</a>.</p>
+<p>On Windows, macOS and Linux, choose it by version in the SolarSim launcher, where it is marked as a test build; on a Mac, update to launcher 1.0.3 first. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot4/SolarSimCiv-v0.8.8c8.7-snapshot4-261224200.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot4">patch notes</a> for players. For iPhone and iPad, sideload the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot4/SolarSimCiv-iOS-iPadOS-adhoc-0.8.8c8.7-snapshot4.ipa">iOS package</a>; for Apple TV, the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot4/SolarSimCiv-tvOS-adhoc-0.8.8c8.7-snapshot4.ipa">tvOS package</a>.</p>
 <h3>Preparing your mod</h3>
-<p>A mod that uses anything new here should set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot3</code>. Mods made for snapshot2 don't need changes. In Gradle, set <code>sdkVersion</code> too: this SDK's plugin and New Project wizard still fill in snapshot2 for both. See <a href="#quickstart">Quick start</a>.</p>
-<h3>New for mods in snapshot3</h3>
+<p>A mod that uses anything new here should set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot4</code>, which the Gradle plugin and the New Project wizard now fill in for you. Mods made for earlier versions keep running and don't need changes, with one exception: if yours has Java and runs on Android, <a href="#gradle-signing">build it again</a> with this plugin.</p>
+<p>SDK 0.2.0 introduces mod API 0.2.0. Snapshot4 runs mods for 0.1.x and 0.2.0. Leave <code>apiVersion</code> out unless you have a reason to set it.</p>
+<h3>New for mods in snapshot4</h3>
+<table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
+<tr><td>Scripts on every platform</td><td>A small language of the game's own, <code>scripts/*.solar</code>. The same script runs on phones, PC, servers, Apple devices, Xbox, Vita and Wii, with the same results.</td><td><a href="#scripts">Scripts</a></td></tr>
+<tr><td>Data generation</td><td>Java that runs while your mod is built and writes its JSON, scripts, pictures and sounds, so the result works everywhere.</td><td><a href="#data-generation">Data generation</a></td></tr>
+<tr><td>World generation</td><td>Rules for stars, planets, resources and landmarks, from JSON or Java.</td><td><a href="#registry-worldgen">World generation</a></td></tr>
+<tr><td>Civilizations and roles</td><td>Rivals of your own that are there from the start or arrive later, with a role that decides how they behave.</td><td><a href="#registry-civilizations">Civilizations</a></td></tr>
+<tr><td>Quests</td><td>Stages, goals, choices and rewards. Quests can lead to one another and follow the player's progress.</td><td><a href="#registry-quests">Quests</a></td></tr>
+<tr><td>How rivals decide</td><td>Six more calculations to replace: where rivals settle, how they grow and progress, and when they build, attack or make offers.</td><td><a href="#simulation-systems">Replaceable systems</a></td></tr>
+<tr><td>Capabilities</td><td>Say what your mod can't do without. A platform that lacks it refuses the mod and says why.</td><td><a href="#scripts">What each platform can do</a></td></tr>
+<tr><td>Example mods</td><td>Nine complete mods to copy from.</td><td><a href="#example-mods">Example mods</a></td></tr>
+<tr><td>Stricter sandbox</td><td>More ways around the sandbox are closed. Published mods aren't affected.</td><td><a href="#sandbox">Sandbox</a></td></tr>
+<tr><td>Checked uploads</td><td>The mod site runs the sandbox on every upload and reads the details from your file.</td><td><a href="#mods-api">Mod site</a></td></tr>
+</tbody></table>
+<h3>Added in snapshot3</h3>
 <table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
 <tr><td>Game modes</td><td>Scenarios and rulesets from data alone: how the galaxy is made, how it starts, its rules, and how it is won or lost.</td><td><a href="#registry-gamemodes">Game modes</a></td></tr>
 <tr><td>Simulation events</td><td>All 27 are sent: days passing, research, construction, trades, launches, arrivals, colonies, treaties, war, peace, rivals' demands, raids, hazards, goals and victory.</td><td><a href="#events">Events</a></td></tr>
@@ -115,7 +129,7 @@ export const DOC_SECTIONS = [
     body: `
 <p>The <strong>SolarSim Modding SDK</strong> packages a hybrid <code>.ssmod</code>: declarative JSON (and assets) for every advertised platform, plus optional Java 17 bytecode (JVM <code>.class</code> + Android <code>classes.dex</code>) for Android, Desktop, and Dedicated Server — with <strong>zero Android SDK required</strong>.</p>
 <div class="callout"><strong>Public game release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) remains the default download. Older game versions cannot load mods.</div>
-<div class="callout"><strong>SDK latest:</strong> SDK <code>0.1.2-0.8.8c8.7-snapshot3</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot3</code> (<code>Net.PROTO = 81</code>). Its Gradle plugin and New Project wizard still fill in snapshot2, so set <code>sdkVersion</code> and <code>minGameVersion</code> yourself, as shown below. The launcher can install the snapshot as a test build; it is not the default game latest. See <a href="#snapshot">what's new in the snapshot</a>.</div>
+<div class="callout"><strong>SDK latest:</strong> SDK <code>0.2.0-0.8.8c8.7-snapshot4</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot4</code> (<code>Net.PROTO = 82</code>). The launcher can install the snapshot as a test build; it is not the default game latest. See <a href="#snapshot">what's new in the snapshot</a>.</div>
 <p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
   <li><strong>JDK 17+</strong> (JDK 21 recommended for the IntelliJ plugin; compiled mod bytecode always targets Java 17).</li>
@@ -125,9 +139,9 @@ export const DOC_SECTIONS = [
 </ul>
 <h3>Option 1: IntelliJ IDEA / Android Studio Plugin</h3>
 <ol>
-  <li>Download <code>solarsim-intellij-plugin-0.1.2-0.8.8c8.7-snapshot3.zip</code> from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a> and install it via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
+  <li>Download <code>solarsim-intellij-plugin-0.2.0-0.8.8c8.7-snapshot4.zip</code> from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a> and install it via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
   <li>Open <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
-  <li>Pick <strong>game version</strong> (<code>0.8.8c8.7-snapshot2</code>, or <code>0.8.8c8.7-snapshot1</code>, the first hybrid JSON loader), <strong>target side</strong> (universal / client / dedicated server), and a <strong>platform preset</strong> (all 8, JVM+Android, consoles &amp; Apple, or custom checkboxes). The wizard always writes a hybrid JSON pack under <code>data/</code>; Java is optional and skipped on TeaVM consoles.</li>
+  <li>Pick <strong>game version</strong> (<code>0.8.8c8.7-snapshot4</code>, or an earlier snapshot), <strong>target side</strong> (universal / client / dedicated server), and a <strong>platform preset</strong> (all 8, JVM+Android, consoles &amp; Apple, or custom checkboxes). The wizard always writes a hybrid JSON pack under <code>data/</code>; Java is optional and skipped on TeaVM consoles.</li>
   <li>Run <code>buildMod</code> or use the <strong>SolarSim Mods</strong> tool window to launch a Dev Server, launch Desktop, or push to Android via ADB.</li>
 </ol>
 <h3>Option 2: Gradle Project Setup</h3>
@@ -150,7 +164,7 @@ dependencyResolutionManagement {
 rootProject.name = "my_mod"</code></pre>
 <pre><code>// build.gradle.kts
 plugins {
-    id("net.notaglitch.solarsim.mod") version "0.1.2-0.8.8c8.7-snapshot3"
+    id("net.notaglitch.solarsim.mod") version "0.2.0-0.8.8c8.7-snapshot4"
 }
 
 group = "com.example.mymod"
@@ -160,8 +174,7 @@ solarsim {
     modId.set("my_mod")
     modName.set("My SolarSim Mod")
     modVersion.set("1.0.0")
-    sdkVersion.set("0.1.2-0.8.8c8.7-snapshot3") // needed for snapshot3: the default is snapshot2
-    minGameVersion.set("0.8.8c8.7-snapshot3")   // use snapshot2 for both if you need nothing newer
+    minGameVersion.set("0.8.8c8.7-snapshot4") // the oldest game version you have tried
     side.set("universal") // universal | server | client
     platforms.set(listOf("android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"))
     entrypoint.set("com.example.mymod.MyMod") // JVM/Android only; consoles run data/*.json
@@ -182,7 +195,7 @@ solarsim {
     title: "Example Mods",
     summary: "Nine complete mods to read, build and copy: assets, menus, a ship, rivals, networking, a game mode, plain content, a display and a server tool.",
     body: `
-<div class="callout"><strong>Made for <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> They use scripts and data generation, which snapshot3 doesn't have.</div>
+<div class="callout"><strong>Made for <code>0.8.8c8.7-snapshot4</code>.</strong> They use scripts and data generation, which snapshot3 doesn't have.</div>
 <p>Each example is a complete mod. The game's own tests start, play and stop every one of them, so they show what really works.</p>
 <table>
   <thead><tr><th>Folder</th><th>Shows</th><th>Runs on</th></tr></thead>
@@ -226,8 +239,8 @@ cd SolarSim-sdk
     <tr><td><code>id</code></td><td>string</td><td>Yes</td><td>—</td><td>Unique lowercase namespace matching <code>^[a-z][a-z0-9_.-]{1,47}$</code>.</td></tr>
     <tr><td><code>name</code></td><td>string</td><td>Yes</td><td>—</td><td>Human-readable display name.</td></tr>
     <tr><td><code>version</code></td><td>string</td><td>Yes</td><td>—</td><td>Mod version string (semver recommended, e.g. <code>1.0.0</code>).</td></tr>
-    <tr><td><code>apiVersion</code></td><td>string</td><td>No</td><td><code>"0.1.0"</code></td><td>Target SolarSim SDK API version (<code>ModContext.API_VERSION</code>). From snapshot4, a game that lacks this version refuses the mod and says why.</td></tr>
-    <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code> if omitted from the archive; Gradle/wizard default in SDK 0.1.2 is <code>"0.8.8c8.7-snapshot2"</code></td><td>Minimum SolarSim Civ version. Hybrid JSON on consoles requires the snapshot1 loader.</td></tr>
+    <tr><td><code>apiVersion</code></td><td>string</td><td>No</td><td><code>"0.1.0"</code> if omitted from the archive; SDK 0.2.0 fills in <code>"0.2.0"</code></td><td>Target SolarSim SDK API version (<code>ModContext.API_VERSION</code>). From snapshot4, a game that lacks this version refuses the mod and says why.</td></tr>
+    <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code> if omitted from the archive; Gradle/wizard default in SDK 0.2.0 is <code>"0.8.8c8.7-snapshot4"</code></td><td>Minimum SolarSim Civ version. Hybrid JSON on consoles requires the snapshot1 loader.</td></tr>
     <tr><td><code>side</code></td><td>string</td><td>No</td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td>string[]</td><td>No</td><td>From <code>side</code></td><td>Explicit non-empty subset of the 8 granular platforms: <code>["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]</code>.</td></tr>
     <tr><td><code>description</code></td><td>string</td><td>No</td><td><code>""</code></td><td>Short summary shown in Mods Manager &amp; consent dialog.</td></tr>
@@ -286,9 +299,9 @@ cd SolarSim-sdk
     <tr><td><code>modId</code></td><td><code>Property&lt;String&gt;</code></td><td>sanitized project name</td><td>Lowercase mod ID.</td></tr>
     <tr><td><code>modName</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.name</code></td><td>Display name.</td></tr>
     <tr><td><code>modVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.version</code> or <code>"0.1.0"</code></td><td>Archive version string.</td></tr>
-    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.2-0.8.8c8.7-snapshot2"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency. The latest published version is <code>0.1.2-0.8.8c8.7-snapshot3</code>.</td></tr>
-    <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.1.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
-    <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot2"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
+    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.2.0-0.8.8c8.7-snapshot4"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency.</td></tr>
+    <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.2.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
+    <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot4"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code>; from snapshot4, every platform if the mod has no Java</td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
     <tr><td><code>description</code></td><td><code>Property&lt;String&gt;</code></td><td><code>""</code></td><td>Description written into <code>mod.json</code>.</td></tr>
@@ -1008,7 +1021,7 @@ galaxy:
     title: "World Generation (data/worldgen/*.json)",
     summary: "Your own kinds of galaxy: which stars and worlds there are, what they yield, star systems made by hand, and Java code that shapes the map.",
     body: `
-<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore this.</div>
+<div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>.</strong> Older versions ignore this.</div>
 <p>Players choose it in the <strong>Generation</strong> row of New Galaxy, or a <a href="#registry-gamemodes">game mode</a> does with <code>setup.worldgen</code>. It needs no Java. A copy is saved with the galaxy and sent to everyone who joins, so the galaxy stays the same when your mod changes or is switched off, and consoles see the same map. It works in Versus too.</p>
 <h3><code>data/worldgen/frozen_reach.json</code></h3>
 <pre><code>{
@@ -1059,7 +1072,7 @@ galaxy:
     title: "Civilizations & Roles (data/civilizations, data/roles)",
     summary: "Computer civilizations with their own name, start and character, and the policies they decide by.",
     body: `
-<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore this.</div>
+<div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>.</strong> Older versions ignore this.</div>
 <p>Both are data and work on every platform, in single player and co-op.</p>
 <h3>Roles — <code>data/roles/raider.json</code></h3>
 <pre><code>{
@@ -1115,7 +1128,7 @@ galaxy:
     title: "Quests & Effects (data/quests/*.json)",
     summary: "Stories in stages, with goals, choices and time limits, and the effects that quests and events can have.",
     body: `
-<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore this.</div>
+<div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>.</strong> Older versions ignore this.</div>
 <p>Quests are data and work on every platform, in single player and co-op. The player follows them in the Empire panel.</p>
 <h3><code>data/quests/signal.json</code></h3>
 <pre><code>{
@@ -1445,7 +1458,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     title: "Scripts (scripts/*.solar)",
     summary: "One small language that runs on every platform: events, saved data, chance, replaced calculations, screens and displays.",
     body: `
-<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore scripts.</div>
+<div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>.</strong> Older versions ignore scripts.</div>
 <p>Java only runs on Android, desktop and dedicated servers. Scripts run there <strong>and</strong> on iPhone, iPad, Apple TV, Xbox, PS Vita and Wii, and give the same results on all of them. Put <code>.solar</code> files in <code>src/main/resources/scripts/</code>; <code>validateMod</code> checks them and names the file and line of a mistake. A mod can be scripts and data alone, or have Java as well.</p>
 <h3>A first script: <code>scripts/main.solar</code></h3>
 <pre><code>let bonus = 25
@@ -1575,7 +1588,7 @@ display bar(d) {
     title: "Generating Files (src/datagen/java)",
     summary: "Let Java write your JSON, scripts and translations when the mod is built, as in Fabric and NeoForge. The result runs everywhere.",
     body: `
-<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> It needs SDK <code>0.1.2-0.8.8c8.7-snapshot4</code>.</div>
+<div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>.</strong> It needs SDK <code>0.2.0-0.8.8c8.7-snapshot4</code>.</div>
 <p>If you have twenty similar technologies, write a loop instead of twenty files. The generator runs on your PC when you build. It isn't packed into the mod: players get the JSON and scripts it wrote, so a generated mod works on every platform.</p>
 <h3><code>src/datagen/java/com/example/datagen/MyData.java</code></h3>
 <pre><code>package com.example.datagen;
@@ -1787,7 +1800,7 @@ public class MyData implements ModDataGenerator {
       <li><code>MOD_READY</code> — ephemeral session folder is <strong>automatically wiped on disconnect</strong>.</li>
     </ol>
   </li>
-  <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot3</code> (<code>Net.PROTO = 81</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions yet. The host sends mod resources, research, events and approved overrides to clients.</li>
+  <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot4</code> (<code>Net.PROTO = 82</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions yet. The host sends mod resources, research, events and approved overrides to clients.</li>
   <li><strong>Who decides (from snapshot3):</strong> the host. In co-op, a player's own copy of the mod is asked first and the host's copy has the last word. In Versus only the host's copy is asked, also about the hosting player. If it says no, the action is undone, its cost is returned and the player sees the reason. It is asked about research, launches, construction, trades, treaties, war and peace. Everything else a mod does on a player's device is for show: it can draw, play sounds and send packets, but not change the shared galaxy.</li>
   <li><strong>Same mods for everyone (from snapshot3):</strong>
     <ul>
@@ -1927,9 +1940,9 @@ mods override revoke &lt;category|target&gt;</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>Latest snapshot:</strong> Civ <code>0.8.8c8.7-snapshot3</code> (<code>Net.PROTO = 81</code>) with SDK <code>0.1.2</code> is published for testing — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
+<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>Latest snapshot:</strong> Civ <code>0.8.8c8.7-snapshot4</code> (<code>Net.PROTO = 82</code>) with SDK <code>0.2.0</code> is published for testing — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>, plus <code>data/overrides/**/*.json</code> in the snapshot) and <code>assets/*</code> — zero dynamic code execution.</div>
-<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet:</strong> <a href="#scripts">scripts</a> run on all five as well, inside the game's own interpreter and only on the game. iOS, tvOS and Xbox also get mods' screens. Java stays limited to Android, desktop and dedicated servers. Apple's and Microsoft's store rules on downloaded scripts haven't been checked; today's builds are sideloaded.</div>
+<div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>:</strong> <a href="#scripts">scripts</a> run on all five as well, inside the game's own interpreter and only on the game. iOS, tvOS and Xbox also get mods' screens. Java stays limited to Android, desktop and dedicated servers. Apple's and Microsoft's store rules on downloaded scripts haven't been checked; today's builds are sideloaded.</div>
 <h3>Granular 8-Platform Matrix</h3>
 <table>
   <thead><tr><th>Platform ID</th><th>Runtime</th><th>Execution Model</th><th>Persistent <code>mods/</code> Path</th><th>Max Decompressed Mod Heap Budget</th></tr></thead>

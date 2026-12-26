@@ -29,7 +29,7 @@ Copy a folder and add this `settings.gradle.kts` to it. The version is the SDK's
 ```kotlin
 pluginManagement {
     repositories { maven("https://solarsim.fun/cdn/maven/"); google(); mavenCentral(); gradlePluginPortal() }
-    plugins { id("net.notaglitch.solarsim.mod") version "0.1.2-0.8.8c8.7-snapshot4" }
+    plugins { id("net.notaglitch.solarsim.mod") version "0.2.0-0.8.8c8.7-snapshot4" }
 }
 dependencyResolutionManagement {
     repositories { maven("https://solarsim.fun/cdn/maven/"); google(); mavenCentral() }
