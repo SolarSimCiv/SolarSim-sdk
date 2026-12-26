@@ -3,12 +3,15 @@ package net.notaglitch.solarsim.gradle
 import com.android.tools.r8.D8
 import com.android.tools.r8.D8Command
 import com.android.tools.r8.OutputMode
+import net.notaglitch.solarsim.api.ModCapability
 import net.notaglitch.solarsim.api.ModManifest
 import net.notaglitch.solarsim.api.ModPlatform
 import net.notaglitch.solarsim.api.ModSide
 import net.notaglitch.solarsim.api.asset.AssetRules
 import net.notaglitch.solarsim.api.asset.VisualDef
 import net.notaglitch.solarsim.api.registry.RegistryJsonLoader
+import net.notaglitch.solarsim.api.script.Script
+import net.notaglitch.solarsim.api.script.ScriptException
 import net.notaglitch.solarsim.sandbox.DexBytecodeVerifier
 import net.notaglitch.solarsim.sandbox.Ed25519Signer
 import net.notaglitch.solarsim.sandbox.JvmClassVerifier
@@ -54,6 +57,7 @@ abstract class GenerateModJsonTask : DefaultTask() {
     @get:Input @get:Optional abstract val serverEntrypoint: Property<String>
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
     @get:Input @get:Optional abstract val downloadUrl: Property<String>
+    @get:Input @get:Optional abstract val capabilities: ListProperty<String>
     @get:OutputFile abstract val outputFile: RegularFileProperty
 
     @TaskAction
@@ -67,11 +71,12 @@ abstract class GenerateModJsonTask : DefaultTask() {
         } else {
             rawPlatforms.map { ModPlatform.parse(it) }
         }
+        val wanted = checkedCapabilities(capabilities.orNull, parsedPlatforms)
         val hasConsoleOrApple = parsedPlatforms.any { it.isConsoleOrApple() }
         if (hasConsoleOrApple && (!entrypoint.orNull.isNullOrBlank() || !clientEntrypoint.orNull.isNullOrBlank())) {
             logger.lifecycle(
                 "[SolarSim] Note: Console/Apple targets (${parsedPlatforms.filter { it.isConsoleOrApple() }.joinToString(",") { it.id() }}) " +
-                    "run declarative data/*.json, data/rules/*.json, and assets/* only (JVM/DEX entrypoints are skipped on those platforms)."
+                    "run the mod's data, scripts/*.solar and assets. Its Java entrypoints are skipped there: name \"java\" in capabilities if it can't do without them."
             )
         }
         val manifest = ModManifest(
@@ -88,13 +93,36 @@ abstract class GenerateModJsonTask : DefaultTask() {
             allowedPackages.orNull ?: emptyList(),
             emptyList(),
             downloadUrl.orNull,
-            emptyList(),
+            wanted,
             parsedPlatforms,
             minGameVersion.get()
         )
         out.writeText(manifest.toJson(), StandardCharsets.UTF_8)
     }
 }
+
+/** Refuses names that don't exist, and targets that would refuse the mod anyway. */
+internal fun checkedCapabilities(raw: List<String>?, platforms: List<ModPlatform>): List<String> {
+    val wanted = raw.orEmpty().filter { it.isNotBlank() }.map { it.trim().lowercase() }.distinct()
+    for (c in wanted) if (ModCapability.find(c) == null)
+        throw GradleException("Unknown capability '$c' (expected: ${ModCapability.values().joinToString { it.id() }})")
+    for (p in platforms) {
+        val missing = ModCapability.missing(wanted, p)
+        if (missing.isNotEmpty()) throw GradleException("The mod needs ${missing.joinToString(" and ")}, which ${p.id()} doesn't have. " +
+            "Drop that platform from solarsim { platforms }, or the capability if the mod can do without it.")
+    }
+    return wanted
+}
+
+private val SCREENS_USED = Regex("""(?m)^\s*(?:[^/\n]*[^\w./])?screens\s*\.|^\s*(?:screen|display)\s+\w+\s*["(]""")
+private val ASKS_FOR_SCREENS = Regex("""supports\s*\(\s*"screens"\s*\)""")
+
+/** A mod's data files by folder. Buildings, visuals and overrides have rules of their own. */
+private val DATA: Map<String, (String, String) -> Any> = mapOf(
+    "resources" to RegistryJsonLoader::parseResource, "techs" to RegistryJsonLoader::parseTech, "craft" to RegistryJsonLoader::parseCraft,
+    "species" to RegistryJsonLoader::parseSpecies, "events" to RegistryJsonLoader::parseRandomEvent, "lore" to RegistryJsonLoader::parseLore,
+    "gamemodes" to RegistryJsonLoader::parseGameMode, "worldgen" to RegistryJsonLoader::parseWorldGen, "roles" to RegistryJsonLoader::parseRole,
+    "civilizations" to RegistryJsonLoader::parseCivilization, "quests" to RegistryJsonLoader::parseQuest)
 
 @DisableCachingByDefault(because = "Static sandbox verification must always inspect current compiled classes")
 abstract class VerifyModSandboxTask : DefaultTask() {
@@ -104,6 +132,7 @@ abstract class VerifyModSandboxTask : DefaultTask() {
     @get:Input @get:Optional abstract val allowedPackages: ListProperty<String>
     @get:Input @get:Optional abstract val platforms: ListProperty<String>
     @get:Input @get:Optional abstract val side: Property<String>
+    @get:Input @get:Optional abstract val capabilities: ListProperty<String>
 
     @TaskAction
     fun verify() {
@@ -145,6 +174,26 @@ abstract class VerifyModSandboxTask : DefaultTask() {
                 }
             }
         }
+        val owners = HashMap<String, File>()
+        val scripts = java.util.TreeMap<String, String>()
+        for (resDir in resourceDirs.files) if (resDir.isDirectory) resDir.walkTopDown().filter { it.isFile }.forEach { f ->
+            val path = f.relativeTo(resDir).invariantSeparatorsPath
+            val other = owners.put(path, resDir)
+            if (other != null) throw GradleException("'$path' is in both $other and $resDir")
+            val parse = if (path.startsWith("data/") && path.endsWith(".json")) DATA[path.split("/")[1]] else null
+            if (parse != null) try {
+                parse(f.readText(StandardCharsets.UTF_8), ns)
+            } catch (e: Exception) {
+                throw GradleException("Invalid data file '$path': ${e.message}", e)
+            }
+            if (Script.isScript(path)) scripts[path] = f.readText(StandardCharsets.UTF_8)
+            else if (path.startsWith(Script.FOLDER)) throw GradleException("'$path' isn't a script: they end in ${Script.SUFFIX}")
+        }
+        if (scripts.isNotEmpty()) try {
+            Script.compile(scripts)
+        } catch (e: ScriptException) {
+            throw GradleException("Script error: ${e.message}", e)
+        }
         var assetsChecked = 0
         for (resDir in resourceDirs.files) {
             val assetsDir = File(resDir, "assets")
@@ -174,15 +223,19 @@ abstract class VerifyModSandboxTask : DefaultTask() {
         } else {
             rawPlatforms.map { ModPlatform.parse(it) }
         }
+        checkedCapabilities(capabilities.orNull, parsedPlatforms)
+        val noScreens = parsedPlatforms.filter { it != ModPlatform.SERVER && !ModCapability.SCREENS.on(it) }
+        if (noScreens.isNotEmpty() && scripts.values.any { SCREENS_USED.containsMatchIn(it) } && scripts.values.none { ASKS_FOR_SCREENS.containsMatchIn(it) })
+            throw GradleException("The scripts use screens, which ${noScreens.joinToString { it.id() }} don't have. Put what uses them inside if supports(\"screens\") { ... }, or drop those platforms.")
         val nativeTargets = parsedPlatforms.filter { it.isConsoleOrApple() }
-        if (nativeTargets.isNotEmpty() && dataJsonCount == 0) {
+        if (nativeTargets.isNotEmpty() && dataJsonCount == 0 && scripts.isEmpty()) {
             throw GradleException(
                 "Platforms ${nativeTargets.joinToString { it.id() }} cannot run JVM/DEX bytecode. " +
-                    "Add hybrid JSON under src/main/resources/data/ (resources, techs, craft, species, events, lore, or rules) " +
+                    "Add JSON under src/main/resources/data/ or scripts under src/main/resources/scripts/, by hand or with a data generator, " +
                     "or drop those platforms from solarsim { platforms }."
             )
         }
-        logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s), $rulesChecked rule file(s) and $assetsChecked asset(s) with 0 violations.")
+        logger.lifecycle("[SolarSim] Sandbox verified ${classFiles.size} JVM class file(s), $rulesChecked rule file(s), ${scripts.size} script(s) and $assetsChecked asset(s) with 0 violations.")
     }
 }
 

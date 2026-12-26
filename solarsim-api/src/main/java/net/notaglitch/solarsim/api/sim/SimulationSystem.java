@@ -18,7 +18,7 @@ public final class SimulationSystem<I, O> {
         this.point = new ExtensionPoint(ModId.of("solarsim", path), revision,
                 ModId.of("solarsim", path + "/input"), ModId.of("solarsim", path + "/output"),
                 ExtensionPoint.Scope.SIMULATION_AUTHORITY, ExtensionPoint.RegistrationPhase.LOAD,
-                Set.of(ModPlatform.ANDROID, ModPlatform.DESKTOP, ModPlatform.SERVER),
+                Set.copyOf(ModPlatform.allPlatforms()),
                 Set.of(ExtensionPoint.Operation.REPLACE), Set.of());
         this.title = Objects.requireNonNull(title);
         this.input = input;

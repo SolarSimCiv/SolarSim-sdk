@@ -20,7 +20,7 @@ export const DOC_SECTIONS = [
 </tbody></table>
 <p>Desktop operating systems share one manifest ID; iOS includes iPadOS. Web and VR builds are not additional mod platform IDs. Do not advertise compatibility with them based on this matrix.</p>
 <h3>Choosing a portable mod</h3>
-<p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
+<p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. From snapshot4, <a href="#scripts">scripts</a> bring behavior and screens to those targets too. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
 <h3>Multiplayer and saves</h3>
 <p>Clients and servers must use compatible network protocols. Versions with different protocols cannot play together: c8.6 uses 78, c8.7-snapshot1 uses 79, c8.7-snapshot2 uses 80 and c8.7-snapshot3 uses 81. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
 <h3>Input, rendering and resource budgets</h3>
@@ -186,7 +186,7 @@ solarsim {
     <tr><td><code>serverEntrypoint</code></td><td>string</td><td>No</td><td><code>null</code></td><td>Optional server-only override class (takes priority on Dedicated Servers).</td></tr>
     <tr><td><code>packages</code></td><td>string[]</td><td>No</td><td><code>[]</code></td><td>Mod-owned Java package prefixes allowed by the bytecode sandbox verifier.</td></tr>
     <tr><td><code>downloadUrl</code></td><td>string (URI)</td><td>No</td><td><code>null</code></td><td>Optional canonical download URL.</td></tr>
-    <tr><td><code>capabilities</code></td><td>string[]</td><td>No</td><td><code>[]</code></td><td>Optional declared capability hints.</td></tr>
+    <tr><td><code>capabilities</code></td><td>string[]</td><td>No</td><td><code>[]</code></td><td>What the mod can't do without, such as <code>"screens"</code>. From snapshot4, platforms that lack it refuse the mod and say why. See <a href="#scripts">what each platform can do</a>.</td></tr>
     <tr><td><code>dependencies</code></td><td>object[]</td><td>No</td><td><code>[]</code></td><td>Array of <code>{ "id", "version", "optional" }</code>. Supports semver range checks (e.g. <code>"&gt;=1.0.0 &lt;2.0.0"</code> or <code>"*"</code>).</td></tr>
   </tbody>
 </table>
@@ -246,6 +246,8 @@ solarsim {
     <tr><td><code>serverEntrypoint</code></td><td><code>Property&lt;String&gt;</code></td><td>unset</td><td>Server-only entrypoint override.</td></tr>
     <tr><td><code>allowedPackages</code></td><td><code>ListProperty&lt;String&gt;</code></td><td><code>[]</code></td><td>Allowed internal package prefixes for bytecode verifier.</td></tr>
     <tr><td><code>downloadUrl</code></td><td><code>Property&lt;String&gt;</code></td><td>unset</td><td>Optional download URL written to <code>mod.json</code>.</td></tr>
+    <tr><td><code>capabilities</code> <em>(snapshot4)</em></td><td><code>ListProperty&lt;String&gt;</code></td><td><code>[]</code></td><td>What the mod <a href="#scripts">can't do without</a>.</td></tr>
+    <tr><td><code>dataGenerator</code> <em>(snapshot4)</em></td><td><code>Property&lt;String&gt;</code></td><td>unset</td><td>Classes that <a href="#data-generation">write the mod's files</a> at build time.</td></tr>
     <tr><td><code>archiveFormat</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"ssmod"</code></td><td>Primary output format wired to <code>build</code> (<code>"ssmod"</code> or <code>"jar"</code>).</td></tr>
     <tr><td><code>alsoBuildJar</code></td><td><code>Property&lt;Boolean&gt;</code></td><td><code>false</code></td><td>Emit <code>.jar</code> alongside <code>.ssmod</code> when running <code>buildMod</code>.</td></tr>
     <tr><td><code>dexEnabled</code></td><td><code>Property&lt;Boolean&gt;</code></td><td><code>true</code></td><td>Enable in-process D8 compilation (automatically skipped when <code>android</code> is not targeted).</td></tr>
@@ -1378,6 +1380,185 @@ mods override revoke &lt;category|target&gt;</code></pre>
 <p>On desktop with a real Java mod, and with a data-only mod in a test build of the console and Apple game that draws at Wii, Vita and iPhone sizes. It hasn't been tried on a real phone, console or Apple device yet. The new-galaxy screen doesn't show mod species icons.</p>`,
   },
   {
+    id: "scripts",
+    group: "Scripts & Data Generation",
+    title: "Scripts (scripts/*.solar)",
+    summary: "One small language that runs on every platform: events, saved data, chance, replaced calculations, screens and displays.",
+    body: `
+<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> Older versions ignore scripts.</div>
+<p>Java only runs on Android, desktop and dedicated servers. Scripts run there <strong>and</strong> on iPhone, iPad, Apple TV, Xbox, PS Vita and Wii, and give the same results on all of them. Put <code>.solar</code> files in <code>src/main/resources/scripts/</code>; <code>validateMod</code> checks them and names the file and line of a mistake. A mod can be scripts and data alone, or have Java as well.</p>
+<h3>A first script: <code>scripts/main.solar</code></h3>
+<pre><code>let bonus = 25
+
+on galaxy_created(e) {
+    save("days", 0)
+    plan("market", 10, 30)          // in 10 days, then every 30
+}
+
+on day(e) {
+    save("days", load("days", 0) + 1)
+    if e.day % 100 == 0 and empire.colonies.size &gt; 3 {
+        empire.add("solarsim:credits", bonus)
+        say("Festival! +" + bonus + " credits")
+    }
+}
+
+on war(e) {
+    if empire.day &lt; 50 { e.cancel("Too early for a war") }
+}
+
+task market(day) {
+    if chance(0.5) { empire.add("crystal", random(1, 6)) }
+}
+
+replace upkeep "Half the usual upkeep" (e, usual) { return usual / 2 }
+</code></pre>
+<h3>What a file can hold</h3>
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>let name = value</code></td><td>A value all your scripts share. It starts afresh whenever the mod starts; use <code>save</code> to keep something with the galaxy.</td></tr>
+    <tr><td><code>fn name(a, b) { }</code></td><td>A function, usable from every file of the mod.</td></tr>
+    <tr><td><code>on event(e) { }</code></td><td>Runs when something happens. <code>on started(e)</code> runs once, as the mod starts.</td></tr>
+    <tr><td><code>task name(day) { }</code></td><td>Runs on the day you <code>plan</code> it.</td></tr>
+    <tr><td><code>replace system "what it does" (e, usual) { }</code></td><td>Gives another answer to one of the game's <a href="#simulation-systems">calculations</a>. The galaxy's owner or the server's operator allows it first. Return <code>null</code> for the game's own answer.</td></tr>
+    <tr><td><code>screen name "Title" (ui) { }</code></td><td>A screen of your own.</td></tr>
+    <tr><td><code>display name(d) { }</code></td><td>A small picture over the game.</td></tr>
+  </tbody>
+</table>
+<p>Inside: <code>if</code>, <code>else</code>, <code>while</code>, <code>for x in list</code>, <code>break</code>, <code>continue</code>, <code>return</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>a ? b : c</code>, lists <code>[1, 2]</code>, maps <code>{a: 1}</code> and <code>//</code> comments. All numbers are of one kind. An id without a namespace is your mod's: <code>"crystal"</code> means <code>mymod:crystal</code>. These examples expect a <a href="#registry-resources">resource</a> of that name.</p>
+<h3>Built in</h3>
+<table>
+  <thead><tr><th>Names</th><th>What they do</th></tr></thead>
+  <tbody>
+    <tr><td><code>abs</code> <code>floor</code> <code>ceil</code> <code>round</code> <code>sqrt</code> <code>exp</code> <code>log</code> <code>sin</code> <code>cos</code> <code>pow</code> <code>atan2</code> <code>min</code> <code>max</code> <code>clamp</code></td><td>Maths, the same to the last digit everywhere.</td></tr>
+    <tr><td><code>text</code> <code>number</code> <code>range</code> <code>size</code></td><td>Turn things into text or a number, count, and measure.</td></tr>
+    <tr><td><code>say(text)</code> <code>print(text)</code></td><td>Show the player a message; write to the log.</td></tr>
+    <tr><td><code>save(key, value)</code> <code>load(key, otherwise)</code></td><td>Keep numbers, texts, lists and maps with the galaxy.</td></tr>
+    <tr><td><code>plan(task, days, every)</code> <code>unplan(task)</code></td><td>Run a task later, once or again and again. Saved with the galaxy.</td></tr>
+    <tr><td><code>random()</code> <code>random(from, to)</code> <code>chance(part)</code></td><td>Chance that comes out the same from the same save.</td></tr>
+    <tr><td><code>supports("screens")</code></td><td>Whether this platform can do something. See the table below.</td></tr>
+    <tr><td><code>mod</code></td><td><code>mod.id</code>, <code>mod.version</code>, and <code>mod.host</code>: true where the galaxy is played, false for a player who joined.</td></tr>
+  </tbody>
+</table>
+<h3>Reading and changing the galaxy</h3>
+<p><code>galaxy</code> and <code>empire</code> do what the <a href="#simulation">Java handles</a> do. A few examples:</p>
+<table>
+  <thead><tr><th>Object</th><th>Some of what it has</th></tr></thead>
+  <tbody>
+    <tr><td><code>empire</code></td><td><code>day</code> <code>species</code> <code>colonies</code> <code>craft</code> <code>techs</code> <code>population</code> <code>warships</code>, <code>resource(id)</code>, <code>add(id, amount)</code>, <code>spend(id, amount)</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>setModifier(id, key, value)</code>, <code>sendCargoShip(name, system)</code></td></tr>
+    <tr><td><code>galaxy</code></td><td><code>name</code> <code>systems</code> <code>rivals</code> <code>quests</code> <code>gameMode</code>, <code>find(name)</code>, <code>startQuest(id)</code>, <code>setQuestStage(id, stage)</code>, <code>spawnCivilization(id)</code>, <code>setField(id, system, {body, x, y, pull, drag, radius})</code></td></tr>
+    <tr><td>a colony</td><td><code>name</code> <code>population</code> <code>morale</code> <code>supplied</code> <code>pollution</code>, <code>level(building)</code>, <code>setLevel(building, n)</code>, <code>setMorale(n)</code>, <code>setRate(resource, perDay)</code></td></tr>
+    <tr><td>a craft</td><td><code>id</code> <code>type</code> <code>system</code> <code>fuel</code> <code>hull</code> <code>motion</code>, <code>push(x, y)</code>, <code>setFuel(n)</code></td></tr>
+    <tr><td>a rival</td><td><code>name</code> <code>attitude</code> <code>relation</code> <code>atWar</code> <code>techAge</code> <code>warships</code> <code>role</code>, <code>setAttitude(n)</code>, <code>setTreaty(treaty, on)</code>, <code>startWar(youAttack)</code>, <code>makePeace()</code></td></tr>
+    <tr><td>a system, a world</td><td><code>name</code> <code>x</code> <code>y</code> <code>starType</code> <code>worlds</code> <code>neighbors</code>; <code>name</code> <code>type</code> <code>mass</code> <code>radius</code> <code>orbit</code> <code>colony</code></td></tr>
+  </tbody>
+</table>
+<h3>Events</h3>
+<p>These can be stopped with <code>e.cancel("why")</code>: <code>research</code> <code>launch</code> <code>battle</code> <code>war</code> <code>peace</code> <code>demand</code> <code>raid</code> <code>hazard</code> <code>build</code> <code>trade</code> <code>treaty</code>. These tell you afterwards: <code>galaxy_created</code> <code>galaxy_loaded</code> <code>galaxy_saving</code> <code>day</code> <code>colony_founded</code> <code>colony_captured</code> <code>colony_lost</code> <code>researched</code> <code>craft_arrived</code> <code>craft_destroyed</code> <code>relations</code> <code>demand_answered</code> <code>goal</code> <code>victory</code> <code>mode_ended</code> <code>quest</code> <code>civilization</code>. What <code>e</code> holds is named after the event: <code>e.day</code>, <code>e.tech</code>, <code>e.colony</code>, <code>e.system</code>. A wrong name is an error that lists the right ones in the log.</p>
+<h3>Screens and displays</h3>
+<pre><code>on started(e) {
+    if supports("screens") {
+        screens.button("game", "Crystals", "stock")
+        screens.display("bar", "top_right", 150, 40)
+    }
+}
+
+screen stock "Crystal stock" (ui) {
+    ui.text("You have " + round(empire.resource("crystal")) + " crystals.")
+    let much = ui.slider("How many", load("much", 5), 1, 20, 1)
+    if mod.host { save("much", much) }
+    if ui.mainButton("Make " + much, "From nothing", mod.host) { empire.add("crystal", much) }
+}
+
+display bar(d) {
+    d.rect(0, 0, d.width, d.height, "#C0101830", 8)
+    d.text("Crystal " + round(empire.resource("crystal")), 8, 24, 13, "#FFFFFF", true)
+}
+</code></pre>
+<p>The game lays a screen out, so touch, mouse, keyboard and controller all work. The screen's code runs again whenever it is drawn, and a button answers <code>true</code> once when it is pressed.</p>
+<table>
+  <thead><tr><th>Object</th><th>What it has</th></tr></thead>
+  <tbody>
+    <tr><td><code>ui</code></td><td><code>width</code> <code>compact</code>, <code>heading</code>, <code>text</code>, <code>caption</code>, <code>space</code>, <code>divider</code>, <code>button</code> and <code>mainButton(label, line, enabled)</code>, <code>buttons([labels])</code>, <code>toggle(label, on)</code>, <code>slider(label, value, min, max, step)</code>, <code>field(label, text)</code>, <code>progress(label, part)</code>, <code>image(asset, height, about)</code>, <code>picture(display, height, about)</code></td></tr>
+    <tr><td><code>d</code></td><td><code>width</code> <code>height</code>, <code>rect</code>, <code>circle</code>, <code>ring</code>, <code>line</code>, <code>polygon</code>, <code>text</code>, <code>textWidth</code>, <code>image</code>. Colors are <code>"#RRGGBB"</code> or <code>"#AARRGGBB"</code>.</td></tr>
+    <tr><td><code>screens</code></td><td><code>open</code>, <code>close</code>, <code>current</code>, <code>button(place, label, screen, line)</code> with the place <code>title</code>, <code>pause</code>, <code>options</code> or <code>game</code>, <code>display(name, corner, width, height)</code>, <code>hide</code>, <code>replace(gameScreen, screen)</code>, <code>restore</code>, <code>goTo</code>, <code>hideItem</code>, <code>showItem</code>, <code>message(title, text)</code>, <code>theme({accent: "#66C8FF"})</code></td></tr>
+  </tbody>
+</table>
+<h3>What each platform can do</h3>
+<p>There are two ways to handle a platform that lacks something. If your mod can do without it, ask <code>supports("...")</code>. If it can't, name it in <code>capabilities</code> in <code>mod.json</code>: platforms that lack it then refuse the mod and tell the player why.</p>
+<table>
+  <thead><tr><th>Capability</th><th>Android, desktop</th><th>Dedicated server</th><th>iOS, tvOS, Xbox</th><th>Vita, Wii</th></tr></thead>
+  <tbody>
+    <tr><td><code>data</code> <code>assets</code> <code>scripts</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td><code>heavy_scripts</code>: ten times the steps</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>screens</code></td><td>Yes</td><td>Shown to players, not on the server</td><td>Yes</td><td>No</td></tr>
+    <tr><td><code>java</code> <code>commands</code> <code>network</code> <code>world_generator_code</code></td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+  </tbody>
+</table>
+<p><code>validateMod</code> stops a mod that lists Wii or Vita and uses screens without asking first.</p>
+<h3>Limits and mistakes</h3>
+<ul>
+  <li>An event, a task and the top of the files get 200,000 steps each; a calculation or a drawn screen gets 20,000. <code>heavy_scripts</code> gives ten times that. The limit counts steps, not time, so a script stops at the same place on every device.</li>
+  <li>At most 64 files and 256 KB together.</li>
+  <li>A mistake ends that one event, not the game. The log names the file and line. A mod that keeps failing is switched off, as with Java.</li>
+  <li>Scripts reach the game only: no files, no internet, no clock.</li>
+</ul>
+<h3>Playing together</h3>
+<p>The host's copy changes the galaxy. For a player who joined, <code>mod.host</code> is false: scripts there can read, show things and refuse that player's own actions, and changes do nothing. A server sends its script mods to console and Apple players as well, after they agree.</p>
+<h3>How far this is tested</h3>
+<p>The same 60 days, played by the same mod, gave the same results to the last digit on the PC and in the console game built for Wii, PS Vita and Xbox. The Wii ran in the Dolphin emulator, the Vita in Vita3K, and the Xbox build on a Windows PC. iPhone and Apple TV were only tried as the console game on a PC. Nothing of this has run on a real console, phone or Apple device yet.</p>`,
+  },
+  {
+    id: "data-generation",
+    group: "Scripts & Data Generation",
+    title: "Generating Files (src/datagen/java)",
+    summary: "Let Java write your JSON, scripts and translations when the mod is built, as in Fabric and NeoForge. The result runs everywhere.",
+    body: `
+<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet.</strong> It needs SDK <code>0.1.2-0.8.8c8.7-snapshot4</code>.</div>
+<p>If you have twenty similar technologies, write a loop instead of twenty files. The generator runs on your PC when you build. It isn't packed into the mod: players get the JSON and scripts it wrote, so a generated mod works on every platform.</p>
+<h3><code>src/datagen/java/com/example/datagen/MyData.java</code></h3>
+<pre><code>package com.example.datagen;
+
+import java.util.List;
+import java.util.Map;
+import net.notaglitch.solarsim.api.data.ModData;
+import net.notaglitch.solarsim.api.data.ModDataGenerator;
+import net.notaglitch.solarsim.api.registry.TechDef;
+import net.notaglitch.solarsim.api.sim.ModifierKey;
+
+public class MyData implements ModDataGenerator {
+    @Override public void generate(ModData out) {
+        for (int level = 1; level &lt;= 5; level++) {
+            out.tech(new TechDef(out.id("drills_" + level), "Drills " + level, "Better mines.", level, 40 * level,
+                    level == 1 ? List.of() : List.of(out.id("drills_" + (level - 1))),
+                    Map.of(ModifierKey.STRUCTURALS_INCOME_MULT, 1 + 0.05 * level), List.of(), null));
+        }
+        out.script("welcome", "on galaxy_created(e) { say(\\"Drills are ready to research\\") }");
+        out.texts("de", Map.of("Drills 1", "Bohrer 1"));
+    }
+}
+</code></pre>
+<h3><code>build.gradle.kts</code></h3>
+<pre><code>solarsim {
+    dataGenerator.set("com.example.datagen.MyData")   // several: separate them with commas
+}</code></pre>
+<p><code>./gradlew buildMod</code> runs it when something changed, and <code>./gradlew generateModData</code> runs it alone.</p>
+<h3>What <code>ModData</code> writes</h3>
+<table>
+  <thead><tr><th>Method</th><th>Writes</th></tr></thead>
+  <tbody>
+    <tr><td><code>resource</code> <code>tech</code> <code>craft</code> <code>species</code> <code>event</code> <code>lore</code> <code>rule</code> <code>gameMode</code> <code>worldGen</code> <code>role</code> <code>civilization</code> <code>quest</code></td><td>One definition each, to its folder in <code>data/</code>. It is read back at once and compared, so a value the game would read differently stops the build.</td></tr>
+    <tr><td><code>script(name, text)</code></td><td><code>scripts/name.solar</code>. All scripts are checked together.</td></tr>
+    <tr><td><code>texts(language, map)</code></td><td>A translation file.</td></tr>
+    <tr><td><code>json(path, value)</code></td><td>Any other JSON under <code>data/</code>, such as overrides, from maps and lists.</td></tr>
+    <tr><td><code>file(path, text or bytes)</code></td><td>Anything else, such as pictures your code draws.</td></tr>
+    <tr><td><code>id(path)</code> <code>modId()</code></td><td>An id in your mod's namespace; the mod's id.</td></tr>
+  </tbody>
+</table>
+<p>A generated file with the same path as one of yours in <code>src/main/resources</code> is an error, so neither hides the other.</p>`,
+  },
+  {
     id: "client-ui-audio",
     group: "Client UI, Rendering & Audio",
     title: "Client UI, ModCanvas, Overlays, Audio & Assets",
@@ -1681,6 +1862,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     body: `
 <p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>Latest snapshot:</strong> Civ <code>0.8.8c8.7-snapshot3</code> (<code>Net.PROTO = 81</code>) with SDK <code>0.1.2</code> is published for testing — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>, plus <code>data/overrides/**/*.json</code> in the snapshot) and <code>assets/*</code> — zero dynamic code execution.</div>
+<div class="callout"><strong>Coming in <code>0.8.8c8.7-snapshot4</code>, which isn't out yet:</strong> <a href="#scripts">scripts</a> run on all five as well, inside the game's own interpreter and only on the game. iOS, tvOS and Xbox also get mods' screens. Java stays limited to Android, desktop and dedicated servers. Apple's and Microsoft's store rules on downloaded scripts haven't been checked; today's builds are sideloaded.</div>
 <h3>Granular 8-Platform Matrix</h3>
 <table>
   <thead><tr><th>Platform ID</th><th>Runtime</th><th>Execution Model</th><th>Persistent <code>mods/</code> Path</th><th>Max Decompressed Mod Heap Budget</th></tr></thead>

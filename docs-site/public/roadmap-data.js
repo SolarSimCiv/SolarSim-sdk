@@ -95,12 +95,12 @@ export const milestones = [
     ["snapshot", "Test singleplayer, hosted co-op, competitive and dedicated server modes. All four are tested with separate players on PC, and the console game joins and hosts with mods on a PC. Not yet tried on real devices."]
   ] },
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
-    ["planned", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts."],
-    ["planned", "Define shared content and behavior APIs with explicit platform capability checks."],
+    ["verified", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
+    ["verified", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
     ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot2 is published for all four, and its Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
     ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot2 sideload packages are published, and newer test builds run on a real iPhone, iPad and Apple TV. Distribution checks remain."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot2 sideload packages are published; device testing remains."],
-    ["partial", "Fail safely when a mod requests unsupported features; document platform differences. Console and Apple builds refuse mods that are only Java, and run the data of mods that have both; checked without real devices."]
+    ["verified", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]
   ] },
   { id: "release", title: "SDK v0.2.0 readiness", short: "Release", tasks: [
     ["planned", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes."],

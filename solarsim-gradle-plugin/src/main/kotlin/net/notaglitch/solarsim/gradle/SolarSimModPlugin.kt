@@ -6,6 +6,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
@@ -28,6 +29,32 @@ class SolarSimModPlugin : Plugin<Project> {
 
         val sourceSets = project.extensions.getByType(SourceSetContainer::class.java)
         val mainSourceSet = sourceSets.getByName("main")
+
+        // Data generators are kept apart from the mod's own classes, so they never ship with it.
+        val datagen = sourceSets.create("datagen") {
+            compileClasspath += mainSourceSet.output.classesDirs + project.configurations.getByName("compileClasspath")
+            runtimeClasspath += mainSourceSet.output.classesDirs + project.configurations.getByName("compileClasspath")
+        }
+        val generatedDir = project.layout.buildDirectory.dir("solarsim/generated/resources")
+        val generateModData = project.tasks.register("generateModData", JavaExec::class.java) {
+            group = "solarsim"
+            description = "Runs the mod's data generators from src/datagen/java and writes their JSON, scripts and assets."
+            onlyIf { !ext.dataGenerator.orNull.isNullOrBlank() }
+            classpath = datagen.runtimeClasspath + project.files(
+                net.notaglitch.solarsim.gradle.data.GenerateData::class.java.protectionDomain.codeSource.location,
+                net.notaglitch.solarsim.api.ModId::class.java.protectionDomain.codeSource.location)
+            mainClass.set("net.notaglitch.solarsim.gradle.data.GenerateData")
+            inputs.property("modId", ext.modId)
+            inputs.property("dataGenerator", ext.dataGenerator.orElse(""))
+            outputs.dir(generatedDir)
+            doFirst {
+                val out = generatedDir.get().asFile
+                out.deleteRecursively()
+                out.mkdirs()
+                (this as JavaExec).setArgs(listOf(ext.dataGenerator.get().replace(" ", ""), ext.modId.get(), out.absolutePath))
+            }
+        }
+        mainSourceSet.resources.srcDir(project.files(generatedDir).builtBy(generateModData))
 
         project.afterEvaluate {
             if (ext.addApiDependency.get()) {
@@ -69,6 +96,7 @@ class SolarSimModPlugin : Plugin<Project> {
             serverEntrypoint.set(ext.serverEntrypoint)
             allowedPackages.set(ext.allowedPackages)
             downloadUrl.set(ext.downloadUrl)
+            capabilities.set(ext.capabilities)
             outputFile.set(genModJsonFile)
         }
 
@@ -82,6 +110,7 @@ class SolarSimModPlugin : Plugin<Project> {
             allowedPackages.set(ext.allowedPackages)
             platforms.set(ext.platforms)
             side.set(ext.side)
+            capabilities.set(ext.capabilities)
         }
 
         val compileModDex = project.tasks.register("compileModDex", CompileModDexTask::class.java) {

@@ -1,5 +1,6 @@
 package net.notaglitch.solarsim.api.contract;
 
+import net.notaglitch.solarsim.api.ModCapability;
 import net.notaglitch.solarsim.api.ModManifest;
 import net.notaglitch.solarsim.api.ModPlatform;
 import net.notaglitch.solarsim.api.ModSide;
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
 /** Version negotiation shared by mod tooling and future host adapters. No artifact-version suffixes. */
 public final class ApiCompatibility {
     private static final Pattern API = Pattern.compile("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)");
-    private static final Pattern GAME = Pattern.compile("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:c(0|[1-9][0-9]*)(?:\\.(0|[1-9][0-9]*))?(?:-(0|[1-9][0-9]*))?)?");
+    private static final Pattern GAME = Pattern.compile("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:c(0|[1-9][0-9]*)(?:\\.(0|[1-9][0-9]*))?(?:-(0|[1-9][0-9]*))?)?(?:-snapshot([1-9][0-9]*))?");
     private ApiCompatibility() {}
 
     /** A supported API implementation version, not the SDK artifact or game version. */
@@ -43,7 +44,7 @@ public final class ApiCompatibility {
                 implemented.compareTo(requested) >= 0;
     }
 
-    /** Game revisions use numeric components, never lexical ordering (c8.10 follows c8.9). */
+    /** Game revisions use numeric components, never lexical ordering (c8.10 follows c8.9). A snapshot comes before the release it leads to. */
     public static int compareGameVersions(String a, String b) {
         int[] left = gameParts(a), right = gameParts(b);
         for (int i = 0; i < left.length; i++) {
@@ -56,9 +57,20 @@ public final class ApiCompatibility {
         if (text == null) throw new IllegalArgumentException("Missing game version");
         var m = GAME.matcher(text);
         if (!m.matches()) throw new IllegalArgumentException("Invalid game version: " + text);
-        int[] out = new int[6];
-        for (int i = 0; i < out.length; i++) out[i] = m.group(i + 1) == null ? 0 : Integer.parseInt(m.group(i + 1));
+        int[] out = new int[7];
+        out[6] = m.group(7) == null ? Integer.MAX_VALUE : Integer.parseInt(m.group(7));
+        for (int i = 0; i < 6; i++) out[i] = m.group(i + 1) == null ? 0 : Integer.parseInt(m.group(i + 1));
         return out;
+    }
+
+    /** Why a mod that asks for this can't run here, in words for the player, or null when it can. */
+    public static String refusal(Collection<String> capabilities, String minGameVersion, ModPlatform platform, String gameVersion) {
+        List<String> missing = ModCapability.missing(capabilities, platform);
+        if (!missing.isEmpty()) return "Needs " + String.join(" and ", missing);
+        try {
+            if (minGameVersion != null && compareGameVersions(gameVersion.replace("Alpha ", ""), minGameVersion) < 0) return "Needs SolarSim Civ " + minGameVersion + " or later";
+        } catch (IllegalArgumentException unknown) { } // a version from before they were checked
+        return null;
     }
 
     public record Result(List<String> failures) {
