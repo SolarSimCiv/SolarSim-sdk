@@ -856,7 +856,7 @@ ctx.commands().unregister("motd");</code></pre>
 <ul>
   <li>Technologies appear under <strong>Mod research</strong> and as outer nodes on the technology atlas, linked to their prerequisites.</li>
   <li>Research completes at once and spends <code>scienceCost</code>. It needs every prerequisite and a civilization age of at least <code>era</code>.</li>
-  <li><code>icon</code> is a PNG path inside <code>assets/</code>, for example <code>icons/drive.png</code>. The limit is 256 &times; 256 pixels and 256 KB. Without a valid icon, the game draws a flask.</li>
+  <li><code>icon</code> is a PNG path inside <code>assets/</code>, for example <code>icons/drive.png</code>. The limit is 256 &times; 256 pixels and 256 KB. It is cut to a circle that fills the whole bubble in the Technology Atlas, so keep the corners free and draw your own background. It is gray until the technology is researched; you need only the colored picture. Save it without interlacing. Without a valid icon, the game draws a flask.</li>
 </ul>
 <h3>A galaxy of your own &mdash; <code>data/research/frontier.json</code></h3>
 <p><em>Needs the snapshot after <code>0.8.8c8.7-snapshot4</code>, which isn't released yet. Earlier versions ignore the file.</em></p>
