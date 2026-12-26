@@ -4,22 +4,20 @@
 export const updated = "2026-12-26";
 export const target = "SDK v0.2.0";
 export const snapshot = {
-  game: "0.8.8c8.7-snapshot4",
-  protocol: 82,
+  game: "0.8.8c8.7-snapshot5",
+  protocol: 83,
   published: "2026-12-26",
-  sdk: "0.2.0-0.8.8c8.7-snapshot4",
+  sdk: "0.2.0-0.8.8c8.7-snapshot5",
   stable: "0.8.8c8.6 (protocol 78)",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot4",
+  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot5",
   highlights: [
-    "Mods can hold scripts that run the same on every platform, including Wii, Vita, Xbox and Apple devices.",
-    "Mods can shape how galaxies are made: stars, planets, resources and landmarks.",
-    "Mods can add civilizations, with roles that decide how they behave, and quests with stages, choices and rewards.",
-    "Mods can change how rivals settle, grow, build warships, attack and make offers.",
-    "Mods can write their own data, scripts, pictures and sounds when they are built.",
-    "Mods can say what they need. A platform that lacks it refuses the mod and says why.",
-    "SDK 0.2.0 has nine complete example mods to copy from, and editor help for every kind of data file.",
-    "The sandbox is stricter, and the mod site checks every upload with it."
+    "Every technology in the game has an icon of its own, drawn by the game and sharp at every zoom.",
+    "A mod can give its research a dwarf galaxy of its own, beside the main one.",
+    "Species from mods can start on another kind of world than a bio world.",
+    "Resources from mods can wait until a technology is researched.",
+    "Icons from mods can be made of shapes, which the game draws itself.",
+    "From snapshot4: scripts that run the same on every platform, galaxies, civilizations and quests from mods, and nine example mods."
   ],
   limits: [
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
@@ -30,12 +28,8 @@ export const snapshot = {
 // finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
 export const next = {
   game: "the next snapshot",
-  docs: "/#registry-techs",
-  highlights: [
-    "Species from mods can start on another kind of world than a bio world.",
-    "A mod can give its research a dwarf galaxy of its own, beside the main one.",
-    "Resources from mods can wait until a technology is researched."
-  ]
+  docs: "/#snapshot",
+  highlights: []
 };
 export const milestones = [
   { id: "foundation", title: "SDK foundation", short: "Foundation", tasks: [
@@ -50,7 +44,7 @@ export const milestones = [
     ["snapshot", "Integrate custom resource production, trading and balances."],
     ["snapshot", "Integrate custom research, prerequisites, costs and modifiers."],
     ["snapshot", "Persist mod resource, research, species and event-choice state."],
-    ["verified", "Let species start on another kind of world, resources wait for a technology, and mods have a research galaxy of their own."],
+    ["snapshot", "Let species start on another kind of world, resources wait for a technology, mods have a research galaxy of their own, and icons be made of shapes."],
     ["snapshot", "Resolve custom exploration events and rewards."],
     ["snapshot", "Prevent foreign declarative namespaces from overwriting vanilla definitions."],
     ["snapshot", "Implement registry-driven craft, construction, launch, movement, combat and persistence. Multiplayer and portable-platform validation are separate milestones."],
@@ -98,17 +92,17 @@ export const milestones = [
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["snapshot", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
     ["snapshot", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot4 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
-    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot4 sideload packages are published, and earlier test builds ran on a real iPhone, iPad and Apple TV. Distribution checks remain."],
-    ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot4 sideload packages are published; device testing remains."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot5 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot5 sideload packages are published, and earlier test builds ran on a real iPhone, iPad and Apple TV. Distribution checks remain."],
+    ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot5 sideload packages are published; device testing remains."],
     ["snapshot", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]
   ] },
   { id: "release", title: "SDK v0.2.0 readiness", short: "Release", tasks: [
     ["snapshot", "Add full end-to-end examples for assets, menus, custom ships, AI, networking and game modes. There are nine complete mods to copy from, and the game's own tests play them."],
-    ["snapshot", "Complete performance, security, compatibility, save migration and mod-unload tests. Galaxies from c8.6 and snapshot3 open with their progress, published mods still run, mods leave nothing behind when switched off, and tests with hostile mods made the sandbox stricter."],
+    ["snapshot", "Complete performance, security, compatibility, save migration and mod-unload tests. Galaxies from c8.6, snapshot3 and snapshot4 open with their progress, published mods still run, mods leave nothing behind when switched off, and tests with hostile mods made the sandbox stricter."],
     ["snapshot", "Update SDK tooling, templates, docs, and source artifacts with the matching game version. The editor plugin checks every kind of data file, mods without Java are built for every platform, and Java mods that leave out optional methods now work on Android."],
     ["partial", "Run platform CI, device testing and dedicated server integration; verify playable examples. The examples are played on desktop, on servers with several players, in CI, and in the Wii and Vita emulators. Real devices remain."],
-    ["snapshot", "Publish the SDK and corresponding game build, with changelog and accurate compatibility matrix. SDK 0.2.0 is published with snapshot4."]
+    ["snapshot", "Publish the SDK and corresponding game build, with changelog and accurate compatibility matrix. SDK 0.2.0 is published with snapshots 4 and 5."]
   ] }
 ];
 const DONE = new Set(["released", "snapshot", "verified", "mostly"]);

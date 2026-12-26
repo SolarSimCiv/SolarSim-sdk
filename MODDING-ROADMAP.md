@@ -131,12 +131,14 @@ Evidence: `ScriptTest`, `ModDataTest` and `ExtensionContractTest` (SDK), `Script
 
 `ModData` and `ModDataGenerator` (`src/datagen/java`, task `generateModData`) write a mod's files at build time and read each one back.
 
-### Homeworlds, late resources and research galaxies (tested locally, after snapshot4)
-- `SpeciesDef.homeworld` becomes `Civ.homeType`, saved as `hometype` only when it isn't a bio world, so older saves are unchanged. `Civ.living` and `Galaxy.Planet.living` are the places that ask whether a world is as good as a bio world. Without its mod, the homeworld's capacity is that of a bio world. A game without this field makes the homeworld a bio world again, so the next release needs a new protocol number.
+### Homeworlds, late resources and research galaxies (snapshot5)
+- `SpeciesDef.homeworld` becomes `Civ.homeType`, saved as `hometype` only when it isn't a bio world, so older saves are unchanged. `Civ.living` and `Galaxy.Planet.living` are the places that ask whether a world is as good as a bio world. Without its mod, the homeworld's capacity is that of a bio world. A game without this field makes the homeworld a bio world again, so snapshot5 has protocol 83.
 - `ResourceTypeDef.requiredTech` is checked by `ModGameplay.available` and `ModManager.applyDailyCustomResources`.
 - `ResearchGalaxyDef` (`data/research/*.json`, one for each mod) is laid out and drawn by `TechTreeMap.Dwarf`. Without one, a mod's technologies circle the game's galaxy as before.
 
-Evidence: `HomeworldTest` (server) and `ResearchGalaxyTest` (desktop). The console game was run headless as Wii, Vita, iOS, tvOS and Xbox with Antimatter Frontier Shared, and hosted and joined a co-op game with it.
+- `VisualDef.IconShape` (`shapes` of an icon in `data/visuals`) is worked out in plain arithmetic by `IconShapes`, at 32 to 512 pixels by how large it is drawn. `ModArt` does one large icon a frame and keeps them in the picture budget. The game's own technologies use the same renderer: `assets/tech_icons.txt`, written by `scripts/make_tech_icons.py`, with the branch symbol as the fallback (`TechIconsTest`).
+
+Evidence: `IconShapesTest`, `ModAssetsTest`, `HomeworldTest` (server) and `ResearchGalaxyTest` (desktop). The console game was run headless as Wii, Vita, iOS, tvOS and Xbox with Antimatter Frontier Shared, and hosted and joined a co-op game with it.
 
 ### Client interfaces (added in 0.8.8c8.7-snapshot2)
 `ModScreen` is the SDK-free hook the game's screen calls; `mods/ModUiBridge` implements it for builds that run mod code. Connected: HUD widgets, panels, planet buttons, system and galaxy overlays, and the started, screen, HUD, world, galaxy map and pointer events. `ModInterfaceTest` (desktop) runs a sandboxed Java mod through all of them with real input. Not connected: audio, the sound event, and the galaxy and empire handles.

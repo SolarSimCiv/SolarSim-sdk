@@ -68,4 +68,24 @@ public class AssetTest {
                 "{\"type\":\"effect\",\"id\":\"a\",\"count\":9999}", "{\"type\":\"effect\",\"id\":\"solarsim:a\"}"})
             assertThrows(bad, IllegalArgumentException.class, () -> VisualDef.parse(bad, "mymod"));
     }
+
+    @Test public void readsIconsMadeOfShapes() {
+        VisualDef v = VisualDef.parse("""
+            {"type":"icon","target":"power","shapes":[{"disc":[0,0,0.98],"color":"#0D1029"},{"ring":[0,0,0.6],"width":0.1,"from":180,"to":270,"color":"#7562C6"},
+             {"curve":[-0.5,0,0.5,0.25]},{"polygon":[0,-1,1,1,-1,1],"color":"#80FF0000"},{"glow":[0.1,0.2,0.3],"power":1}]}""", "mymod").get(0);
+        assertEquals(5, v.shapes().size());
+        assertTrue(v.files().isEmpty());
+        assertNull(v.file());
+        assertEquals(java.util.List.of(0.0, 0.0), v.shapes().get(0).points());
+        assertEquals(0.98, v.shapes().get(0).radius(), 0);
+        assertEquals(0xFF0D1029, v.shapes().get(0).color());
+        assertEquals(270, v.shapes().get(1).to(), 0);
+        assertEquals(0x80FF0000, v.shapes().get(3).color());
+        assertEquals(VisualDef.IconShape.Form.GLOW, v.shapes().get(4).form());
+        String many = "{\"disc\":[0,0,1]},".repeat(64);
+        for (String bad : new String[]{"", "{}", "{\"disc\":[0,0]}", "{\"disc\":[0,0,0]}", "{\"disc\":[0,0,1],\"glow\":[0,0,1]}", "{\"curve\":[1,2,3]}", "{\"polygon\":[0,0,1,1]}",
+                "{\"ring\":[0,0,9]}", "{\"curve\":[0,0,1,1],\"width\":0}", "3", many + "{\"disc\":[0,0,1]}"})
+            assertThrows(bad, IllegalArgumentException.class, () -> VisualDef.parse("{\"type\":\"icon\",\"target\":\"a\",\"shapes\":[" + bad + "]}", "mymod"));
+        assertThrows(IllegalArgumentException.class, () -> VisualDef.parse("{\"type\":\"icon\",\"target\":\"a\",\"image\":\"a.png\",\"shapes\":[{\"disc\":[0,0,1]}]}", "mymod"));
+    }
 }

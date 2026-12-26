@@ -13,6 +13,7 @@ public class ApiBaselineTest {
     @Test public void modsForSnapshot1StillLink() throws Exception { check("0.1.1-0.8.8c8.7-snapshot1", 700); }
     @Test public void modsForSnapshot2StillLink() throws Exception { check("0.1.2-0.8.8c8.7-snapshot2", 700); }
     @Test public void modsForSnapshot3StillLink() throws Exception { check("0.1.2-0.8.8c8.7-snapshot3", 1500); }
+    @Test public void modsForSnapshot4StillLink() throws Exception { check("0.2.0-0.8.8c8.7-snapshot4", 1500); }
 
     /** a new SDK line has to be added to what the game says it runs, and the old ones have to stay */
     @Test public void theGameRunsWhatThisSdkIsFor() {

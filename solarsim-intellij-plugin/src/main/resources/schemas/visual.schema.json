@@ -161,6 +161,101 @@
           "description": "A .png inside assets/",
           "pattern": "\\.png$"
         },
+        "shapes": {
+          "type": "array",
+          "description": "icon: drawn from these instead of an image, the first at the back. The middle is 0, 0 and the edges are at -1 and 1, with y down",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "description": "One of disc, ring, curve, polygon or glow",
+            "properties": {
+              "disc": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "x, y, radius"
+              },
+              "ring": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "x, y, radius"
+              },
+              "curve": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "minItems": 4,
+                "maxItems": 512,
+                "description": "x, y pairs"
+              },
+              "polygon": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "minItems": 6,
+                "maxItems": 512,
+                "description": "x, y pairs"
+              },
+              "glow": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -4,
+                  "maximum": 4
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "x, y, radius"
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 4,
+                "description": "ring, curve: how thick the line is"
+              },
+              "from": {
+                "type": "number",
+                "minimum": -720,
+                "maximum": 720,
+                "description": "ring: degrees clockwise from the right"
+              },
+              "to": {
+                "type": "number",
+                "minimum": -720,
+                "maximum": 720,
+                "description": "ring: degrees clockwise from the right"
+              },
+              "power": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 20,
+                "description": "glow: 1 fades evenly, more has a smaller core"
+              },
+              "color": {
+                "type": "string",
+                "description": "#RRGGBB, or #AARRGGBB"
+              }
+            }
+          }
+        },
         "file": {
           "type": "string",
           "description": "An .ogg inside assets/",
@@ -406,6 +501,101 @@
                 "type": "string",
                 "description": "A .png inside assets/",
                 "pattern": "\\.png$"
+              },
+              "shapes": {
+                "type": "array",
+                "description": "icon: drawn from these instead of an image, the first at the back. The middle is 0, 0 and the edges are at -1 and 1, with y down",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "description": "One of disc, ring, curve, polygon or glow",
+                  "properties": {
+                    "disc": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -4,
+                        "maximum": 4
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "x, y, radius"
+                    },
+                    "ring": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -4,
+                        "maximum": 4
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "x, y, radius"
+                    },
+                    "curve": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -4,
+                        "maximum": 4
+                      },
+                      "minItems": 4,
+                      "maxItems": 512,
+                      "description": "x, y pairs"
+                    },
+                    "polygon": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -4,
+                        "maximum": 4
+                      },
+                      "minItems": 6,
+                      "maxItems": 512,
+                      "description": "x, y pairs"
+                    },
+                    "glow": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -4,
+                        "maximum": 4
+                      },
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "x, y, radius"
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0.001,
+                      "maximum": 4,
+                      "description": "ring, curve: how thick the line is"
+                    },
+                    "from": {
+                      "type": "number",
+                      "minimum": -720,
+                      "maximum": 720,
+                      "description": "ring: degrees clockwise from the right"
+                    },
+                    "to": {
+                      "type": "number",
+                      "minimum": -720,
+                      "maximum": 720,
+                      "description": "ring: degrees clockwise from the right"
+                    },
+                    "power": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 20,
+                      "description": "glow: 1 fades evenly, more has a smaller core"
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "#RRGGBB, or #AARRGGBB"
+                    }
+                  }
+                }
               },
               "file": {
                 "type": "string",

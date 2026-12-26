@@ -1,12 +1,18 @@
 # Changelog
 
-## Unreleased, for the snapshot after 0.8.8c8.7-snapshot4
+## 0.2.0 (2026-12-26), for SolarSim Civ 0.8.8c8.7-snapshot5
 
-Game versions up to snapshot4 ignore these settings, so a mod that uses them still loads there.
+The mod API is still 0.2.0. New projects ask for snapshot5.
+
+Game versions up to snapshot4 ignore these settings, so a mod that uses them still loads there, except where noted.
 
 - **`homeworld`** for species: the kind of world they start on, instead of always a bio world.
 - **Research galaxies** (`data/research/*.json`): a mod's technologies get a dwarf galaxy of their own in the Technology Atlas.
 - **`requiredTech`** for resources: hidden, not for sale and without daily income until a technology is researched.
+- **Icons made of shapes** (`shapes` in `data/visuals`): the game draws them at the size they are seen, so they stay sharp when
+  zoomed in. Unlike the rest, snapshot4 and earlier refuse a mod that has one.
+- Each of the game's own technologies has an icon like that now. A mod's icon for a `solarsim:` technology takes its place, in the
+  Technology Atlas too.
 
 ## 0.2.0 (2026-12-26), for SolarSim Civ 0.8.8c8.7-snapshot4
 
@@ -46,5 +52,6 @@ Mods made with SDK 0.1.x keep running. New projects declare mod API 0.2.0.
 | 0.8.8c8.7-snapshot2 | 0.1.2-0.8.8c8.7-snapshot2 | 80 |
 | 0.8.8c8.7-snapshot3 | 0.1.2-0.8.8c8.7-snapshot3 | 81 |
 | 0.8.8c8.7-snapshot4 | 0.2.0-0.8.8c8.7-snapshot4 | 82 |
+| 0.8.8c8.7-snapshot5 | 0.2.0-0.8.8c8.7-snapshot5 | 83 |
 
 Mods and galaxies from c8.6 and snapshot3 were tested in this version. Galaxies from newer versions don't open in older ones.
