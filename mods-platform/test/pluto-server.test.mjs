@@ -66,12 +66,24 @@ test("pluto Node 22+ sqlite + disk adapter serves full /v1, /v2, and /amp/store.
     assert.equal((await fetch(imgPath,{method:"PATCH",headers:{Authorization:"Bearer "+otherToken,"Content-Type":"application/json"},body:JSON.stringify({caption:"bad"})})).status,403);
     assert.equal((await fetch(imgPath,{method:"PATCH",headers:{...auth,"Content-Type":"application/json"},body:JSON.stringify({caption:"New caption"})})).status,200);
     assert.equal((await (await fetch(galleryPath)).json()).images[0].caption,"New caption");
-    for(let k=1;k<12;k++)assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:icon})).status,201);
+    for(let k=1;k<15;k++)assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:icon})).status,201);
     assert.equal((await fetch(galleryPath,{method:"POST",headers:auth,body:icon})).status,409);
     assert.equal((await fetch(imgPath,{method:"DELETE",headers:{Authorization:"Bearer "+otherToken}})).status,403);
     assert.equal((await fetch(imgPath,{method:"DELETE",headers:auth})).status,200);
     assert.equal((await fetch(base+img.url)).status,404);
-    assert.equal((await (await fetch(galleryPath)).json()).images.length,11);
+    assert.equal((await (await fetch(galleryPath)).json()).images.length,14);
+    // The creator can pick up to 3 images for the Overview page.
+    const patchImage=(id,body,headers=auth)=>fetch(galleryPath+"/"+id,{method:"PATCH",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const shots=(await (await fetch(galleryPath)).json()).images;
+    assert(shots.every(i=>i.featured===false));
+    assert.equal((await patchImage(shots[0].id,{featured:true},{Authorization:"Bearer "+otherToken})).status,403);
+    for(const bad of [{},{featured:"yes"},{caption:5}])assert.equal((await patchImage(shots[0].id,bad)).status,400);
+    for(const i of [0,4,9])assert.equal((await patchImage(shots[i].id,{featured:true})).status,200);
+    assert.equal((await patchImage(shots[5].id,{featured:true})).status,409);
+    assert.equal((await patchImage(shots[4].id,{caption:"Still picked"})).status,200);
+    assert.deepEqual((await (await fetch(galleryPath)).json()).images.filter(i=>i.featured).map(i=>i.id),[0,4,9].map(i=>shots[i].id));
+    assert.equal((await patchImage(shots[4].id,{featured:false})).status,200);
+    assert.equal((await patchImage(shots[5].id,{featured:true})).status,200);
 
 
     const fakeZip = mod("pluto_mod", "0.1.0");

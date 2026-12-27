@@ -145,6 +145,9 @@ export function createModsPlutoApp({
   if (!modCols.some((c) => c.name === "official")) {
     sqlite.exec("BEGIN;" + fs.readFileSync(path.join(ROOT_DIR, "migrations", "0006_official_and_sources.sql"), "utf8") + "COMMIT;");
   }
+  if (!sqlite.prepare("PRAGMA table_info(mod_gallery)").all().some((c) => c.name === "featured")) {
+    sqlite.exec(fs.readFileSync(path.join(ROOT_DIR, "migrations", "0007_gallery_featured.sql"), "utf8"));
+  }
   const readCurrentRelease = currentReleaseReader(cdnLatestLink);
   const env = {
     get CURRENT_GAME_VERSION() { return currentGameVersion || readCurrentRelease(); },

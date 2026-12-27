@@ -1,5 +1,5 @@
-import { initManager, refreshManager, openManager } from "./manager.js?v=20261226official";
-import { initCatalog, loadCatalog } from "./catalog.js?v=20261226official";
+import { initManager, refreshManager, openManager } from "./manager.js?v=20261227carousel";
+import { initCatalog, loadCatalog } from "./catalog.js?v=20261227carousel";
 const grid = document.getElementById("grid");
 const qEl = document.getElementById("q");
 const sideEl = document.getElementById("side");

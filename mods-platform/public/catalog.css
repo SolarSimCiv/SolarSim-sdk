@@ -133,11 +133,12 @@ body[data-page="mods"].viewing-manager .mods-shell{margin:24px auto 40px}
 
 .project-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
 .project-gallery figure{margin:0;border:1px solid var(--input-border);border-radius:10px;overflow:hidden;background:var(--input-bg)}
-.project-gallery a,.gallery-manager-card>a{display:block;background:var(--input-bg)}
+.image-open{display:block;width:100%;padding:0;border:0;background:var(--input-bg);cursor:zoom-in}
+.image-open:focus-visible{outline:3px solid var(--accent-color);outline-offset:-3px}
 .project-gallery img,.gallery-manager-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
 .project-gallery figcaption{padding:12px;overflow-wrap:anywhere;color:var(--text-secondary);font-size:.9rem}
 .gallery-manager-card{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,1fr);align-items:start;gap:16px;margin:12px 0;padding:14px;border:1px solid var(--input-border);border-radius:10px}
-.gallery-manager-card>a{overflow:hidden;border-radius:7px}
+.gallery-manager-card>.image-open{overflow:hidden;border-radius:7px}
 .gallery-manager-card .manager-form{gap:10px}
 @media(max-width:600px){.gallery-manager-card{grid-template-columns:1fr}}
 #project-page .project-get{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}#project-page .project-get label{display:flex;flex-direction:column;gap:4px;font-size:.84rem}
@@ -152,3 +153,24 @@ body[data-page="mods"].viewing-manager .mods-shell{margin:24px auto 40px}
 .project-source h4{margin-top:0}
 .project-source p{overflow-wrap:anywhere}
 .project-source .hash-value{display:block;margin-top:8px}
+
+/* images at the top of a mod's Overview, and the popup every image opens in */
+.project-highlights{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:0 0 24px}
+.project-highlights[hidden]{display:none}
+.project-highlights .image-open{border:1px solid var(--input-border);border-radius:10px;overflow:hidden}
+.project-highlights .image-open:hover{border-color:var(--accent-color)}
+.project-highlights img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.carousel{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:rgba(2,4,14,.94);color:#fff}
+.carousel::backdrop{background:transparent}
+body:has(.carousel[open]){overflow:hidden}
+.carousel figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;width:100%;height:100%;margin:0;padding:64px 76px 20px}
+.carousel-image{flex:0 1 auto;min-height:0;max-width:100%;object-fit:contain;border-radius:8px}
+.carousel figcaption{display:flex;gap:16px;align-items:baseline;justify-content:center;max-width:100%;overflow-wrap:anywhere}
+.carousel-count{color:#b9c2dc;white-space:nowrap;font-size:.88rem}
+.carousel button{position:absolute;z-index:1;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(10,14,40,.85);color:#fff;font-size:1.8rem;line-height:1;cursor:pointer}
+.carousel button[hidden]{display:none}
+.carousel button:hover,.carousel button:focus-visible{border-color:var(--accent-color);color:var(--accent-color)}
+.carousel-close{top:10px;right:14px}
+.carousel-prev{left:14px;top:calc(50% - 24px)}
+.carousel-next{right:14px;top:calc(50% - 24px)}
+@media(max-width:600px){.carousel figure{padding:68px 8px 76px}.carousel-prev,.carousel-next{top:auto;bottom:14px}.project-highlights{gap:6px}}

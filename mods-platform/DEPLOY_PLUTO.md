@@ -47,7 +47,8 @@ Point Cloudflare DNS `mods.solarsim.fun` (orange cloud / tunnel) to `http://loca
 - SQLite database: `/mnt/plex/solarsim-mods/mods.db` (WAL mode, auto-creates & migrates `platforms_json`, `sessions`, and `oauth_flows` on startup).
 - `.ssmod` / `.jar` artifacts: `/mnt/plex/solarsim-mods/artifacts/`.
 - The database gets the `official` label and the table for source code files (`migrations/0006_official_and_sources.sql`) by itself at the first start. Back up `mods.db` first.
+- The images picked for the Overview page need `migrations/0007_gallery_featured.sql`, which is also applied by itself at the first start.
 - **Official add-ons:** staff see a button for it on a mod's page after signing in. The site asks Not a Glitch Accounts about their staff role each time, and API tokens can't change it.
 - **Source code (optional):** the author adds a ZIP of at most 32 MB to a release in Project Manager, or with `POST /v1/mods/<slug>/versions/<id>/source`. It is kept in `artifacts/mod-sources/`, and games never download it.
-- Optional Cloudflare Workers deployment: apply `migrations/0001_initial.sql` (or `0002_platforms.sql` + `0003_sessions.sql` on existing D1 DBs, then `0004` to `0006`), set `NAG_CLIENT_SECRET` via secret, and run `cf deploy` using `cloudflare.config.ts`. Workers can't run the Java check, so uploads are refused there.
+- Optional Cloudflare Workers deployment: apply `migrations/0001_initial.sql` (or `0002_platforms.sql` + `0003_sessions.sql` on existing D1 DBs, then `0004` to `0007`), set `NAG_CLIENT_SECRET` via secret, and run `cf deploy` using `cloudflare.config.ts`. Workers can't run the Java check, so uploads are refused there.
 - Requests that don't name a game version count as the CDN's default release, read from the `/srv/solarsim-cdn/latest` link (at most once a minute). Override with `CURRENT_GAME_VERSION` or `CDN_LATEST_LINK` in `.env`.

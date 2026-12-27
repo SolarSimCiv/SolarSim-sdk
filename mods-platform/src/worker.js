@@ -859,7 +859,7 @@ export default {
         const key=decodeURIComponent(gallery[1]), imageId=gallery[2];
         const mod=await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key,key).first();
         if (!mod || mod.status !== "published") return err("Mod not found",404);
-        const format=i=>({id:i.id,caption:i.caption,width:i.width,height:i.height,createdAt:i.created_at,url:"/cdn/gallery/"+encodeURIComponent(mod.slug)+"/"+i.id+".png"});
+        const format=i=>({id:i.id,caption:i.caption,width:i.width,height:i.height,featured:Number(i.featured)===1,createdAt:i.created_at,url:"/cdn/gallery/"+encodeURIComponent(mod.slug)+"/"+i.id+".png"});
         if (request.method==="GET" && !imageId) {
           const rows=await env.DB.prepare("SELECT * FROM mod_gallery WHERE mod_id = ? ORDER BY created_at, id").bind(mod.id).all();
           return json({images:(rows.results||[]).map(format)},200,{"Cache-Control":"no-store"});
@@ -879,8 +879,8 @@ export default {
           const id=crypto.randomUUID(),r2_key="mod-gallery/"+mod.id+"/"+id+".png",created_at=Date.now();
           await env.MODS_BUCKET.put(r2_key,bytes,{httpMetadata:{contentType:"image/png"}});
           try {
-            const result=await env.DB.prepare("INSERT INTO mod_gallery (id,mod_id,r2_key,caption,width,height,created_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM mods WHERE id = ?) AND (SELECT COUNT(*) FROM mod_gallery WHERE mod_id = ?) < 12").bind(id,mod.id,r2_key,caption,width,height,created_at,mod.id,mod.id).run();
-            if(!result.meta?.changes){await env.MODS_BUCKET.delete(r2_key);return err("Gallery limit is 12 screenshots",409)}
+            const result=await env.DB.prepare("INSERT INTO mod_gallery (id,mod_id,r2_key,caption,width,height,created_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM mods WHERE id = ?) AND (SELECT COUNT(*) FROM mod_gallery WHERE mod_id = ?) < 15").bind(id,mod.id,r2_key,caption,width,height,created_at,mod.id,mod.id).run();
+            if(!result.meta?.changes){await env.MODS_BUCKET.delete(r2_key);return err("Gallery limit is 15 screenshots",409)}
           }catch(e){await env.MODS_BUCKET.delete(r2_key);throw e}
           return json(format({id,caption,width,height,created_at}),201);
         }
@@ -889,9 +889,13 @@ export default {
           if(!img)return err("Screenshot not found",404);
           if(request.method==="PATCH"){
             const body=await request.json().catch(()=>null);
-            if(typeof body?.caption!=="string"||body.caption.length>300)return err("Invalid caption",400);
-            await env.DB.prepare("UPDATE mod_gallery SET caption = ? WHERE id = ? AND mod_id = ?").bind(body.caption.trim(),imageId,mod.id).run();
-            return json(format({...img,caption:body.caption.trim()}));
+            const caption=body?.caption===undefined?img.caption:body.caption, featured=body?.featured===undefined?Number(img.featured)===1:body.featured;
+            if(!body||(body.caption===undefined&&body.featured===undefined)||typeof caption!=="string"||caption.length>300)return err("Invalid caption",400);
+            if(typeof featured!=="boolean")return err("featured must be true or false",400);
+            // the limit is checked in the same statement, so two requests at once can't pass it
+            const result=await env.DB.prepare("UPDATE mod_gallery SET caption = ?, featured = ? WHERE id = ? AND mod_id = ? AND (? = 0 OR (SELECT COUNT(*) FROM mod_gallery WHERE mod_id = ? AND featured = 1 AND id <> ?) < 3)").bind(caption.trim(),featured?1:0,imageId,mod.id,featured?1:0,mod.id,imageId).run();
+            if(!result.meta?.changes)return err("Only 3 images can be on the Overview page",409);
+            return json(format({...img,caption:caption.trim(),featured:featured?1:0}));
           }
           await env.DB.prepare("DELETE FROM mod_gallery WHERE id = ? AND mod_id = ?").bind(imageId,mod.id).run();
           await env.MODS_BUCKET.delete(img.r2_key);
