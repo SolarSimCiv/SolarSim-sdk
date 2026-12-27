@@ -2246,43 +2246,62 @@ public class MyData implements ModDataGenerator {
     summary: "settings.yml reference, SolarSimServer.jar CLI, Server Panel, AMP 2.8.0.4 template, and complete mod examples.",
     body: `
 <h3>Dedicated Server <code>settings.yml</code></h3>
-<p>Two spaces before each setting, below its section. An unknown setting stops the server from starting, so leave out what your version doesn't have. Most <code>galaxy</code> settings only apply to a new or reset galaxy.</p>
+<p>Put two spaces before each setting, below its section, as in the <code>mods</code> example. An unknown setting stops the server from starting, so leave out what your version doesn't have. Most <code>galaxy</code> settings only apply to a new or reset galaxy.</p>
+<h4><code>server</code></h4>
 <table>
   <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
   <tbody>
-    <tr><td><code>server.mode</code></td><td><code>dedicated</code></td><td><code>dedicated</code> hosts a galaxy and a relay, <code>relay</code> only a relay.</td></tr>
-    <tr><td><code>server.game_mode</code></td><td><code>vs</code></td><td><code>vs</code>: a civilization for each player. <code>coop</code>: one for all.</td></tr>
-    <tr><td><code>server.account_mode</code></td><td><code>online</code></td><td><code>online</code> asks for a Not a Glitch account, <code>offline</code> lets guests in.</td></tr>
-    <tr><td><code>server.offline_registration</code></td><td><code>true</code></td><td>In <code>offline</code> mode, players register a name and password of their own for this server.</td></tr>
-    <tr><td><code>server.name</code> <code>server.password</code></td><td>SolarSim Galaxy, none</td><td>Up to 80 characters, and a password to join.</td></tr>
-    <tr><td><code>server.visibility</code></td><td><code>public</code></td><td><code>private</code> stays out of the server list. Players join with the code.</td></tr>
-    <tr><td><code>server.relay_address</code></td><td>Empty</td><td>Another relay to host through, as <code>host</code> or <code>host:port</code>. Empty uses the server's own.</td></tr>
-    <tr><td><code>server.data_dir</code></td><td><code>solarsim-server-data</code></td><td>Where galaxies, players and mods are kept.</td></tr>
-    <tr><td><code>server.port</code></td><td><code>47620</code></td><td>1024 to 65534, or from 1025 with the web map on.</td></tr>
-    <tr><td><code>server.max_players</code></td><td><code>256</code></td><td>1 to 256.</td></tr>
-    <tr><td><code>server.speed_index</code></td><td><code>3</code></td><td>0 to 6: 0.25&times;, 0.5&times;, 0.75&times;, 1&times;, 1.5&times;, 2&times;, 4&times;.</td></tr>
-    <tr><td><code>server.pause_when_empty</code></td><td><code>false</code></td><td>Stops the clock while nobody plays.</td></tr>
-    <tr><td><code>server.autosave_seconds</code></td><td><code>300</code></td><td>30 to 86400.</td></tr>
-    <tr><td><code>server.log_retention_days</code></td><td><code>30</code></td><td>1 to 365.</td></tr>
-    <tr><td><code>galaxy.seed</code></td><td><code>random</code></td><td><code>random</code>, or 0 to 999999.</td></tr>
-    <tr><td><code>galaxy.shape</code></td><td><code>spiral</code></td><td><code>spiral</code> <code>barred_spiral</code> <code>elliptical</code> <code>ring</code> <code>irregular</code></td></tr>
-    <tr><td><code>galaxy.stars</code></td><td><code>330</code></td><td>50 to 2000, in steps of 10.</td></tr>
-    <tr><td><code>galaxy.habitable_percentage</code></td><td><code>50</code></td><td>Stars with living worlds: 0 to 100, in steps of 5.</td></tr>
-    <tr><td><code>galaxy.hyperlanes</code></td><td><code>normal</code></td><td><code>sparse</code> <code>normal</code> <code>dense</code> <code>very_dense</code></td></tr>
-    <tr><td><code>galaxy.hazard_percentage</code></td><td><code>30</code></td><td>Hazard stars: 0 to 50, in steps of 10.</td></tr>
-    <tr><td><code>galaxy.reveal_map</code></td><td><code>false</code></td><td>The whole map is known from the start.</td></tr>
-    <tr><td><code>galaxy.fog_of_war</code></td><td><code>false</code></td><td>Hides other civilizations' territory from players without diplomatic access to it.</td></tr>
-    <tr><td><code>galaxy.computer_civilizations</code></td><td><code>true</code></td><td>Computer-run civilizations to meet, trade with and fight.</td></tr>
-    <tr><td><code>galaxy.native_peoples</code></td><td><code>true</code></td><td>From snapshot6, Experimental: <a href="#native-peoples-and-planet-map">peoples</a> who can't travel in space yet.</td></tr>
-    <tr><td><code>galaxy.scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only.</td></tr>
-    <tr><td><code>galaxy.worldgen</code></td><td>Empty</td><td>A mod's <a href="#registry-worldgen">galaxy type</a>, such as <code>mymod:frozen_reach</code>.</td></tr>
-    <tr><td><code>map.enabled</code> <code>map.public</code></td><td>true, true</td><td>A read-only web map on the port below the server's, and whether other computers can open it.</td></tr>
-    <tr><td><code>relay.public</code></td><td><code>false</code></td><td>Lets players list the public rooms of this relay.</td></tr>
-    <tr><td><code>relay.connections_per_ip</code></td><td><code>256</code></td><td>8 to 1024, for players who share an address.</td></tr>
-    <tr><td><code>relay.no_browser</code> <code>relay.no_upnp</code></td><td>true, true</td><td>Don't open the panel in a browser, and don't ask the router to open the port.</td></tr>
+    <tr><td><code>mode</code></td><td><code>dedicated</code></td><td><code>dedicated</code> hosts a galaxy and a relay, <code>relay</code> only a relay.</td></tr>
+    <tr><td><code>game_mode</code></td><td><code>vs</code></td><td><code>vs</code>: a civilization for each player. <code>coop</code>: one for all.</td></tr>
+    <tr><td><code>account_mode</code></td><td><code>online</code></td><td><code>online</code> asks for a Not a Glitch account, <code>offline</code> lets guests in.</td></tr>
+    <tr><td><code>offline_registration</code></td><td><code>true</code></td><td>In <code>offline</code> mode, players register a name and password of their own for this server.</td></tr>
+    <tr><td><code>name</code> <code>password</code></td><td>SolarSim Galaxy, none</td><td>Up to 80 characters, and a password to join.</td></tr>
+    <tr><td><code>visibility</code></td><td><code>public</code></td><td><code>private</code> stays out of the server list. Players join with the code.</td></tr>
+    <tr><td><code>relay_address</code></td><td>Empty</td><td>Another relay to host through, as <code>host</code> or <code>host:port</code>. Empty uses the server's own.</td></tr>
+    <tr><td><code>data_dir</code></td><td>Own folder</td><td>Where galaxies, players and mods are kept: <code>solarsim-server-data</code> unless you say otherwise.</td></tr>
+    <tr><td><code>port</code></td><td><code>47620</code></td><td>1024 to 65534, or from 1025 with the web map on.</td></tr>
+    <tr><td><code>max_players</code></td><td><code>256</code></td><td>1 to 256.</td></tr>
+    <tr><td><code>speed_index</code></td><td><code>3</code></td><td>0 to 6: 0.25&times;, 0.5&times;, 0.75&times;, 1&times;, 1.5&times;, 2&times;, 4&times;.</td></tr>
+    <tr><td><code>pause_when_empty</code></td><td><code>false</code></td><td>Stops the clock while nobody plays.</td></tr>
+    <tr><td><code>autosave_seconds</code></td><td><code>300</code></td><td>30 to 86400.</td></tr>
+    <tr><td><code>log_retention_days</code></td><td><code>30</code></td><td>1 to 365.</td></tr>
   </tbody>
 </table>
-<h4>Mods</h4>
+<h4><code>galaxy</code></h4>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>seed</code></td><td><code>random</code></td><td><code>random</code>, or 0 to 999999.</td></tr>
+    <tr><td><code>shape</code></td><td><code>spiral</code></td><td><code>spiral</code> <code>barred_spiral</code> <code>elliptical</code> <code>ring</code> <code>irregular</code></td></tr>
+    <tr><td><code>stars</code></td><td><code>330</code></td><td>50 to 2000, in steps of 10.</td></tr>
+    <tr><td><code>habitable_percentage</code></td><td><code>50</code></td><td>Stars with living worlds: 0 to 100, in steps of 5.</td></tr>
+    <tr><td><code>hyperlanes</code></td><td><code>normal</code></td><td><code>sparse</code> <code>normal</code> <code>dense</code> <code>very_dense</code></td></tr>
+    <tr><td><code>hazard_percentage</code></td><td><code>30</code></td><td>Hazard stars: 0 to 50, in steps of 10.</td></tr>
+    <tr><td><code>reveal_map</code></td><td><code>false</code></td><td>The whole map is known from the start.</td></tr>
+    <tr><td><code>fog_of_war</code></td><td><code>false</code></td><td>Hides other civilizations' territory from players without diplomatic access to it.</td></tr>
+    <tr><td><code>computer_civilizations</code></td><td><code>true</code></td><td>Computer-run civilizations to meet, trade with and fight.</td></tr>
+    <tr><td><code>native_peoples</code></td><td><code>true</code></td><td>From snapshot6, Experimental: <a href="#native-peoples-and-planet-map">peoples</a> who can't travel in space yet.</td></tr>
+    <tr><td><code>scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only.</td></tr>
+    <tr><td><code>worldgen</code></td><td>Empty</td><td>A mod's <a href="#registry-worldgen">galaxy type</a>, such as <code>mymod:frozen_reach</code>.</td></tr>
+  </tbody>
+</table>
+<h4><code>map</code></h4>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>enabled</code> <code>public</code></td><td>true, true</td><td>A read-only web map on the port below the server's, and whether other computers can open it.</td></tr>
+  </tbody>
+</table>
+<h4><code>relay</code></h4>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>public</code></td><td><code>false</code></td><td>Lets players list the public rooms of this relay.</td></tr>
+    <tr><td><code>connections_per_ip</code></td><td><code>256</code></td><td>8 to 1024, for players who share an address.</td></tr>
+    <tr><td><code>no_browser</code> <code>no_upnp</code></td><td>true, true</td><td>Don't open the panel in a browser, and don't ask the router to open the port.</td></tr>
+  </tbody>
+</table>
+<h4><code>mods</code></h4>
 <pre><code>mods:
   enabled: true
   push_client_mods: true   # send players the UNIVERSAL mods they don't have
