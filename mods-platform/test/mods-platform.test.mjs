@@ -74,7 +74,7 @@ function createMockEnv() {
           if (sql.includes("SELECT * FROM mod_versions WHERE sha256 = ? OR sha512 = ?")) {
             return { results: tables.mod_versions.filter((v) => v.sha256 === args[0] || v.sha512 === args[1]) };
           }
-          if (sql.includes("SELECT r2_key FROM mod_versions WHERE mod_id = ?")) {
+          if (sql.includes("SELECT id, r2_key FROM mod_versions WHERE mod_id = ?")) {
             return { results: tables.mod_versions.filter((v) => v.mod_id === args[0]) };
           }
           return { results: [] };

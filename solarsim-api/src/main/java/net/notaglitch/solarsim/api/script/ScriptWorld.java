@@ -60,6 +60,7 @@ final class ScriptWorld {
     static Object colony(ColonyHandle h) { return h == null ? null : new Colony(h); }
     static Object craft(CraftHandle h) { return h == null ? null : new Craft(h); }
     static Object rival(RivalHandle h) { return h == null ? null : new Rival(h); }
+    static Object people(NativeHandle h) { return h == null ? null : new People(h); }
     static Object system(StarSystemHandle h) { return h == null ? null : new Star(h); }
     static Object world(BodyHandle h) { return h == null ? null : new World(h); }
 
@@ -83,6 +84,7 @@ final class ScriptWorld {
                 case "systems": return list(h.systems(), ScriptWorld::system);
                 case "systemCount": return n(h.systemCount());
                 case "rivals": return list(h.rivals(), ScriptWorld::rival);
+                case "natives": return list(h.natives(), ScriptWorld::people);
                 case "gameMode": return s(h.gameMode());
                 case "worldGen": return s(h.worldGen());
                 case "quests": return map(h.quests());
@@ -289,6 +291,46 @@ final class ScriptWorld {
                 case "startWar": a.count(1, 1); return h.startWar(a.bool(0));
                 case "makePeace": a.count(0, 0); h.makePeace(); return null;
                 case "setRole": a.count(1, 1); h.setRole(a.any(0) == null ? null : a.id(0)); return null;
+                default: return UNKNOWN;
+            }
+        }
+    }
+
+    private static final class People extends ScriptObject {
+        private final NativeHandle h;
+        People(NativeHandle h) { this.h = h; }
+        @Override String kind() { return "native people"; }
+        @Override String key() { return "" + h.id(); }
+        @Override Object get(String name) {
+            switch (name) {
+                case "id": return n(h.id());
+                case "name": return h.name();
+                case "species": return s(h.speciesId());
+                case "met": return h.met();
+                case "system": return n(h.systemId());
+                case "world": return h.bodyName();
+                case "population": return n(h.population());
+                case "age": return n(h.age());
+                case "ageName": return h.ageName();
+                case "attitude": return n(h.attitude());
+                case "unrest": return n(h.unrest());
+                case "relation": return lower(h.relation());
+                case "native": return s(h.nativeId());
+                default: return UNKNOWN;
+            }
+        }
+        private static String lower(NativeHandle.Relation r) { return r.name().toLowerCase(java.util.Locale.ROOT); }
+        @Override Object call(String name, ScriptArgs a) {
+            switch (name) {
+                case "setPopulation": a.count(1, 1); h.setPopulation(a.num(0)); return null;
+                case "setAge": a.count(1, 1); h.setAge(a.num(0)); return null;
+                case "setAttitude": a.count(1, 1); h.setAttitude(a.num(0)); return null;
+                case "setUnrest": a.count(1, 1); h.setUnrest(a.num(0)); return null;
+                case "setRelation": {
+                    a.count(1, 1);
+                    for (NativeHandle.Relation r : NativeHandle.Relation.values()) if (lower(r).equals(a.text(0))) return h.setRelation(r);
+                    throw new ScriptException("There is no relation " + a.text(0) + ": neutral, studied, trading, allied, subjugated or joined");
+                }
                 default: return UNKNOWN;
             }
         }

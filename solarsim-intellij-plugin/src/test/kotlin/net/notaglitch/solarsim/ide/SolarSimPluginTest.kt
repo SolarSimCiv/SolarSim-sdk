@@ -121,6 +121,9 @@ class SolarSimPluginTest : BasePlatformTestCase() {
         wrong("quest", """{"id":"x"}""")
         wrong("worldgen", """{"id":"x","stars":{"green":2}}""")
         wrong("visual", """{"type":"picture"}""")
+        wrong("age", """{"id":"x"}""")
+        wrong("choice", """{"id":"x","group":"government"}""")
+        wrong("atlas", """{"id":"x","layout":"spiral","parts":[]}""")
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -171,7 +174,7 @@ class SolarSimPluginTest : BasePlatformTestCase() {
     private companion object {
         /** by folder in data/ */
         val SCHEMAS = mapOf("resources" to "resource", "techs" to "tech", "craft" to "craft", "species" to "species", "events" to "event", "rules" to "rule",
-            "gamemodes" to "gamemode", "worldgen" to "worldgen", "roles" to "role", "civilizations" to "civilization", "quests" to "quest",
+            "gamemodes" to "gamemode", "worldgen" to "worldgen", "roles" to "role", "civilizations" to "civilization", "natives" to "native", "ages" to "age", "choices" to "choice", "atlas" to "atlas", "quests" to "quest",
             "buildings" to "building", "lore" to "lore", "visuals" to "visual", "overrides" to "override", "research" to "research")
     }
 }

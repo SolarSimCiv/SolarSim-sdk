@@ -19,4 +19,10 @@ public interface ContentRegistries {
     default Registry<CivilizationDef> civilizations() { throw new UnsupportedOperationException("Needs a newer game"); }
     /** Stories in steps. Also loaded from {@code data/quests/*.json}. */
     default Registry<QuestDef> quests() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Peoples without space travel. Also loaded from {@code data/natives/*.json}. */
+    default Registry<NativeDef> natives() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Ages before space travel. Also loaded from {@code data/ages/*.json}. */
+    default Registry<AgeDef> ages() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Governments, beliefs and other ways to live. Also loaded from {@code data/choices/*.json}. */
+    default Registry<ChoiceDef> choices() { throw new UnsupportedOperationException("Needs a newer game"); }
 }

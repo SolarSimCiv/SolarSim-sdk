@@ -142,6 +142,9 @@ export function createModsPlutoApp({
   }
 
   sqlite.exec(fs.readFileSync(path.join(ROOT_DIR, "migrations", "0005_mod_gallery.sql"), "utf8"));
+  if (!modCols.some((c) => c.name === "official")) {
+    sqlite.exec("BEGIN;" + fs.readFileSync(path.join(ROOT_DIR, "migrations", "0006_official_and_sources.sql"), "utf8") + "COMMIT;");
+  }
   const readCurrentRelease = currentReleaseReader(cdnLatestLink);
   const env = {
     get CURRENT_GAME_VERSION() { return currentGameVersion || readCurrentRelease(); },
@@ -186,9 +189,11 @@ export function createModsPlutoApp({
       if (hasBody) {
         let length=0;
         const galleryUpload=req.method==="POST" && /^\/v1\/mods\/[^/]+\/gallery(?:\?|$)/.test(req.url);
+        const sourceUpload=req.method==="POST" && /^\/v1\/mods\/[^/]+\/versions\/[^/]+\/source(?:\?|$)/.test(req.url);
         for await (const chunk of req) {
           length+=chunk.length;
           if(galleryUpload && length>8388608){res.writeHead(413,{"Content-Type":"application/json"});res.end(JSON.stringify({error:"Screenshot exceeds 8 MB"}));return}
+          if(sourceUpload && length>33554432){res.writeHead(413,{"Content-Type":"application/json"});res.end(JSON.stringify({error:"Source code exceeds 32 MB"}));return}
           chunks.push(chunk);
         }
       }

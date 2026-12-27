@@ -57,7 +57,9 @@ public final class RegistryJsonLoader {
                 prereqs,
                 mods,
                 unlocks,
-                ModJson.getString(o, "icon", null)
+                ModJson.getString(o, "icon", null),
+                id(o, "age", defaultNamespace),
+                numbers(o, "home")
         );
     }
 
@@ -202,7 +204,7 @@ public final class RegistryJsonLoader {
     /** One game mode from {@code data/gamemodes/*.json}. Names what is wrong rather than leaving anything out. */
     public static GameModeDef parseGameMode(String json, String defaultNamespace) {
         Map<String, Object> o = ModJson.parseObject(json);
-        only(o, "id", "name", "description", "setup", "start", "rules", "victory", "defeat");
+        only(o, "id", "name", "description", "setup", "start", "rules", "victory", "defeat", "home");
         ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
         Map<String, Object> s = part(o, "setup"), b = part(o, "start"), r = part(o, "rules");
         only(s, "stars", "habitable", "shape", "lanes", "hazards", "seed", "rivals", "reveal", "species", "worldgen");
@@ -233,7 +235,83 @@ public final class RegistryJsonLoader {
         GameModeDef.Rules rules = new GameModeDef.Rules(modifiers, off, ids(r, "lockedTechs", defaultNamespace), ids(r, "only", defaultNamespace),
                 Boolean.TRUE.equals(flag(r, "overrides")));
         return new GameModeDef(id, ModJson.getString(o, "name", id.path()), ModJson.getString(o, "description", ""), setup, start, rules,
-                conditions(o, "victory", defaultNamespace), conditions(o, "defeat", defaultNamespace));
+                conditions(o, "victory", defaultNamespace), conditions(o, "defeat", defaultNamespace), home(o, defaultNamespace));
+    }
+
+    private static GameModeDef.Home home(Map<String, Object> o, String namespace) {
+        if (!o.containsKey("home")) return null;
+        Map<String, Object> h = part(o, "home"), c = part(h, "countries");
+        only(h, "ages", "people", "food", "materials", "countries", "words");
+        only(c, "from", "least", "most", "names");
+        return new GameModeDef.Home(ids(h, "ages", namespace), number(h, "people", 3), number(h, "food", 40), number(h, "materials", 20),
+                id(c, "from", namespace), whole(c, "least", 0), whole(c, "most", whole(c, "least", 0)), texts(c, "names"), words(h, namespace));
+    }
+
+    private static Map<String, Map<String, String>> words(Map<String, Object> h, String namespace) {
+        Map<String, Map<String, String>> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> who : part(h, "words").entrySet()) {
+            Map<String, String> names = new LinkedHashMap<>();
+            for (Map.Entry<String, Object> e : object(who.getValue(), "words").entrySet()) {
+                if (!(e.getValue() instanceof String name)) throw new IllegalArgumentException("The word for " + e.getKey() + " is a text");
+                names.put(e.getKey().matches("stage[1-5]") ? e.getKey() : ModId.parseWithDefaultNamespace(e.getKey(), namespace).toString(), name);
+            }
+            out.put(who.getKey(), names);
+        }
+        return out;
+    }
+
+    /** One age before space travel from {@code data/ages/*.json}. */
+    public static AgeDef parseAge(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "description", "from", "to", "minutes", "goals", "sky", "accent");
+        return new AgeDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace), ModJson.getString(o, "name", null),
+                ModJson.getString(o, "description", ""), number(o, "from", 0), number(o, "to", 0), number(o, "minutes", 30), conditions(o, "goals", defaultNamespace),
+                parseColor(ModJson.getString(o, "sky", null), 0xFF101830), parseColor(ModJson.getString(o, "accent", null), 0xFFFFB347));
+    }
+
+    /** One way of life from {@code data/choices/*.json}. */
+    public static ChoiceDef parseChoice(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "group", "name", "description", "age", "lastAge", "requires", "home", "legacy");
+        return new ChoiceDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace), ModJson.getString(o, "group", null),
+                ModJson.getString(o, "name", null), ModJson.getString(o, "description", ""), id(o, "age", defaultNamespace), id(o, "lastAge", defaultNamespace),
+                id(o, "requires", defaultNamespace), numbers(o, "home"), legacy(o));
+    }
+
+    /** {@code "map"} of a building, or null without one. */
+    public static MapRules parseMapRules(Map<String, Object> building, String defaultNamespace) {
+        if (!building.containsKey("map")) return null;
+        Map<String, Object> o = part(building, "map");
+        only(o, "ground", "settlement", "needs", "limit", "spacing", "group", "size", "shape", "age", "lastAge", "workers", "home", "legacy");
+        return new MapRules(new java.util.LinkedHashSet<>(texts(o, "ground")), Boolean.TRUE.equals(flag(o, "settlement")), ModJson.getString(o, "needs", null),
+                whole(o, "limit", 0), number(o, "spacing", 2), ModJson.getString(o, "group", null), number(o, "size", 1), ModJson.getString(o, "shape", null),
+                id(o, "age", defaultNamespace), id(o, "lastAge", defaultNamespace), number(o, "workers", 0), numbers(o, "home"), legacy(o));
+    }
+
+    /** How the atlas shows a mod's technologies, from {@code data/atlas/*.json}. */
+    public static AtlasDef parseAtlas(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "layout", "parts", "places");
+        List<AtlasDef.Part> parts = new ArrayList<>();
+        for (Object x : list(o, "parts")) {
+            Map<String, Object> p = object(x, "parts");
+            only(p, "name", "age", "techs", "top", "bottom", "pattern", "ink", "shape", "outline", "fill", "edge", "line", "lineColor", "dashed", "art");
+            List<Double> outline = new ArrayList<>();
+            for (Object n : list(p, "outline")) outline.add(number(n, "outline"));
+            parts.add(new AtlasDef.Part(ModJson.getString(p, "name", ""), id(p, "age", defaultNamespace), ids(p, "techs", defaultNamespace),
+                    parseColor(ModJson.getString(p, "top", null), 0xFF101830), parseColor(ModJson.getString(p, "bottom", null), 0xFF05070F),
+                    ModJson.getString(p, "pattern", null), parseColor(ModJson.getString(p, "ink", null), 0x40FFFFFF), ModJson.getString(p, "shape", null), outline,
+                    parseColor(ModJson.getString(p, "fill", null), 0xFF3A6EA5), parseColor(ModJson.getString(p, "edge", null), 0xFFFFFFFF),
+                    ModJson.getString(p, "line", null), parseColor(ModJson.getString(p, "lineColor", null), 0x80FFFFFF), Boolean.TRUE.equals(flag(p, "dashed")),
+                    net.notaglitch.solarsim.api.asset.VisualDef.shapes(list(p, "art"))));
+        }
+        Map<ModId, AtlasDef.Place> places = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : part(o, "places").entrySet()) {
+            if (!(e.getValue() instanceof List<?> l) || l.size() != 2) throw new IllegalArgumentException("A place is [x, y]: " + e.getKey());
+            places.put(ModId.parseWithDefaultNamespace(e.getKey(), defaultNamespace), new AtlasDef.Place(number(l.get(0), "x"), number(l.get(1), "y")));
+        }
+        return new AtlasDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace), ModJson.getString(o, "name", null),
+                ModJson.getString(o, "layout", null), parts, places);
     }
 
     private static List<GameModeDef.Condition> conditions(Map<String, Object> o, String key, String namespace) {
@@ -334,6 +412,21 @@ public final class RegistryJsonLoader {
                 ModJson.getString(o, "polity", ""), id(o, "species", VanillaIds.NAMESPACE), parseColor(ModJson.getString(o, "color", null), 0), id(o, "role", defaultNamespace),
                 new CivilizationDef.Start(number(b, "population", 0), number(b, "techAge", 1), number(b, "warships", 0), b.containsKey("attitude") ? (Double) number(b, "attitude", 0) : null),
                 new CivilizationDef.Spawn(number(s, "chance", 1), whole(s, "day", 0), whole(s, "minStars", 0), whole(s, "distance", 2), Boolean.TRUE.equals(flag(s, "only"))));
+    }
+
+    /** One people without space travel from {@code data/natives/*.json}. */
+    public static NativeDef parseNative(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "species", "age", "population", "attitude", "chance", "minStars");
+        Object age = o.get("age");
+        if (age instanceof String) {
+            int at = NativeDef.AGES.indexOf(age);
+            if (at < 0) throw new IllegalArgumentException("Unknown age " + age + " (expected one of " + NativeDef.AGES + ")");
+            age = (double) at;
+        } else if (age != null) age = number(o, "age", 0);
+        return new NativeDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace), ModJson.getString(o, "name", null),
+                id(o, "species", VanillaIds.NAMESPACE), (Double) age, number(o, "population", 0), o.containsKey("attitude") ? (Double) number(o, "attitude", 0) : null,
+                number(o, "chance", 1), whole(o, "minStars", 0));
     }
 
     /** One quest from {@code data/quests/*.json}. */
@@ -481,6 +574,17 @@ public final class RegistryJsonLoader {
             }
         }
         return out;
+    }
+
+    private static Map<ModifierKey, Double> legacy(Map<String, Object> o) {
+        for (String k : part(o, "legacy").keySet()) {
+            try {
+                ModifierKey.valueOf(k.trim().toUpperCase(java.util.Locale.ROOT));
+            } catch (IllegalArgumentException unknown) {
+                throw new IllegalArgumentException("Unknown modifier " + k + " in legacy (expected one of " + List.of(ModifierKey.values()) + ")");
+            }
+        }
+        return parseModifiers(part(o, "legacy"));
     }
 
     private static Map<ModifierKey, Double> parseModifiers(Map<String, Object> raw) {

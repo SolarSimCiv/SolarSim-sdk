@@ -296,6 +296,19 @@ public final class ModData {
         return add("civilizations", d.id(), d, o, RegistryJsonLoader::parseCivilization);
     }
 
+    public ModData nativePeople(NativeDef d) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        o.put("id", d.id());
+        o.put("name", d.name());
+        o.put("species", d.speciesId());
+        any(o, "age", d.age());
+        put(o, "population", d.population());
+        any(o, "attitude", d.attitude());
+        o.put("chance", d.chance());
+        put(o, "minStars", d.minStars());
+        return add("natives", d.id(), d, o, RegistryJsonLoader::parseNative);
+    }
+
     public ModData quest(QuestDef d) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("id", d.id());

@@ -236,6 +236,12 @@ public class ApiCoreTest {
         assertEquals(0.0, c.start().attitude(), 0);
         assertEquals(1, c.spawn().chance(), 0);
 
+        NativeDef n = RegistryJsonLoader.parseNative("{\"id\":\"shardfolk\",\"name\":\"Shardfolk\",\"species\":\"example:crystalline\",\"age\":\"iron\"}", "example");
+        assertEquals(3.0, n.age(), 0);
+        assertNull(n.attitude());
+        assertEquals(ModId.of("example:crystalline"), n.speciesId());
+        assertThrows(IllegalArgumentException.class, () -> RegistryJsonLoader.parseNative("{\"id\":\"a\",\"name\":\"A\",\"species\":\"aquatic\",\"age\":\"space\"}", "example"));
+
         QuestDef q = RegistryJsonLoader.parseQuest("""
                 {"id":"signal","stages":[{"goals":[{"type":"warships","amount":5}],"days":30},
                  {"id":"end","choices":[{"label":"Go","effects":[{"type":"modifier","key":"science_rate_mult","amount":2}]}]}]}

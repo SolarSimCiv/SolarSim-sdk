@@ -16,7 +16,7 @@ final class ScriptEvents {
 
     static final List<String> NAMES = List.of("started", "galaxy_created", "galaxy_loaded", "galaxy_saving", "day", "colony_founded", "colony_captured", "colony_lost",
             "research", "researched", "launch", "craft_arrived", "craft_destroyed", "battle", "war", "peace", "relations", "demand", "demand_answered",
-            "goal", "victory", "raid", "hazard", "build", "trade", "treaty", "mode_ended", "quest", "civilization");
+            "goal", "victory", "raid", "hazard", "build", "trade", "treaty", "mode_ended", "quest", "civilization", "native_met", "native_changed", "age_began");
 
     /** those that are asked first, and can be cancelled */
     static final List<String> ASKED = List.of("research", "launch", "battle", "war", "peace", "demand", "raid", "hazard", "build", "trade", "treaty");
@@ -66,6 +66,9 @@ final class ScriptEvents {
             case "mode_ended": on(bus, GameModeEndedEvent.class, name, to, (e, f) -> f.with("mode", e.gameModeId.toString()).with("won", e.won)); break;
             case "quest": on(bus, QuestChangedEvent.class, name, to, (e, f) -> f.with("quest", e.questId.toString()).with("stage", e.stage)); break;
             case "civilization": on(bus, CivilizationAppearedEvent.class, name, to, (e, f) -> f.with("rival", rival(e.rival))); break;
+            case "native_met": on(bus, NativesMetEvent.class, name, to, (e, f) -> f.with("people", people(e.people))); break;
+            case "native_changed": on(bus, NativesChangedEvent.class, name, to, (e, f) -> f.with("people", people(e.people))); break;
+            case "age_began": on(bus, AgeBeganEvent.class, name, to, (e, f) -> f.with("age", e.ageId.toString())); break;
             default: throw new ScriptException("There is no event " + name);
         }
     }

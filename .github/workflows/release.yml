@@ -82,10 +82,6 @@ jobs:
           (cd docs-site && node --test test/docs.test.mjs)
           (cd mods-platform && node --test test/*.test.mjs)
 
-      - name: Package AMP template drop-in files
-        run: |
-          zip -r "solarsim-amp-template-${{ steps.ver.outputs.version }}.zip" amp-template/
-
       - name: Publish Maven artifacts to GitHub Packages
         if: ${{ !inputs.release_assets_only }}
         env:
@@ -132,5 +128,4 @@ jobs:
             solarsim-api/build/libs/*.jar
             solarsim-sandbox/build/libs/*.jar
             solarsim-gradle-plugin/build/libs/*.jar
-            solarsim-amp-template-${{ steps.ver.outputs.version }}.zip
             solarsim-maven-${{ steps.ver.outputs.version }}.tar.gz

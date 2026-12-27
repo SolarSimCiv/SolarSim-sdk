@@ -8,8 +8,10 @@
  *   - Not a Glitch OAuth (/auth/nag/*) & scoped Bearer API tokens (/v1/tokens)
  */
 import { cleanGameVersion, compareGameVersions, newestGameVersion, parseGameVersion, runsOn } from "./game-versions.js";
+import { zipProblem } from "./zip-check.js";
 
 const MAX_UPLOAD_BYTES = 64 * 1024 * 1024; // 64 MB max .ssmod / .jar
+const MAX_SOURCE_BYTES = 32 * 1024 * 1024; // the optional source code of a release
 const SLUG_RE = /^[a-z][a-z0-9_.-]{1,47}$/;
 const VALID_SIDES = new Set(["universal", "server", "client"]);
 const VALID_PLATFORMS = new Set(["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]);
@@ -183,6 +185,7 @@ function formatModV1(row, latestVersion = null) {
     sourceUrl: row.source_url,
     downloads: Number(row.downloads || 0),
     featured: Boolean(row.featured),
+    official: Number(row.official) === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     latestVersion: latestVersion ? formatVersionV1(latestVersion, row.slug) : null,
@@ -213,6 +216,33 @@ function formatVersionV1(v, slug) {
     createdAt: v.created_at,
   };
 }
+
+/**
+ * The same, with the release's optional source code under a key of its own. Only for the lists people look at: the
+ * answers games install from (search and a mod's latestVersion) leave it out.
+ */
+async function formatReleases(env, versions, slug) {
+  const out = [];
+  for (const v of versions) out.push({ ...formatVersionV1(v, slug), sourceCode: formatSource(await sourceOf(env, v.id)) });
+  return out;
+}
+
+const sourceOf = (env, versionId) =>
+  env.DB.prepare("SELECT * FROM mod_version_files WHERE version_id = ? AND kind = 'source'").bind(versionId).first();
+
+function formatSource(f) {
+  return f ? { name: f.name, size: Number(f.file_size), sha256: f.sha256, url: `/v1/versions/${f.version_id}/source` } : null;
+}
+
+async function deleteExtraFiles(env, versionId) {
+  const files = await env.DB.prepare("SELECT r2_key FROM mod_version_files WHERE version_id = ?").bind(versionId).all();
+  for (const f of files.results || []) await env.MODS_BUCKET.delete(f.r2_key);
+  await env.DB.prepare("DELETE FROM mod_version_files WHERE version_id = ?").bind(versionId).run();
+}
+
+/** Tags are shown beside the "Official add-on" badge, so they can't say the same. */
+const claimsOfficial = (tags) => Array.isArray(tags) && tags.some((t) => /\bofficial\b/i.test(String(t)));
+const OFFICIAL_TAG = "Tags can't say a mod is official. Only the site's staff can mark official add-ons.";
 
 /** The game version players get by default. The pluto server reads it from the CDN. */
 function currentGameVersion(env) {
@@ -328,7 +358,7 @@ function normalizeNagProfile(u, fallback = {}) {
   return { id, sub: id, username, avatarUrl, isStaff, isOwner, staffTitle, staffColor };
 }
 
-async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun", { allowBearer = true, reportExpired = false } = {}) {
+async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun", { allowBearer = true, reportExpired = false, fresh = false } = {}) {
   if (allowBearer) {
     const auth = request.headers.get("Authorization") || "";
     if (auth.startsWith("Bearer ")) {
@@ -378,7 +408,7 @@ async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun",
     { id: s.user_id, username: s.username, avatarUrl: s.avatar_url || null }
   );
 
-  const refreshAfter = Number(env?.NAG_REFRESH_MS ?? 2 * 60 * 1000);
+  const refreshAfter = fresh ? 0 : Number(env?.NAG_REFRESH_MS ?? 2 * 60 * 1000);
   const { accountsInternalUrl, clientSecret } = nagUrls(env, baseUrl);
   if (clientSecret && (!s.profile_json || now - Number(s.refreshed_at) >= refreshAfter)) {
     try {
@@ -425,6 +455,7 @@ async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun",
           profile: nextProfile,
           scopes: ["publish", "delete"],
           authMethod: "session",
+          fresh: true, // Accounts just confirmed this profile
         };
       }
     } catch {
@@ -443,7 +474,7 @@ async function authenticate(request, env, baseUrl = "https://mods.solarsim.fun",
 }
 
 /** `gameVersion` picks each mod's release; with `onlyCompatible`, mods that have none for it are left out. */
-async function searchMods(env, { q, side, platform, category, gameVersion = null, onlyCompatible = false, sort, limit, offset }) {
+async function searchMods(env, { q, side, platform, category, gameVersion = null, onlyCompatible = false, official = null, sort, limit, offset }) {
   const conditions = ["m.status = 'published'"];
   const params = [];
   if (q) {
@@ -463,6 +494,7 @@ async function searchMods(env, { q, side, platform, category, gameVersion = null
     conditions.push("LOWER(m.categories_json) LIKE ?");
     params.push(`%"${category.toLowerCase()}"%`);
   }
+  if (official !== null) conditions.push(`m.official = ${official ? 1 : 0}`);
   const order =
     sort === "updated" ? "m.updated_at DESC"
     : sort === "newest" ? "m.created_at DESC"
@@ -657,7 +689,7 @@ export default {
           const vList = vers.results || [];
           mods.push({
             ...formatModV1(m, vList[0] || null),
-            versions: vList.map((v) => formatVersionV1(v, m.slug)),
+            versions: await formatReleases(env, vList, m.slug),
           });
         }
         return json({ mods }, 200, { "Cache-Control": "no-store" });
@@ -672,8 +704,9 @@ export default {
         const sort = (url.searchParams.get("sort") || "downloads").trim().toLowerCase();
         const limit = Math.max(1, Math.min(50, Number(url.searchParams.get("limit") || 20)));
         const offset = Math.max(0, Number(url.searchParams.get("offset") || 0));
+        const official = { 1: true, true: true, 0: false, false: false }[url.searchParams.get("official")] ?? null;
         const game = requestedGameVersion(request, url, env);
-        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, gameVersion: game.version, onlyCompatible: game.explicit, sort, limit, offset });
+        const { total, items, latestMap } = await searchMods(env, { q, side, platform, category, gameVersion: game.version, onlyCompatible: game.explicit, official, sort, limit, offset });
         return json({
           hits: items.map((m) => formatModV1(m, latestMap.get(m.id) || null)),
           total,
@@ -866,6 +899,23 @@ export default {
         }
         return err("Method not allowed",405);
       }
+      // --- "Official add-on" label: only staff, signed in on the site. API tokens don't count, not even a staff member's. ---
+      const officialMatch = path.match(/^\/v1\/mods\/([^/]+)\/official$/);
+      if (officialMatch && request.method === "PATCH") {
+        const user = await authenticate(request, env, baseUrl, { allowBearer: false, fresh: true });
+        if (!user) return err("Sign in on the site to change this", 401);
+        if (!user.fresh) return err("Your staff role couldn't be confirmed right now. Try again later.", 503);
+        if (user.profile.isStaff !== true) return err("Forbidden: only staff can change the official label", 403);
+        const body = await request.json().catch(() => null);
+        if (typeof body?.official !== "boolean") return err("official must be true or false");
+        const key = decodeURIComponent(officialMatch[1]);
+        const row = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!row) return err("Mod not found", 404);
+        await env.DB.prepare("UPDATE mods SET official = ? WHERE id = ?").bind(body.official ? 1 : 0, row.id).run();
+        console.log(`[official] ${row.slug} set to ${body.official} by user ${user.userId}`);
+        return json({ slug: row.slug, official: body.official }, 200, { "Cache-Control": "no-store" });
+      }
+
       // --- Native v1 Project Detail / Delete ---
       const modMatch = path.match(/^\/v1\/mods\/([^/]+)$/);
       if (modMatch) {
@@ -885,6 +935,7 @@ export default {
           if (row.author_id !== user.userId) return err("Forbidden: only the mod author can edit this project", 403);
           const body = await request.json().catch(() => null);
           if (!body || typeof body !== "object" || Array.isArray(body)) return err("Invalid JSON body");
+          if (claimsOfficial(body.categories) || claimsOfficial(body.projectMeta?.featuredTags)) return err(OFFICIAL_TAG);
           const name = String(body.name ?? row.name).trim();
           if (!name || name.length > 80) return err("Mod name must be 1-80 characters");
           const summary = String(body.summary ?? row.summary ?? "").slice(0, 240);
@@ -926,8 +977,9 @@ export default {
           const galleryRows=await env.DB.prepare("SELECT r2_key FROM mod_gallery WHERE mod_id = ?").bind(row.id).all();
           for(const img of galleryRows.results||[])await env.MODS_BUCKET.delete(img.r2_key);
           await env.DB.prepare("DELETE FROM mod_gallery WHERE mod_id = ?").bind(row.id).run();
-          const vers = await env.DB.prepare("SELECT r2_key FROM mod_versions WHERE mod_id = ?").bind(row.id).all();
+          const vers = await env.DB.prepare("SELECT id, r2_key FROM mod_versions WHERE mod_id = ?").bind(row.id).all();
           for (const v of vers.results || []) {
+            await deleteExtraFiles(env, v.id);
             await env.MODS_BUCKET.delete(v.r2_key);
           }
           await env.DB.prepare("DELETE FROM mod_versions WHERE mod_id = ?").bind(row.id).run();
@@ -952,6 +1004,7 @@ export default {
         if (!platforms) return err("platforms entries must be android, desktop, or server");
         const existing = await env.DB.prepare("SELECT id FROM mods WHERE slug = ?").bind(slug).first();
         if (existing) return err("A mod with that slug already exists", 409);
+        if (claimsOfficial(body.categories)) return err(OFFICIAL_TAG);
         const now = Date.now();
         const id = crypto.randomUUID();
         const categories = Array.isArray(body.categories) ? body.categories.map(String).slice(0, 6) : [];
@@ -983,7 +1036,7 @@ export default {
         if (request.method === "GET") {
           const game = requestedGameVersion(request, url, env); // every release, unless a game version is named
           const vers = await listVersions(env, mod.id, game.explicit ? game.version : null);
-          return json({ versions: vers.map((v) => formatVersionV1(v, mod.slug)) });
+          return json({ versions: await formatReleases(env, vers, mod.slug) });
         }
         if (request.method === "POST") {
           const user = await authenticate(request, env, baseUrl);
@@ -1065,6 +1118,60 @@ export default {
         }
       }
 
+      // --- Source code of a release: optional, for people to read. The mod's author adds, replaces or removes it. ---
+      const sourceMatch = path.match(/^\/v1\/mods\/([^/]+)\/versions\/([^/]+)\/source$/);
+      if (sourceMatch && ["POST", "DELETE"].includes(request.method)) {
+        const user = await authenticate(request, env, baseUrl);
+        if (!user) return err("Authentication required", 401);
+        const key = decodeURIComponent(sourceMatch[1]);
+        const mod = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!mod) return err("Mod not found", 404);
+        if (mod.author_id !== user.userId) return err("Forbidden: only the mod author can change the source code", 403);
+        const v = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ? AND mod_id = ?").bind(decodeURIComponent(sourceMatch[2]), mod.id).first();
+        if (!v) return err("Version not found", 404);
+        if (request.method === "DELETE") {
+          await deleteExtraFiles(env, v.id);
+          return json({ ok: true });
+        }
+        const tooBig = `Source code exceeds ${MAX_SOURCE_BYTES / 1048576} MB`;
+        if (Number(request.headers.get("Content-Length") || 0) > MAX_SOURCE_BYTES) return err(tooBig, 413);
+        const bytes = new Uint8Array(await request.arrayBuffer());
+        if (bytes.byteLength > MAX_SOURCE_BYTES) return err(tooBig, 413);
+        const problem = zipProblem(bytes);
+        if (problem) return err("The source code must be a normal ZIP file: " + problem, 422);
+        const old = await sourceOf(env, v.id);
+        const id = crypto.randomUUID(), r2Key = `mod-sources/${mod.id}/${id}.zip`;
+        await env.MODS_BUCKET.put(r2Key, bytes, { httpMetadata: { contentType: "application/zip" } });
+        try {
+          await env.DB.prepare(
+            `INSERT INTO mod_version_files (id, version_id, kind, name, r2_key, file_size, sha256, created_at) VALUES (?, ?, 'source', ?, ?, ?, ?, ?)
+             ON CONFLICT(version_id, kind) DO UPDATE SET id = excluded.id, name = excluded.name, r2_key = excluded.r2_key, file_size = excluded.file_size, sha256 = excluded.sha256, created_at = excluded.created_at`
+          ).bind(id, v.id, `${mod.slug}-${v.version}-source.zip`, r2Key, bytes.byteLength, await shaHex("SHA-256", bytes), Date.now()).run();
+        } catch (e) {
+          await env.MODS_BUCKET.delete(r2Key);
+          throw e;
+        }
+        if (old) await env.MODS_BUCKET.delete(old.r2_key);
+        return json({ versionId: v.id, sourceCode: formatSource(await sourceOf(env, v.id)) }, 201);
+      }
+
+      // Not counted as a mod download.
+      const sourceGet = path.match(/^\/v1\/versions\/([^/]+)\/source$/);
+      if (sourceGet && request.method === "GET") {
+        const f = await sourceOf(env, decodeURIComponent(sourceGet[1]));
+        const obj = f && await env.MODS_BUCKET.get(f.r2_key);
+        if (!obj) return err("This release has no source code file", 404);
+        return new Response(obj.body, {
+          headers: {
+            ...BASE_HEADERS,
+            "Content-Type": "application/zip",
+            "Content-Disposition": `attachment; filename="${f.name}"`,
+            "Content-Length": String(f.file_size),
+            "Cache-Control": "no-cache",
+          },
+        });
+      }
+
       // --- Delete single version ---
       const delVerMatch = path.match(/^\/v1\/mods\/([^/]+)\/versions\/([^/]+)$/);
       if (delVerMatch && ["DELETE","PATCH"].includes(request.method)) {
@@ -1085,6 +1192,7 @@ export default {
           const saved = await env.DB.prepare("SELECT * FROM mod_versions WHERE id = ?").bind(v.id).first();
           return json(formatVersionV1(saved,mod.slug));
         }
+        await deleteExtraFiles(env, v.id);
         await env.MODS_BUCKET.delete(v.r2_key);
         await env.DB.prepare("DELETE FROM mod_versions WHERE id = ?").bind(v.id).run();
         return json({ ok: true, deletedVersionId: v.id });

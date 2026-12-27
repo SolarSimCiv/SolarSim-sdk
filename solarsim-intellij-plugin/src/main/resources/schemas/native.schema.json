@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Native People (data/natives/*.json)",
+  "description": "A people without space travel that new galaxies may have",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "species"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "name, or modid:name"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 30,
+      "minLength": 1,
+      "description": "As in \"the Velari\""
+    },
+    "species": {
+      "type": "string",
+      "description": "One of the game's species, or modid:name. They live on a world that suits it"
+    },
+    "age": {
+      "description": "Left out: any age",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "stone",
+            "copper",
+            "bronze",
+            "iron",
+            "ancient",
+            "medieval",
+            "early_modern",
+            "modern"
+          ]
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 7.99
+        }
+      ]
+    },
+    "population": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Millions; 0 for as many as their age can feed"
+    },
+    "attitude": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100,
+      "description": "What they think of the player"
+    },
+    "chance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "minStars": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    }
+  },
+  "additionalProperties": false
+}

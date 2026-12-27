@@ -1997,7 +1997,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     }
 }</code></pre>
 <h3>Web Server Panel &amp; CubeCoders AMP Template</h3>
-<p>Open <strong><a href="https://solarsim.fun/server-panel">solarsim.fun/server-panel</a> &rarr; Mods</strong> to search server-compatible mods, install/remove verified archives, and reload live. Drop-in files for CubeCoders AMP 2.8.0.4 live in <code>SolarSim-sdk/amp-template/</code>.</p>`,
+<p>Open <strong><a href="https://solarsim.fun/server-panel">solarsim.fun/server-panel</a> &rarr; Mods</strong> to search server-compatible mods, install/remove verified archives, and reload live. On CubeCoders AMP, the SolarSim Civ template has the same options under <strong>Configuration &rarr; Mods</strong>, and the console takes <code>mods install</code>, <code>mods remove</code> and <code>mods sync</code>.</p>`,
   },
   {
     id: "console-idevice-modding",
@@ -2093,5 +2093,42 @@ mods override revoke &lt;category|target&gt;</code></pre>
     }
   ]
 }</code></pre>`,
+  },
+  {
+    id: "native-peoples-and-planet-map",
+    group: "Next snapshot",
+    title: "Native Peoples & Planet Map",
+    summary: "Experimental pre-space peoples (data/natives/*.json) and mod-opened flat wrap-around planet maps with exact placement.",
+    body: `
+<p><strong>Native peoples</strong> (Experimental, enabled by default via <code>galaxy.native_peoples: true</code> in <code>settings.yml</code>) place pre-space peoples on suitable worlds in new galaxies, including worlds suited to modded species. Players can study, trade with, ally with or subjugate them alongside existing treaties.</p>
+<ul>
+  <li>Define custom native peoples in <code>data/natives/*.json</code>.</li>
+  <li>Events: <code>native_met</code> and <code>native_changed</code>.</li>
+  <li>Game modes can turn them off with <code>rules.off: ["natives"]</code> or configure <code>setup.natives</code>.</li>
+  <li>Server keys: <code>galaxy.native_peoples</code>, <code>galaxy.scenario</code>, and <code>galaxy.worldgen</code>.</li>
+</ul>
+<h3>Planet Map Backend</h3>
+<p>The flat wrap-around planet map is built into the game and opened by mods (no button appears without a mod). Placed structures save their longitude/latitude and zone and appear at the same coordinates on both the flat map and the spinning planet in space.</p>
+<ul>
+  <li>Add a <code>map</code> block to <code>data/buildings/*.json</code> with <code>settlement</code>, <code>ground</code> (<code>home</code>, <code>land</code>, <code>sea</code>, <code>rock</code>, <code>coast</code>), <code>shape</code>, <code>age</code>, <code>lastAge</code>, <code>needs</code>, <code>group</code>, <code>limit</code>, <code>workers</code>, <code>spacing</code>, <code>size</code>, <code>home</code> and <code>legacy</code>.</li>
+  <li>Open from UI or scripts with <code>ui.map(body)</code>.</li>
+</ul>`,
+  },
+  {
+    id: "ages-atlas-and-official-addons",
+    group: "Next snapshot",
+    title: "Historical Ages, Custom Atlases & Official Add-ons",
+    summary: "Pre-space ages (data/ages/, data/choices/), custom technology tree atlases (data/atlas/), startsAt locking and sourceZip.",
+    body: `
+<p>Mods can define pre-space historical ages before the Planetary Age. While active, the space simulation waits at day 0 and a deterministic homeland clock runs settlements, food, materials, wealth, knowledge, stability, health, plagues, revolutions and rival countries.</p>
+<ul>
+  <li><code>data/ages/*.json</code>: name, calendar range, target minutes, sky/accent colors and goals.</li>
+  <li><code>data/choices/*.json</code>: government, belief or similar groups with optional <code>lastAge</code>, <code>requires</code>, <code>home</code> stats and <code>legacy</code> modifiers (capped to ±10% each when entering space).</li>
+  <li><code>data/gamemodes/*.json</code> <code>home</code> block: ordered <code>ages</code>, starting people/food/materials, rival country settings and species-specific <code>words</code>.</li>
+  <li><code>mod.json</code> <code>startsAt</code>: locks a mod until the specified age (defaults to its earliest technology's age, or the Planetary Age).</li>
+  <li><code>data/atlas/*.json</code>: custom technology tree layouts (<code>timeline</code>, <code>rings</code>, <code>tree</code>, <code>custom</code>), procedural backgrounds, node shapes and connector lines.</li>
+</ul>
+<h3>Official Add-ons &amp; Optional Source Zips</h3>
+<p>Official add-ons (such as Antimatter Frontier and Dawn of Ages) remain normal <code>.ssmod</code> files on the catalog. The <code>official</code> badge is controlled exclusively by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
   },
 ];

@@ -75,6 +75,7 @@ final class ScriptScreens extends ScriptObject {
                     (float) size(a.num(2)), (float) size(a.num(3)))); return null;
             case "hide": a.count(1, 1); ui.unregisterHudWidget(ModId.of(mod + ":" + hook(displays, a.text(0), "display").name)); return null;
             case "replace": a.count(2, 2); ui.replaceScreen(one(GameScreen.class, a.text(0), "screen"), screen(a.text(1))); return null;
+            case "planetMap": a.count(0, 1); return ui.openPlanetMap(a.count() == 0 ? null : a.text(0)); // the world's name; the homeworld without one
             case "restore": a.count(1, 1); ui.restoreScreen(one(GameScreen.class, a.text(0), "screen")); return null;
             case "goTo": a.count(1, 1); return ui.openGameScreen(one(GameScreen.class, a.text(0), "screen"));
             case "hideItem": a.count(1, 1); ui.hideMenuItem(one(GameMenuItem.class, a.text(0), "menu item")); return null;

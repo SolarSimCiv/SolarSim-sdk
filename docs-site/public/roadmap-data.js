@@ -29,7 +29,15 @@ export const snapshot = {
 export const next = {
   game: "the next snapshot",
   docs: "/#snapshot",
-  highlights: []
+  highlights: [
+    "Native peoples (Experimental): planets in new galaxies can host pre-space peoples of any species (including modded ones) to study, trade with, ally with or subjugate, across co-op, Versus and dedicated servers (galaxy.native_peoples).",
+    "Planet map backend: flat wrap-around maps generated from each planet's surface with exact lon/lat placement matching the turning planet in space, species-based land/sea rules and regions, opened by mods.",
+    "Historical ages, homeland clock and mod locking: eight built-in ages before space travel (Stone to Modern) with homeland simulation, choices, plagues, revolutions and rival countries. Other mods lock until their age (startsAt).",
+    "Custom technology tree atlases (data/atlas/): timeline, rings, tree and custom layouts with procedural backgrounds, shapes and lines.",
+    "Official add-ons and optional source zips: server-only official badge in the catalog and games, plus optional release source zips kept out of game downloads.",
+    "Dawn of Ages official add-on: plays through all eight historical ages with 92 technologies, 92 procedural vector icons, 63 buildings and wonders, 19 choices, 37 events and 9 quests.",
+    "Server panel and AMP template migration: galaxy.native_peoples, galaxy.scenario and galaxy.worldgen controls, tested locally."
+  ]
 };
 export const milestones = [
   { id: "foundation", title: "SDK foundation", short: "Foundation", tasks: [

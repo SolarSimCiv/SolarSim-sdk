@@ -380,4 +380,34 @@ public final class SimulationEvents {
             this.rival = rival;
         }
     }
+
+    /** The empire has found a people without space travel. */
+    public static final class NativesMetEvent extends Event {
+        public final EmpireHandle empire;
+        public final net.notaglitch.solarsim.api.sim.NativeHandle people;
+        public NativesMetEvent(EmpireHandle empire, net.notaglitch.solarsim.api.sim.NativeHandle people) {
+            this.empire = empire;
+            this.people = people;
+        }
+    }
+
+    /** A people without space travel has entered a new age, or is something else to the empire than before. */
+    public static final class NativesChangedEvent extends Event {
+        public final EmpireHandle empire;
+        public final net.notaglitch.solarsim.api.sim.NativeHandle people;
+        public NativesChangedEvent(EmpireHandle empire, net.notaglitch.solarsim.api.sim.NativeHandle people) {
+            this.empire = empire;
+            this.people = people;
+        }
+    }
+
+    /** An age before space travel has begun, or {@code solarsim:planetary} once they are over. */
+    public static final class AgeBeganEvent extends Event {
+        public final EmpireHandle empire;
+        public final ModId ageId;
+        public AgeBeganEvent(EmpireHandle empire, ModId ageId) {
+            this.empire = empire;
+            this.ageId = ageId;
+        }
+    }
 }

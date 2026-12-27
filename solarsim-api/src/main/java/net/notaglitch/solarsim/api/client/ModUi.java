@@ -49,6 +49,12 @@ public interface ModUi {
     /** Goes to one of the game's screens. False if it can't be reached from here: nothing takes the player out of a game */
     default boolean openGameScreen(GameScreen screen) { throw unsupported(); }
 
+    /**
+     * Opens the map of a world, where buildings that have a {@code map} are put at exact places. Null for the homeworld.
+     * False if there is no such world in the system the player is in, or it has no ground.
+     */
+    default boolean openPlanetMap(String body) { throw new UnsupportedOperationException("Needs a newer game"); }
+
     default void showDialog(ModDialog dialog) { throw unsupported(); }
 
     /** Closes this mod's dialog with this id, or takes it out of the queue, without onDismiss */

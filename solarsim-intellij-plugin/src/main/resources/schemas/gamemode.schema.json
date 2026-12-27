@@ -71,6 +71,10 @@
         "worldgen": {
           "type": "string",
           "description": "A data/worldgen definition that makes the galaxy"
+        },
+        "natives": {
+          "type": "boolean",
+          "description": "Native peoples on other worlds (Experimental)"
         }
       },
       "additionalProperties": false
@@ -178,7 +182,8 @@
               "pirates",
               "hazards",
               "market",
-              "ascension"
+              "ascension",
+              "natives"
             ]
           },
           "description": "Parts of the game that don't happen"
@@ -232,7 +237,15 @@
               "explored",
               "at_war",
               "at_peace",
-              "quest"
+              "quest",
+              "people",
+              "regions",
+              "building",
+              "age",
+              "choice",
+              "stability",
+              "health",
+              "country_war"
             ]
           },
           "amount": {
@@ -249,6 +262,26 @@
         "additionalProperties": false
       },
       "maxItems": 16
+    },
+    "home": {
+      "type": "object",
+      "description": "Pre-space homeland configuration for ages before the Planetary Age",
+      "properties": {
+        "ages": { "type": "array", "items": { "type": "string" } },
+        "people": { "type": "number", "minimum": 1 },
+        "food": { "type": "number", "minimum": 0 },
+        "materials": { "type": "number", "minimum": 0 },
+        "countries": {
+          "type": "object",
+          "properties": {
+            "from": { "type": "string" },
+            "least": { "type": "integer", "minimum": 0 },
+            "most": { "type": "integer", "minimum": 0 },
+            "names": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "words": { "type": "object" }
+      }
     },
     "defeat": {
       "type": "array",
@@ -276,7 +309,15 @@
               "explored",
               "at_war",
               "at_peace",
-              "quest"
+              "quest",
+              "people",
+              "regions",
+              "building",
+              "age",
+              "choice",
+              "stability",
+              "health",
+              "country_war"
             ]
           },
           "amount": {

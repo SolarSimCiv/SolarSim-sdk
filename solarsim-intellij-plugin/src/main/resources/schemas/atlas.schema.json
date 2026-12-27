@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Technology Atlas (data/atlas/*.json)",
+  "type": "object",
+  "required": ["id", "layout", "parts"],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "layout": { "type": "string", "enum": ["galaxy", "timeline", "rings", "tree", "custom"] },
+    "places": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "age": { "type": "string" },
+          "techs": { "type": "array", "items": { "type": "string" } },
+          "top": { "type": "string" },
+          "bottom": { "type": "string" },
+          "pattern": { "type": "string", "enum": ["cave", "clay", "bronze", "grid", "papyrus", "manuscript", "engraving", "blueprint", "stars", "waves"] },
+          "ink": { "type": "string" },
+          "shape": { "type": "string", "enum": ["circle", "tablet", "shield", "hexagon", "arch", "square", "gear", "diamond"] },
+          "fill": { "type": "string" },
+          "edge": { "type": "string" },
+          "line": { "type": "string", "enum": ["curved", "straight", "stepped"] },
+          "lineColor": { "type": "string" },
+          "dashed": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -130,7 +130,8 @@ public record VisualDef(
         return new VisualDef(kind, target, List.copyOf(layers), file, intro, outro, num(o, "volume", 1, 0, 1), particles, shapes);
     }
 
-    private static List<IconShape> shapes(List<?> all) {
+    /** Shapes as an icon has them in {@code data/visuals/*.json}. */
+    public static List<IconShape> shapes(List<?> all) {
         if (all.size() > MAX_ICON_SHAPES) throw new IllegalArgumentException("an icon has up to " + MAX_ICON_SHAPES + " shapes");
         List<IconShape> out = new ArrayList<>();
         int points = 0;

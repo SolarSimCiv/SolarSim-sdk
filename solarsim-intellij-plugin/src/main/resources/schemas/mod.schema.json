@@ -9,6 +9,7 @@
     "version": { "type": "string", "minLength": 1 },
     "apiVersion": { "type": "string", "default": "0.1.0" },
     "minGameVersion": { "type": "string", "default": "0.8.8c8.6", "description": "Minimum SolarSim Civ version required (proto 78+)" },
+    "startsAt": { "type": "string", "description": "Optional age id where this mod unlocks (e.g. solarsim:planetary, solarsim:interstellar)" },
     "side": { "type": "string", "enum": ["universal", "server", "client"] },
     "platforms": {
       "type": "array",

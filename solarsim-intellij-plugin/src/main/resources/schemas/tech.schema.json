@@ -8,6 +8,8 @@
     "name": { "type": "string" },
     "description": { "type": "string" },
     "era": { "type": "integer", "minimum": 0 },
+    "age": { "type": "string", "description": "Optional age id for pre-space or age-locked technologies" },
+    "home": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Homeland stat bonuses applied before space travel" },
     "scienceCost": { "type": "number", "minimum": 1 },
     "prerequisites": { "type": "array", "items": { "type": "string" } },
     "unlocksCraft": { "type": "array", "items": { "type": "string" } },

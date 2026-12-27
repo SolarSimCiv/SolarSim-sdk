@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim Homeland Choice (data/choices/*.json)",
+  "type": "object",
+  "required": ["id", "group", "name"],
+  "properties": {
+    "id": { "type": "string" },
+    "group": { "type": "string", "description": "Choice group such as government or belief" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "age": { "type": "string" },
+    "lastAge": { "type": "string" },
+    "requires": { "type": "string", "description": "Required technology id" },
+    "home": { "type": "object", "additionalProperties": { "type": "number" } },
+    "legacy": {
+      "type": "object",
+      "description": "ModifierKey multipliers carried into the space ages (capped at 0.9..1.1)",
+      "additionalProperties": { "type": "number", "minimum": 0.9, "maximum": 1.1 }
+    }
+  }
+}

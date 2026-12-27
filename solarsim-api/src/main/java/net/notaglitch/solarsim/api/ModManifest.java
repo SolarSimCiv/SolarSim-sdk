@@ -32,6 +32,7 @@ public final class ModManifest {
     private final List<String> requestedCapabilities;
     private final List<ModPlatform> platforms;
     private final String minGameVersion;
+    private final String startsAt;
 
     public ModManifest(
             String id,
@@ -72,6 +73,30 @@ public final class ModManifest {
             List<ModPlatform> platforms,
             String minGameVersion
     ) {
+        this(id, name, version, apiVersion, side, description, authors, entrypoint, clientEntrypoint, serverEntrypoint, allowedPackages,
+                dependencies, downloadUrl, requestedCapabilities, platforms, minGameVersion, null);
+    }
+
+    /** @param startsAt see {@link #startsAt()} */
+    public ModManifest(
+            String id,
+            String name,
+            String version,
+            String apiVersion,
+            ModSide side,
+            String description,
+            List<String> authors,
+            String entrypoint,
+            String clientEntrypoint,
+            String serverEntrypoint,
+            List<String> allowedPackages,
+            List<ModDependency> dependencies,
+            String downloadUrl,
+            List<String> requestedCapabilities,
+            List<ModPlatform> platforms,
+            String minGameVersion,
+            String startsAt
+    ) {
         if (id == null || !ModId.isValidNamespace(id)) {
             throw new IllegalArgumentException("Invalid mod id in mod.json: '" + id + "'");
         }
@@ -102,6 +127,10 @@ public final class ModManifest {
         }
         this.minGameVersion = (minGameVersion == null || minGameVersion.isBlank())
                 ? LEGACY_MIN_GAME_VERSION : minGameVersion.trim();
+        this.startsAt = blankToNull(startsAt);
+        if (this.startsAt != null && !SPACE_AGES.contains(this.startsAt) && !ModId.isValid(this.startsAt)) {
+            throw new IllegalArgumentException("mod.json 'startsAt' is one of " + SPACE_AGES + " or the id of an age: " + startsAt);
+        }
     }
 
     public static ModManifest fromJson(String json) {
@@ -146,7 +175,8 @@ public final class ModManifest {
             }
         }
         return new ModManifest(id, name, version, apiVersion, side, desc, authors,
-                entry, clientEntry, serverEntry, packages, deps, downloadUrl, caps, platforms, minGameVersion);
+                entry, clientEntry, serverEntry, packages, deps, downloadUrl, caps, platforms, minGameVersion,
+                ModJson.getString(obj, "startsAt", null));
     }
 
     public String toJson() {
@@ -156,6 +186,7 @@ public final class ModManifest {
         obj.put("version", version);
         obj.put("apiVersion", apiVersion);
         obj.put("minGameVersion", minGameVersion);
+        if (startsAt != null) obj.put("startsAt", startsAt);
         obj.put("side", side.name().toLowerCase());
         List<String> platformIds = new ArrayList<>(platforms.size());
         for (ModPlatform p : platforms) platformIds.add(p.id());
@@ -198,6 +229,15 @@ public final class ModManifest {
     public List<String> requestedCapabilities() { return requestedCapabilities; }
     public List<ModPlatform> platforms() { return platforms; }
     public String minGameVersion() { return minGameVersion; }
+
+    /** what {@link #startsAt()} can be for the ages of the usual game */
+    public static final List<String> SPACE_AGES = List.of("planetary", "orbital", "interplanetary", "interstellar", "ascendant");
+
+    /**
+     * In a galaxy that began before space travel, the age in which everything of this mod opens: one of {@link #SPACE_AGES} or
+     * the id of an {@link net.notaglitch.solarsim.api.registry.AgeDef}. Null for the first age its technologies ask for.
+     */
+    public String startsAt() { return startsAt; }
     public boolean supportsPlatform(ModPlatform platform) { return platform != null && platforms.contains(platform); }
     public boolean supportsAndroid() { return platforms.contains(ModPlatform.ANDROID); }
     public boolean supportsDesktop() { return platforms.contains(ModPlatform.DESKTOP); }

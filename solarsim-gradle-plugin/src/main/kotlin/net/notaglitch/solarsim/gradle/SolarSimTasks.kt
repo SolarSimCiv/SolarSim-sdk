@@ -152,7 +152,8 @@ private val DATA: Map<String, (String, String) -> Any> = mapOf(
     "resources" to RegistryJsonLoader::parseResource, "techs" to RegistryJsonLoader::parseTech, "craft" to RegistryJsonLoader::parseCraft,
     "species" to RegistryJsonLoader::parseSpecies, "events" to RegistryJsonLoader::parseRandomEvent, "lore" to RegistryJsonLoader::parseLore,
     "gamemodes" to RegistryJsonLoader::parseGameMode, "worldgen" to RegistryJsonLoader::parseWorldGen, "roles" to RegistryJsonLoader::parseRole,
-    "civilizations" to RegistryJsonLoader::parseCivilization, "quests" to RegistryJsonLoader::parseQuest,
+    "civilizations" to RegistryJsonLoader::parseCivilization, "natives" to RegistryJsonLoader::parseNative, "quests" to RegistryJsonLoader::parseQuest,
+    "ages" to RegistryJsonLoader::parseAge, "choices" to RegistryJsonLoader::parseChoice, "atlas" to RegistryJsonLoader::parseAtlas,
     "research" to RegistryJsonLoader::parseResearchGalaxy)
 
 @DisableCachingByDefault(because = "Static sandbox verification must always inspect current compiled classes")

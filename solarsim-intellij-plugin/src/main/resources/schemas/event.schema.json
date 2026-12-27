@@ -75,7 +75,15 @@
                     "quest",
                     "event",
                     "reveal",
-                    "message"
+                    "message",
+                    "people",
+                    "stability",
+                    "health",
+                    "plague",
+                    "revolution",
+                    "country_war",
+                    "country_attitude",
+                    "choose"
                   ]
                 },
                 "target": {
@@ -169,7 +177,15 @@
                   "explored",
                   "at_war",
                   "at_peace",
-                  "quest"
+                  "quest",
+                  "people",
+                  "regions",
+                  "building",
+                  "age",
+                  "choice",
+                  "stability",
+                  "health",
+                  "country_war"
                 ]
               },
               "amount": {

@@ -18,12 +18,18 @@ import java.util.Set;
  * @param defeat  any one of these ends the game; none means it can't be lost
  */
 public record GameModeDef(ModId id, String name, String description, Setup setup, Start start, Rules rules,
-                          List<Condition> victory, List<Condition> defeat) {
+                          List<Condition> victory, List<Condition> defeat, Home home) {
+    public GameModeDef(ModId id, String name, String description, Setup setup, Start start, Rules rules, List<Condition> victory, List<Condition> defeat) {
+        this(id, name, description, setup, start, rules, victory, defeat, null);
+    }
     /** what {@link Rules#off} can turn off */
-    public static final Set<String> SWITCHES = Set.of("war", "demands", "pirates", "hazards", "market", "ascension");
+    public static final Set<String> SWITCHES = Set.of("war", "demands", "pirates", "hazards", "market", "ascension", "natives");
     /** those that need a target: {@code resource}, {@code tech} and {@code quest} */
     public static final Set<String> CONDITIONS = Set.of("day", "population", "systems", "worlds", "warships", "resource", "tech",
-            "ascension", "rivals_gone", "home_lost", "bankrupt", "met", "explored", "at_war", "at_peace", "quest");
+            "ascension", "rivals_gone", "home_lost", "bankrupt", "met", "explored", "at_war", "at_peace", "quest",
+            "people", "regions", "building", "age", "choice", "stability", "health", "country_war");
+    /** those that need a target */
+    private static final Set<String> TARGETS = Set.of("resource", "tech", "quest", "building", "age", "choice");
 
     public GameModeDef {
         if (id == null) throw new IllegalArgumentException("A game mode needs an id");
@@ -41,6 +47,46 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
 
     private static void range(Number n, double min, double max, String what) {
         if (n != null && !(n.doubleValue() >= min && n.doubleValue() <= max)) throw new IllegalArgumentException(what + " must be " + min + " to " + max);
+    }
+
+    /**
+     * A start before space travel: the game begins on the map of the homeworld and goes through these ages. After the last
+     * one, day 0 of the usual game begins. One player only.
+     *
+     * @param ages      {@link AgeDef}s, in order
+     * @param people    how many there are at first. A unit is a family in the first age and a city district in the last
+     * @param food      in store at first
+     * @param materials likewise
+     * @param countries the age in which other countries appear, or null for none
+     * @param least     how many countries, at least
+     * @param most      and at most, up to 12
+     * @param names     what they are called, in any order
+     * @param words     other names for technologies, buildings and choices, by who the people are: a species, or
+     *                  {@code ocean}, {@code land} or {@code rock} for all others that live there. {@code stage1} to
+     *                  {@code stage5} are what a settlement is called as it grows
+     */
+    public record Home(List<ModId> ages, double people, double food, double materials, ModId countries, int least, int most, List<String> names,
+                       Map<String, Map<String, String>> words) {
+        public Home {
+            ages = ages == null ? List.of() : List.copyOf(ages);
+            if (ages.isEmpty() || ages.size() > 24) throw new IllegalArgumentException("A start before space travel has 1 to 24 ages");
+            range(people, 1, 100, "people");
+            range(food, 0, 1e6, "food");
+            range(materials, 0, 1e6, "materials");
+            range(least, 0, 12, "least");
+            range(most, least, 12, "most");
+            names = names == null ? List.of() : List.copyOf(names);
+            if (names.size() > 200) throw new IllegalArgumentException("At most 200 names");
+            for (String n : names) WorldGenDef.label(n);
+            Map<String, Map<String, String>> all = new java.util.LinkedHashMap<>();
+            if (words != null) for (Map.Entry<String, Map<String, String>> e : words.entrySet()) {
+                if (!Set.of("ocean", "land", "rock").contains(e.getKey()) && !e.getKey().contains(":")) throw new IllegalArgumentException("words are by species id, ocean, land or rock, not " + e.getKey());
+                if (e.getValue().size() > 500) throw new IllegalArgumentException("At most 500 words for " + e.getKey());
+                for (String n : e.getValue().values()) WorldGenDef.label(n);
+                all.put(e.getKey(), Map.copyOf(e.getValue()));
+            }
+            words = Map.copyOf(all);
+        }
     }
 
     /**
@@ -134,12 +180,16 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
      * {@code tech} has a technology as its target and {@code resource} a resource. {@code met} counts the civilizations met,
      * {@code explored} the systems visited; {@code at_war} and {@code at_peace} take no amount, and {@code quest} needs a quest
      * that ended well as its target.
+     *
+     * <p>Before space travel: {@code people} counts the units of {@link Home}, {@code regions} those held, {@code building}
+     * how many there are of its target (at least one), {@code stability} and {@code health} are 0 to 100, {@code choice} is
+     * what was chosen, {@code country_war} a war with another country, and {@code age} the age it is now.
      */
     public record Condition(String type, double amount, ModId target) {
         public Condition {
             if (type == null || !CONDITIONS.contains(type)) throw new IllegalArgumentException("Unknown condition " + type + " (expected one of " + CONDITIONS + ")");
             range(amount, 0, 1e12, "amount");
-            boolean needs = type.equals("resource") || type.equals("tech") || type.equals("quest");
+            boolean needs = TARGETS.contains(type);
             if (needs != (target != null)) throw new IllegalArgumentException(type + (needs ? " needs a target" : " takes no target"));
         }
     }

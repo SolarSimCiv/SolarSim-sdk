@@ -17,6 +17,8 @@ public interface GalaxyHandle {
 
     /** The other civilizations, those not met yet included. */
     default List<RivalHandle> rivals() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** The peoples without space travel, those not met yet included. */
+    default List<NativeHandle> natives() { throw new UnsupportedOperationException("Needs a newer game"); }
 
     /** Every mod's fields in a system. */
     default List<ForceField> forceFields(int systemId) { throw new UnsupportedOperationException("Needs a newer game"); }
