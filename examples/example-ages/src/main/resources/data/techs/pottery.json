@@ -1,0 +1,14 @@
+{
+  "id": "example_ages:pottery",
+  "name": "Pottery",
+  "description": "Jars keep a harvest until spring.",
+  "age": "example_ages:hearth",
+  "scienceCost": 12,
+  "prerequisites": [
+    "example_ages:farming"
+  ],
+  "home": {
+    "housing": 10,
+    "health": 3
+  }
+}

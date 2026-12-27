@@ -1,0 +1,45 @@
+{
+  "id": "example_ages:dry_spring",
+  "title": "A dry spring",
+  "body": "The stream is low, and the seed is in the ground.",
+  "spawn": {
+    "on": "day",
+    "chance": 0.02,
+    "conditions": [
+      {
+        "type": "tech",
+        "target": "example_ages:farming"
+      }
+    ]
+  },
+  "choices": [
+    {
+      "id": "carry",
+      "label": "Carry water",
+      "outcomeText": "Sore backs, green fields.",
+      "effects": [
+        {
+          "type": "resource",
+          "target": "solarsim:structurals",
+          "amount": -5
+        },
+        {
+          "type": "stability",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "label": "Wait for rain",
+      "outcomeText": "It comes late.",
+      "effects": [
+        {
+          "type": "resource",
+          "target": "solarsim:food",
+          "amount": -10
+        }
+      ]
+    }
+  ]
+}

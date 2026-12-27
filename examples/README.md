@@ -10,6 +10,7 @@ Each folder is a complete mod that the game's own tests start and play. Copy the
 | [example-rivals](example-rivals) | Roles, a civilization that arrives later, a quest, and a script that changes what rivals decide | Everything |
 | [example-network](example-network) | Packets, a command, tasks, and what belongs on the host in multiplayer | Android, desktop, servers |
 | [example-game-mode](example-game-mode) | A game mode with its own galaxy, start, rules, quest, script and end | Everything |
+| [example-ages](example-ages) | A start before space travel: two ages, buildings on the planet map, a choice of rulers, an event, and a technology tree with its own look | Everything |
 | [example-universal-content](example-universal-content) | A resource, technology, craft, species and rule as plain JSON, with some Java on top | Everything (Java: Android, desktop, servers) |
 | [example-client-hud](example-client-hud) | The smallest display over the game | Android, desktop |
 | [example-server-admin](example-server-admin) | Commands and messages for a server. Players don't need it | Servers |
@@ -29,7 +30,7 @@ Copy a folder and add this `settings.gradle.kts` to it. The version is the SDK's
 ```kotlin
 pluginManagement {
     repositories { maven("https://solarsim.fun/cdn/maven/"); google(); mavenCentral(); gradlePluginPortal() }
-    plugins { id("net.notaglitch.solarsim.mod") version "0.2.0-0.8.8c8.7-snapshot5" }
+    plugins { id("net.notaglitch.solarsim.mod") version "0.2.0-0.8.8c8.7-snapshot6" }
 }
 dependencyResolutionManagement {
     repositories { maven("https://solarsim.fun/cdn/maven/"); google(); mavenCentral() }

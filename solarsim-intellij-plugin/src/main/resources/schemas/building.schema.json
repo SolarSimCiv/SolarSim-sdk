@@ -49,19 +49,105 @@
       "type": "object",
       "description": "Placement and homeland rules when built on the planet map",
       "properties": {
-        "settlement": { "type": "boolean" },
-        "ground": { "type": "array", "items": { "type": "string", "enum": ["home", "land", "sea", "rock", "coast", "any"] } },
-        "shape": { "type": "string" },
-        "age": { "type": "string" },
-        "lastAge": { "type": "string" },
-        "needs": { "type": "string" },
-        "group": { "type": "string" },
-        "limit": { "type": "integer", "minimum": 1 },
-        "workers": { "type": "integer", "minimum": 0 },
-        "spacing": { "type": "number", "minimum": 0 },
-        "size": { "type": "number", "minimum": 0.1 },
-        "home": { "type": "object", "additionalProperties": { "type": "number" } },
-        "legacy": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0.9, "maximum": 1.1 } }
+        "settlement": {
+          "type": "boolean"
+        },
+        "ground": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ocean",
+              "land",
+              "rock",
+              "coast",
+              "home"
+            ]
+          }
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "house",
+            "hut",
+            "field",
+            "mine",
+            "smith",
+            "temple",
+            "tower",
+            "wall",
+            "harbor",
+            "factory",
+            "school",
+            "market",
+            "pyramid",
+            "steps",
+            "ziggurat",
+            "steep",
+            "dome",
+            "obelisk",
+            "circle",
+            "mill",
+            "station",
+            "palace"
+          ]
+        },
+        "age": {
+          "type": "string"
+        },
+        "lastAge": {
+          "type": "string"
+        },
+        "needs": {
+          "type": "string",
+          "enum": [
+            "game",
+            "fish",
+            "fertile",
+            "clay",
+            "stone",
+            "copper",
+            "tin",
+            "iron",
+            "gold",
+            "horses",
+            "coal",
+            "oil"
+          ]
+        },
+        "group": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "home": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "legacy": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.9,
+            "maximum": 1.1
+          }
+        }
       }
     }
   }

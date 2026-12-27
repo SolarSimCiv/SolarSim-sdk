@@ -1,0 +1,14 @@
+{
+  "id": "example_ages:chief",
+  "group": "government",
+  "name": "Chief",
+  "description": "One voice, quick work.",
+  "age": "example_ages:bronze",
+  "home": {
+    "materials": 0.1,
+    "stability": -2
+  },
+  "legacy": {
+    "CRAFT_SPEED_MULT": 1.02
+  }
+}

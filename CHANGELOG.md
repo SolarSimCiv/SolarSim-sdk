@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 (2026-12-27), for SolarSim Civ 0.8.8c8.7-snapshot6
+
+The mod API is still 0.2.0. New projects ask for snapshot6. Mods for earlier games work as before.
+
+- **Ages before space travel** (`data/ages/*.json`, `data/choices/*.json`, and `home` in game modes, technologies and buildings): a
+  galaxy can begin on one planet, long before its first rocket. `startsAt` in `mod.json` says from which age a mod is open.
+- **Planet map** (`map` in `data/buildings`): buildings with a place of their own on a flat map of the world, seen from space too.
+  Open it with `ui.openPlanetMap(...)`, or `ui.planetMap(...)` in a script.
+- **Technology tree looks** (`data/atlas/*.json`): timeline, rings, tree or your own layout, with backgrounds, shapes and lines.
+- **Native peoples** (`data/natives/*.json`, Experimental): peoples who can't travel in space yet, with `native_met` and `native_changed`.
+- `ModData` writes ages, choices, atlases and native peoples, and the new settings of technologies and game modes.
+- A tenth example mod, `example-ages`, and a `sourceZip` task in the official add-ons.
+
 ## 0.2.0 (2026-12-26), for SolarSim Civ 0.8.8c8.7-snapshot5
 
 The mod API is still 0.2.0. New projects ask for snapshot5.

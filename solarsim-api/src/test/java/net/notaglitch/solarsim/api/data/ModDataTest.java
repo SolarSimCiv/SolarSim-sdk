@@ -1,9 +1,13 @@
 package net.notaglitch.solarsim.api.data;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.notaglitch.solarsim.api.ModId;
+import net.notaglitch.solarsim.api.asset.VisualDef;
+import net.notaglitch.solarsim.api.json.ModJson;
 import net.notaglitch.solarsim.api.registry.*;
 import net.notaglitch.solarsim.api.sim.ModifierKey;
 import org.junit.Test;
@@ -40,8 +44,21 @@ public class ModDataTest {
                 new QuestDef.Stage("one", "t", cond, null, 5, fx, fx, "two", fx, "done"),
                 new QuestDef.Stage("two", "", null, List.of(new QuestDef.Choice("L", fx, "failed"), new QuestDef.Choice("M", null, null)), 0, null, null, null, null, null))));
         d.script("a/b", "on day(e) { print(e.day) }").texts("de", Map.of("k", "ö"));
+        d.nativePeople(new NativeDef(a, "Shardfolk", VanillaIds.SP_ROBOTIC, 2.0, 5, -10.0, 0.5, 20));
+        d.age(new AgeDef(a, "A", "b", -9000, 500.5, 12, cond, 0x112233, 0x445566));
+        d.age(new AgeDef(d.id("plain"), "P", null, 0, 1, 1, null, 0, 0));
+        d.tech(new TechDef(d.id("early"), "E", "", 0, 5, List.of(), Map.of(), List.of(), null, a, Map.of("food", 0.1, "housing", 10.0)));
+        d.choice(new ChoiceDef(a, "government", "A", "b", a, d.id("plain"), a, Map.of("stability", -4.0), Map.of(ModifierKey.values()[0], 1.05)));
+        d.choice(new ChoiceDef(d.id("plain"), "belief", "P", null, null, null, null, null, null));
+        var art = List.of(new VisualDef.IconShape(VisualDef.IconShape.Form.RING, List.of(0.1, -0.2), 0.5, 0.1, -90, 90, 2, 0x80112233),
+                new VisualDef.IconShape(VisualDef.IconShape.Form.POLYGON, List.of(0.0, 0.0, 1.0, 0.0, 0.0, 1.0), 0, 0.06, 0, 360, 2, 0xFF112233));
+        d.atlas(new AtlasDef(a, "A", "custom", List.of(
+                new AtlasDef.Part("One", a, List.of(a), 1, 2, "cave", 3, "custom", List.of(-1.0, -1.0, 1.0, -1.0, 0.0, 1.0), 4, 5, "stepped", 6, true, art),
+                new AtlasDef.Part(null, null, null, 0, 0, null, 0, null, null, 0, 0, null, 0, false, null)), Map.of(a, new AtlasDef.Place(1.5, -2))));
+        d.gameMode(new GameModeDef(d.id("dawn"), "D", null, null, null, null, null, null, new GameModeDef.Home(List.of(a, d.id("plain")), 4, 45, 22, a, 2, 5,
+                List.of("Kesh", "Tolmar"), Map.of("ocean", Map.of("stage1", "Reef camp"), "solarsim:aquatic", Map.of("gen:fire", "Warm Vents")))));
         d.checkScripts();
-        assertEquals(19, d.files().size());
+        assertEquals(27, d.files().size());
         assertTrue(d.files().containsKey("data/techs/a.json"));
     }
 
@@ -49,6 +66,44 @@ public class ModDataTest {
         ModData d = new ModData("gen").file("a/b.txt", "x");
         for (String bad : new String[]{"a/b.txt", "../x", "/x", "a//b", "C:/x", "a\\b", ""})
             assertThrows(bad, IllegalArgumentException.class, () -> d.file(bad, "y"));
+        assertThrows("an age that ends before it begins", IllegalArgumentException.class, () -> new AgeDef(d.id("t"), "T", "", 5, 5, 1, null, 0, 0));
+        assertThrows("too much for the space ages", IllegalArgumentException.class, () -> new ChoiceDef(d.id("t"), "g", "T", "", null, null, null, null, Map.of(ModifierKey.values()[0], 1.2)));
+        assertThrows("no such part of life", IllegalArgumentException.class, () -> new ChoiceDef(d.id("t"), "g", "T", "", null, null, null, Map.of("luck", 1.0), null));
+        assertThrows("no parts", IllegalArgumentException.class, () -> new AtlasDef(d.id("t"), "T", "rings", List.of(), null));
+        assertThrows("no such layout", IllegalArgumentException.class, () -> RegistryJsonLoader.parseAtlas("{\"id\":\"t\",\"layout\":\"spiral\",\"parts\":[{}]}", "gen"));
+        assertThrows("no such ground", IllegalArgumentException.class, () -> RegistryJsonLoader.parseMapRules(Map.of("map", Map.of("ground", List.of("sea"))), "gen"));
         assertThrows(IllegalArgumentException.class, () -> d.tech(new TechDef(d.id("t"), "T", "", 0, Double.NaN, null, null, null, null)));
+    }
+
+    private static Map<String, Object> schema(String name, String... to) throws Exception {
+        Map<String, Object> o = ModJson.parseObject(Files.readString(Path.of("../solarsim-intellij-plugin/src/main/resources/schemas/" + name + ".schema.json")));
+        for (String k : to) o = ModJson.getObject(o, k);
+        return o;
+    }
+
+    private static void offers(java.util.Collection<String> all, Map<String, Object> field) {
+        assertEquals(new java.util.TreeSet<>(all), new java.util.TreeSet<>(ModJson.getStringList(field, "enum")));
+    }
+
+    /** what the editor offers is what the game takes */
+    @Test public void theEditorKnowsTheSameWords() throws Exception {
+        String[] part = {"properties", "parts", "items", "properties"};
+        offers(AtlasDef.LAYOUTS, schema("atlas", "properties", "layout"));
+        offers(AtlasDef.PATTERNS, ModJson.getObject(schema("atlas", part), "pattern"));
+        offers(AtlasDef.SHAPES, ModJson.getObject(schema("atlas", part), "shape"));
+        offers(AtlasDef.LINES, ModJson.getObject(schema("atlas", part), "line"));
+        offers(MapRules.GROUNDS, schema("building", "properties", "map", "properties", "ground", "items"));
+        offers(MapRules.DEPOSITS, schema("building", "properties", "map", "properties", "needs"));
+        offers(MapRules.SHAPES, schema("building", "properties", "map", "properties", "shape"));
+        offers(GameModeDef.CONDITIONS, schema("age", "properties", "goals", "items", "properties", "type"));
+        offers(GameModeDef.CONDITIONS, schema("gamemode", "properties", "victory", "items", "properties", "type"));
+        offers(GameModeDef.SWITCHES, schema("gamemode", "properties", "rules", "properties", "off", "items"));
+        offers(Effect.types(), schema("event", "properties", "choices", "items", "properties", "effects", "items", "properties", "type"));
+        for (String key : schema("gamemode", "properties", "setup", "properties").keySet()) // refused by name if the game doesn't know it
+            try {
+                RegistryJsonLoader.parseGameMode("{\"id\":\"m\",\"setup\":{\"" + key + "\":null}}", "gen");
+            } catch (IllegalArgumentException e) {
+                assertFalse(e.getMessage(), e.getMessage().startsWith("Unknown"));
+            }
     }
 }

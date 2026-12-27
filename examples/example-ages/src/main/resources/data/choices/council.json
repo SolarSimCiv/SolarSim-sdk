@@ -1,0 +1,10 @@
+{
+  "id": "example_ages:council",
+  "group": "government",
+  "name": "Council",
+  "description": "Everyone speaks. It takes a while.",
+  "age": "example_ages:hearth",
+  "home": {
+    "stability": 5
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "example_ages:casting",
+  "name": "Casting",
+  "description": "Pour it, wait, and break the mould.",
+  "age": "example_ages:bronze",
+  "scienceCost": 20,
+  "prerequisites": [
+    "example_ages:pottery"
+  ],
+  "home": {
+    "materials": 0.2
+  }
+}

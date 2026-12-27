@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import net.notaglitch.solarsim.api.ModId;
+import net.notaglitch.solarsim.api.asset.VisualDef;
 import net.notaglitch.solarsim.api.json.ModJson;
 import net.notaglitch.solarsim.api.registry.*;
 import net.notaglitch.solarsim.api.script.Script;
@@ -90,6 +91,8 @@ public final class ModData {
         put(o, "modifiers", map(d.modifiers()));
         put(o, "unlocksCraft", ids(d.unlocksCraft()));
         put(o, "icon", d.iconPath());
+        put(o, "age", d.age());
+        put(o, "home", map(d.home()));
         return add("techs", d.id(), d, o, RegistryJsonLoader::parseTech);
     }
 
@@ -233,6 +236,7 @@ public final class ModData {
         put(o, "rules", r);
         put(o, "victory", conditions(d.victory()));
         put(o, "defeat", conditions(d.defeat()));
+        if (d.home() != null) o.put("home", home(d.home()));
         return add("gamemodes", d.id(), d, o, RegistryJsonLoader::parseGameMode);
     }
 
@@ -294,6 +298,93 @@ public final class ModData {
         if (d.spawn().only()) s.put("only", true);
         o.put("spawn", s);
         return add("civilizations", d.id(), d, o, RegistryJsonLoader::parseCivilization);
+    }
+
+    private static Map<String, Object> home(GameModeDef.Home h) {
+        Map<String, Object> o = new LinkedHashMap<>(), c = new LinkedHashMap<>(), words = new TreeMap<>();
+        o.put("ages", ids(h.ages()));
+        o.put("people", h.people());
+        o.put("food", h.food());
+        o.put("materials", h.materials());
+        put(c, "from", h.countries());
+        put(c, "least", h.least());
+        put(c, "most", h.most());
+        put(c, "names", h.names());
+        put(o, "countries", c);
+        for (Map.Entry<String, Map<String, String>> e : h.words().entrySet()) words.put(e.getKey(), map(e.getValue()));
+        put(o, "words", words);
+        return o;
+    }
+
+    /** an age before space travel */
+    public ModData age(AgeDef d) {
+        Map<String, Object> o = start(d.id(), d.name());
+        o.put("description", d.description());
+        o.put("from", d.from());
+        o.put("to", d.to());
+        o.put("minutes", d.minutes());
+        put(o, "goals", conditions(d.goals()));
+        o.put("sky", color(d.sky()));
+        o.put("accent", color(d.accent()));
+        return add("ages", d.id(), d, o, RegistryJsonLoader::parseAge);
+    }
+
+    /** a government, a belief or another choice of those ages */
+    public ModData choice(ChoiceDef d) {
+        Map<String, Object> o = start(d.id(), d.name());
+        o.put("group", d.group());
+        o.put("description", d.description());
+        put(o, "age", d.age());
+        put(o, "lastAge", d.lastAge());
+        put(o, "requires", d.requires());
+        put(o, "home", map(d.home()));
+        put(o, "legacy", map(d.legacy()));
+        return add("choices", d.id(), d, o, RegistryJsonLoader::parseChoice);
+    }
+
+    /** the look of the mod's technology tree */
+    public ModData atlas(AtlasDef d) {
+        Map<String, Object> o = start(d.id(), d.name()), places = new TreeMap<>();
+        o.put("layout", d.layout());
+        List<Object> parts = new ArrayList<>();
+        for (AtlasDef.Part p : d.parts()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("name", p.name());
+            put(m, "age", p.age());
+            put(m, "techs", ids(p.techs()));
+            m.put("top", color(p.top()));
+            m.put("bottom", color(p.bottom()));
+            m.put("pattern", p.pattern());
+            m.put("ink", color(p.ink()));
+            m.put("shape", p.shape());
+            put(m, "outline", p.outline());
+            m.put("fill", color(p.fill()));
+            m.put("edge", color(p.edge()));
+            m.put("line", p.line());
+            m.put("lineColor", color(p.lineColor()));
+            if (p.dashed()) m.put("dashed", true);
+            List<Object> art = new ArrayList<>();
+            for (VisualDef.IconShape s : p.art()) art.add(shape(s));
+            put(m, "art", art);
+            parts.add(m);
+        }
+        o.put("parts", parts);
+        for (Map.Entry<ModId, AtlasDef.Place> e : d.places().entrySet()) places.put(e.getKey().toString(), List.of(e.getValue().x(), e.getValue().y()));
+        put(o, "places", places);
+        return add("atlas", d.id(), d, o, RegistryJsonLoader::parseAtlas);
+    }
+
+    private static Map<String, Object> shape(VisualDef.IconShape s) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        List<Double> at = new ArrayList<>(s.points());
+        if (s.form() != VisualDef.IconShape.Form.CURVE && s.form() != VisualDef.IconShape.Form.POLYGON) at.add(s.radius());
+        o.put(s.form().name().toLowerCase(java.util.Locale.ROOT), at);
+        o.put("width", s.width());
+        o.put("from", s.from());
+        o.put("to", s.to());
+        o.put("power", s.power());
+        o.put("color", color(s.color()));
+        return o;
     }
 
     public ModData nativePeople(NativeDef d) {

@@ -2,25 +2,84 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "SolarSim Historical Age (data/ages/*.json)",
   "type": "object",
-  "required": ["id", "name"],
+  "required": [
+    "id",
+    "name"
+  ],
   "properties": {
-    "id": { "type": "string" },
-    "name": { "type": "string" },
-    "description": { "type": "string" },
-    "from": { "type": "number", "description": "Start year (negative for BC)" },
-    "to": { "type": "number", "description": "End year (negative for BC)" },
-    "minutes": { "type": "number", "minimum": 0.1, "description": "Target minutes at 1x speed" },
-    "sky": { "type": "string", "description": "Hex color for the age sky/header" },
-    "accent": { "type": "string", "description": "Hex color for UI accents" },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "from": {
+      "type": "number",
+      "description": "Start year (negative for BC)"
+    },
+    "to": {
+      "type": "number",
+      "description": "End year (negative for BC)"
+    },
+    "minutes": {
+      "type": "number",
+      "minimum": 0.1,
+      "description": "Target minutes at 1x speed"
+    },
+    "sky": {
+      "type": "string",
+      "description": "Hex color for the age sky/header"
+    },
+    "accent": {
+      "type": "string",
+      "description": "Hex color for UI accents"
+    },
     "goals": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["type"],
+        "required": [
+          "type"
+        ],
         "properties": {
-          "type": { "type": "string" },
-          "target": { "type": "string" },
-          "amount": { "type": "number" }
+          "type": {
+            "type": "string",
+            "enum": [
+              "day",
+              "population",
+              "systems",
+              "worlds",
+              "warships",
+              "resource",
+              "tech",
+              "ascension",
+              "rivals_gone",
+              "home_lost",
+              "bankrupt",
+              "met",
+              "explored",
+              "at_war",
+              "at_peace",
+              "quest",
+              "people",
+              "regions",
+              "building",
+              "age",
+              "choice",
+              "stability",
+              "health",
+              "country_war"
+            ]
+          },
+          "target": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          }
         }
       }
     }

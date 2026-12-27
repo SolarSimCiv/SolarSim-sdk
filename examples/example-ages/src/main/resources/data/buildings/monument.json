@@ -1,0 +1,24 @@
+{
+  "id": "example_ages:monument",
+  "name": "Monument",
+  "description": "It stays on the planet in the space ages, and lifts structurals by 2%.",
+  "costs": {
+    "solarsim:structurals": 60
+  },
+  "requiredTech": "example_ages:casting",
+  "map": {
+    "ground": [
+      "home"
+    ],
+    "shape": "obelisk",
+    "size": 2.4,
+    "limit": 1,
+    "age": "example_ages:bronze",
+    "home": {
+      "stability": 6
+    },
+    "legacy": {
+      "STRUCTURALS_INCOME_MULT": 1.02
+    }
+  }
+}

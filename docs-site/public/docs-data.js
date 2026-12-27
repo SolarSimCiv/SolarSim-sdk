@@ -2104,14 +2104,14 @@ mods override revoke &lt;category|target&gt;</code></pre>
 <ul>
   <li>Define custom native peoples in <code>data/natives/*.json</code>.</li>
   <li>Events: <code>native_met</code> and <code>native_changed</code>.</li>
-  <li>Game modes can turn them off with <code>rules.off: ["natives"]</code> or configure <code>setup.natives</code>.</li>
+  <li>Game modes can turn them off with <code>rules.off: ["natives"]</code>.</li>
   <li>Server keys: <code>galaxy.native_peoples</code>, <code>galaxy.scenario</code>, and <code>galaxy.worldgen</code>.</li>
 </ul>
 <h3>Planet Map Backend</h3>
 <p>The flat wrap-around planet map is built into the game and opened by mods (no button appears without a mod). Placed structures save their longitude/latitude and zone and appear at the same coordinates on both the flat map and the spinning planet in space.</p>
 <ul>
-  <li>Add a <code>map</code> block to <code>data/buildings/*.json</code> with <code>settlement</code>, <code>ground</code> (<code>home</code>, <code>land</code>, <code>sea</code>, <code>rock</code>, <code>coast</code>), <code>shape</code>, <code>age</code>, <code>lastAge</code>, <code>needs</code>, <code>group</code>, <code>limit</code>, <code>workers</code>, <code>spacing</code>, <code>size</code>, <code>home</code> and <code>legacy</code>.</li>
-  <li>Open from UI or scripts with <code>ui.map(body)</code>.</li>
+  <li>Add a <code>map</code> block to <code>data/buildings/*.json</code> with <code>settlement</code>, <code>ground</code> (<code>home</code>, <code>land</code>, <code>ocean</code>, <code>rock</code>, <code>coast</code>), <code>shape</code>, <code>age</code>, <code>lastAge</code>, <code>needs</code>, <code>group</code>, <code>limit</code>, <code>workers</code>, <code>spacing</code>, <code>size</code>, <code>home</code> and <code>legacy</code>.</li>
+  <li>Open it from Java with <code>ui.openPlanetMap(body)</code> or from a script with <code>ui.planetMap(body)</code>. Without a name it opens the homeworld.</li>
 </ul>`,
   },
   {
@@ -2128,6 +2128,8 @@ mods override revoke &lt;category|target&gt;</code></pre>
   <li><code>mod.json</code> <code>startsAt</code>: locks a mod until the specified age (defaults to its earliest technology's age, or the Planetary Age).</li>
   <li><code>data/atlas/*.json</code>: custom technology tree layouts (<code>timeline</code>, <code>rings</code>, <code>tree</code>, <code>custom</code>), procedural backgrounds, node shapes and connector lines.</li>
 </ul>
+<p>In a <code>home</code> block, a building gives amounts each second. A technology or choice gives shares: <code>0.1</code> is 10% more. <code>stability</code> and <code>health</code> are always points. <code>housing</code> and <code>defense</code> are points for a building and percent for a technology or choice.</p>
+<p>The <code>example-ages</code> folder in the SDK is a small mod with all of this. A data generator can write the same files with <code>age</code>, <code>choice</code> and <code>atlas</code>.</p>
 <h3>Official Add-ons &amp; Optional Source Zips</h3>
 <p>Official add-ons (such as SolarSim: Antimatter Frontier and SolarSim: Groundwork) remain normal <code>.ssmod</code> files on the catalog. The <code>official</code> badge is controlled exclusively by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
   },

@@ -1,0 +1,10 @@
+{
+  "id": "example_ages:farming",
+  "name": "Farming",
+  "description": "Put back some of what you gather.",
+  "age": "example_ages:hearth",
+  "scienceCost": 8,
+  "home": {
+    "food": 0.15
+  }
+}

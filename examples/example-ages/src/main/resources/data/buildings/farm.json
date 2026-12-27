@@ -1,0 +1,20 @@
+{
+  "id": "example_ages:farm",
+  "name": "Farm",
+  "description": "Best on fertile ground.",
+  "costs": {
+    "solarsim:structurals": 12
+  },
+  "requiredTech": "example_ages:farming",
+  "maxLevel": 3,
+  "map": {
+    "ground": [
+      "home"
+    ],
+    "shape": "field",
+    "workers": 1,
+    "home": {
+      "food": 0.5
+    }
+  }
+}

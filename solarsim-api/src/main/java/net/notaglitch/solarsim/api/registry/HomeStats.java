@@ -7,8 +7,9 @@ import java.util.Set;
 
 /**
  * What life on the homeworld before space travel is measured in. For a building these are amounts each second at normal
- * speed; for a technology or a choice, shares of everything there is (0.1 is 10% more), except {@code stability},
- * {@code health}, {@code housing} and {@code defense}, which are points wherever they stand.
+ * speed; for a technology or a choice, shares of everything there is (0.1 is 10% more). {@code stability} and
+ * {@code health} are points wherever they stand. {@code housing} and {@code defense} are points for a building, and percent
+ * for a technology or a choice (10 is 10% more).
  */
 public final class HomeStats {
     private HomeStats() {}

@@ -1,0 +1,33 @@
+{
+  "id": "example_ages:two_ages",
+  "name": "Two Ages",
+  "description": "Begin with one camp, learn to farm, and raise a monument. Then the usual game begins. For one player.",
+  "home": {
+    "ages": [
+      "example_ages:hearth",
+      "example_ages:bronze"
+    ],
+    "people": 4,
+    "food": 45,
+    "materials": 30,
+    "countries": {
+      "from": "example_ages:bronze",
+      "least": 2,
+      "most": 3,
+      "names": [
+        "Arda",
+        "Belmar",
+        "Corvane",
+        "Dessa"
+      ]
+    },
+    "words": {
+      "ocean": {
+        "stage1": "Reef camp",
+        "stage2": "Reef village",
+        "farm": "Kelp Farm",
+        "farming": "Kelp Farming"
+      }
+    }
+  }
+}

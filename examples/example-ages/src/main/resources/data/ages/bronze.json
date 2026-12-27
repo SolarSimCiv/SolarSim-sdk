@@ -1,0 +1,21 @@
+{
+  "id": "example_ages:bronze",
+  "name": "Bronze Age",
+  "description": "Metal, rulers and neighbors. Leave something that lasts.",
+  "from": -3000,
+  "to": -1000,
+  "minutes": 8,
+  "sky": "#33260E",
+  "accent": "#F0C870",
+  "goals": [
+    {
+      "type": "tech",
+      "target": "example_ages:casting"
+    },
+    {
+      "type": "building",
+      "target": "example_ages:monument",
+      "amount": 1
+    }
+  ]
+}

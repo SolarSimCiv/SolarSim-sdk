@@ -2,16 +2,34 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "SolarSim Technology Atlas (data/atlas/*.json)",
   "type": "object",
-  "required": ["id", "layout", "parts"],
+  "required": [
+    "id",
+    "layout",
+    "parts"
+  ],
   "properties": {
-    "id": { "type": "string" },
-    "name": { "type": "string" },
-    "layout": { "type": "string", "enum": ["galaxy", "timeline", "rings", "tree", "custom"] },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "timeline",
+        "rings",
+        "tree",
+        "custom"
+      ]
+    },
     "places": {
       "type": "object",
       "additionalProperties": {
         "type": "array",
-        "items": { "type": "number" },
+        "items": {
+          "type": "number"
+        },
         "minItems": 2,
         "maxItems": 2
       }
@@ -21,19 +39,96 @@
       "items": {
         "type": "object",
         "properties": {
-          "name": { "type": "string" },
-          "age": { "type": "string" },
-          "techs": { "type": "array", "items": { "type": "string" } },
-          "top": { "type": "string" },
-          "bottom": { "type": "string" },
-          "pattern": { "type": "string", "enum": ["cave", "clay", "bronze", "grid", "papyrus", "manuscript", "engraving", "blueprint", "stars", "waves"] },
-          "ink": { "type": "string" },
-          "shape": { "type": "string", "enum": ["circle", "tablet", "shield", "hexagon", "arch", "square", "gear", "diamond"] },
-          "fill": { "type": "string" },
-          "edge": { "type": "string" },
-          "line": { "type": "string", "enum": ["curved", "straight", "stepped"] },
-          "lineColor": { "type": "string" },
-          "dashed": { "type": "boolean" }
+          "name": {
+            "type": "string"
+          },
+          "age": {
+            "type": "string"
+          },
+          "techs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "top": {
+            "type": "string"
+          },
+          "bottom": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "none",
+              "cave",
+              "clay",
+              "bronze",
+              "papyrus",
+              "manuscript",
+              "engraving",
+              "blueprint",
+              "stars",
+              "grid",
+              "waves"
+            ]
+          },
+          "ink": {
+            "type": "string"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "circle",
+              "square",
+              "hexagon",
+              "shield",
+              "arch",
+              "gear",
+              "tablet",
+              "diamond",
+              "custom"
+            ]
+          },
+          "fill": {
+            "type": "string"
+          },
+          "edge": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "enum": [
+              "curved",
+              "straight",
+              "stepped"
+            ]
+          },
+          "lineColor": {
+            "type": "string"
+          },
+          "dashed": {
+            "type": "boolean"
+          },
+          "outline": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1.5,
+              "maximum": 1.5
+            },
+            "minItems": 6,
+            "maxItems": 128,
+            "description": "x and y pairs for the shape custom"
+          },
+          "art": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object"
+            },
+            "description": "More shapes on the background, as in data/visuals icons. Their middle is the middle of the part"
+          }
         }
       }
     }

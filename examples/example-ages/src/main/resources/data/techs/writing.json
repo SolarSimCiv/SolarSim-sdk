@@ -1,0 +1,13 @@
+{
+  "id": "example_ages:writing",
+  "name": "Writing",
+  "description": "The first words are a list of what is owed.",
+  "age": "example_ages:bronze",
+  "scienceCost": 26,
+  "prerequisites": [
+    "example_ages:pottery"
+  ],
+  "home": {
+    "knowledge": 0.2
+  }
+}

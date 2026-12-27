@@ -1,0 +1,25 @@
+{
+  "id": "example_ages:hearth",
+  "name": "Hearth Age",
+  "description": "One fire, one camp, and a field to plant.",
+  "from": -8000,
+  "to": -3000,
+  "minutes": 6,
+  "sky": "#2A1C14",
+  "accent": "#E0A060",
+  "goals": [
+    {
+      "type": "tech",
+      "target": "example_ages:farming"
+    },
+    {
+      "type": "building",
+      "target": "example_ages:farm",
+      "amount": 1
+    },
+    {
+      "type": "people",
+      "amount": 8
+    }
+  ]
+}

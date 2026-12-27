@@ -71,10 +71,6 @@
         "worldgen": {
           "type": "string",
           "description": "A data/worldgen definition that makes the galaxy"
-        },
-        "natives": {
-          "type": "boolean",
-          "description": "Native peoples on other worlds (Experimental)"
         }
       },
       "additionalProperties": false
@@ -267,20 +263,49 @@
       "type": "object",
       "description": "Pre-space homeland configuration for ages before the Planetary Age",
       "properties": {
-        "ages": { "type": "array", "items": { "type": "string" } },
-        "people": { "type": "number", "minimum": 1 },
-        "food": { "type": "number", "minimum": 0 },
-        "materials": { "type": "number", "minimum": 0 },
+        "ages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "people": {
+          "type": "number",
+          "minimum": 1
+        },
+        "food": {
+          "type": "number",
+          "minimum": 0
+        },
+        "materials": {
+          "type": "number",
+          "minimum": 0
+        },
         "countries": {
           "type": "object",
           "properties": {
-            "from": { "type": "string" },
-            "least": { "type": "integer", "minimum": 0 },
-            "most": { "type": "integer", "minimum": 0 },
-            "names": { "type": "array", "items": { "type": "string" } }
+            "from": {
+              "type": "string"
+            },
+            "least": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "most": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         },
-        "words": { "type": "object" }
+        "words": {
+          "type": "object"
+        }
       }
     },
     "defeat": {
