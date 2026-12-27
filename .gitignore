@@ -8,3 +8,9 @@
 local.properties
 *.key
 .intellijPlatform/
+# sign-in sessions of the local docs and mods sites
+docs-site/data/
+mods-platform/data/
+*.db
+*.db-shm
+*.db-wal
