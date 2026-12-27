@@ -1,23 +1,23 @@
 // Update task statuses only when their acceptance checks have passed.
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
 // verified = shown as "Tested locally": finished and tested here, not released; mostly = shown as "Partially": confirmed on the main platforms, others remain, counted as done; partial = in progress; planned = not verified.
-export const updated = "2026-12-26";
+export const updated = "2026-12-27";
 export const target = "SDK v0.2.0";
 export const snapshot = {
-  game: "0.8.8c8.7-snapshot5",
-  protocol: 83,
-  published: "2026-12-26",
-  sdk: "0.2.0-0.8.8c8.7-snapshot5",
+  game: "0.8.8c8.7-snapshot6",
+  protocol: 84,
+  published: "2026-12-27",
+  sdk: "0.2.0-0.8.8c8.7-snapshot6",
   stable: "0.8.8c8.6 (protocol 78)",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot5",
+  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot6",
   highlights: [
-    "Every technology in the game has an icon of its own, drawn by the game and sharp at every zoom.",
-    "A mod can give its research a dwarf galaxy of its own, beside the main one.",
-    "Species from mods can start on another kind of world than a bio world.",
-    "Resources from mods can wait until a technology is researched.",
-    "Icons from mods can be made of shapes, which the game draws itself.",
-    "From snapshot4: scripts that run the same on every platform, galaxies, civilizations and quests from mods, and nine example mods."
+    "Native peoples (Experimental): planets in new galaxies can host pre-space peoples of any species (including modded ones) to study, trade with, ally with or subjugate, across co-op, Versus and dedicated servers (galaxy.native_peoples).",
+    "Planet map backend: flat wrap-around maps generated from each planet's surface with exact lon/lat placement matching the turning planet in space, species-based land/sea rules and regions, opened by mods.",
+    "Historical ages, homeland clock and mod locking: eight built-in ages before space travel (Stone to Modern) with homeland simulation, choices, plagues, revolutions and rival countries. Other mods lock until their age (startsAt).",
+    "Custom technology tree atlases (data/atlas/): timeline, rings, tree and custom layouts with procedural backgrounds, shapes and lines.",
+    "SolarSim: Groundwork official add-on: plays through all eight historical ages with 92 technologies, 92 procedural vector icons, 63 buildings and wonders, 19 choices, 43 events and 9 quests.",
+    "From snapshot5: an icon for every technology, research galaxies, homeworlds and icons made of shapes."
   ],
   limits: [
     "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
@@ -30,13 +30,8 @@ export const next = {
   game: "the next snapshot",
   docs: "/#snapshot",
   highlights: [
-    "Native peoples (Experimental): planets in new galaxies can host pre-space peoples of any species (including modded ones) to study, trade with, ally with or subjugate, across co-op, Versus and dedicated servers (galaxy.native_peoples).",
-    "Planet map backend: flat wrap-around maps generated from each planet's surface with exact lon/lat placement matching the turning planet in space, species-based land/sea rules and regions, opened by mods.",
-    "Historical ages, homeland clock and mod locking: eight built-in ages before space travel (Stone to Modern) with homeland simulation, choices, plagues, revolutions and rival countries. Other mods lock until their age (startsAt).",
-    "Custom technology tree atlases (data/atlas/): timeline, rings, tree and custom layouts with procedural backgrounds, shapes and lines.",
-    "Official add-ons and optional source zips: server-only official badge in the catalog and games, plus optional release source zips kept out of game downloads.",
-    "SolarSim: Groundwork official add-on: plays through all eight historical ages with 92 technologies, 92 procedural vector icons, 63 buildings and wonders, 19 choices, 43 events and 9 quests.",
-    "Server panel and AMP template migration: galaxy.native_peoples, galaxy.scenario and galaxy.worldgen controls, tested locally."
+    "Official add-ons and optional source zips on the mods site: a badge that only the site's staff can give, and source files that games never download.",
+    "Server panel and AMP template: controls for native peoples, a mod's game mode and a mod's galaxy type."
   ]
 };
 export const milestones = [
@@ -100,7 +95,7 @@ export const milestones = [
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["snapshot", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
     ["snapshot", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot5 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot6 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
     ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot5 sideload packages are published, and earlier test builds ran on a real iPhone, iPad and Apple TV. Distribution checks remain."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot5 sideload packages are published; device testing remains."],
     ["snapshot", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]
