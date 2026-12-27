@@ -204,7 +204,7 @@ solarsim {
 ./gradlew runDevDesktop  # builds &amp; launches Desktop with --mod-dev-dir
 ./gradlew deployDevAndroid # pushes .ssmod to Android /sdcard/Android/data/.../mod-dev/</code></pre>
 <h3>GitHub Actions CI &amp; Automated Releases</h3>
-<p>The SDK repository builds cleanly on <code>ubuntu-latest</code> with Temurin Java 21 + Node 22 and zero Android SDK. Tagging <code>v*</code> publishes <code>solarsim-api</code>, <code>solarsim-sandbox</code>, and <code>solarsim-gradle-plugin</code> to GitHub Packages and attaches JARs, the IntelliJ plugin ZIP, and the AMP template ZIP to a GitHub Release.</p>`,
+<p>The SDK repository builds cleanly on <code>ubuntu-latest</code> with Temurin Java 21 + Node 22 and zero Android SDK. Tagging <code>v*</code> publishes <code>solarsim-api</code>, <code>solarsim-sandbox</code>, and <code>solarsim-gradle-plugin</code> to GitHub Packages and attaches JARs and the IntelliJ plugin ZIP to a GitHub Release.</p>`,
   },
   {
     id: "example-mods",
@@ -2005,7 +2005,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     }
 }</code></pre>
 <h3>Web Server Panel &amp; CubeCoders AMP Template</h3>
-<p>Open <strong><a href="https://solarsim.fun/server-panel">solarsim.fun/server-panel</a> &rarr; Mods</strong> to search server-compatible mods, install/remove verified archives, and reload live. On CubeCoders AMP, the SolarSim Civ template has the same options under <strong>Configuration &rarr; Mods</strong>, and the console takes <code>mods install</code>, <code>mods remove</code> and <code>mods sync</code>.</p>`,
+<p>Open <strong><a href="https://solarsim.fun/server-panel">solarsim.fun/server-panel</a> &rarr; Mods</strong> to search server-compatible mods, install/remove verified archives, and reload live. New galaxy options there also cover native peoples, a mod's game mode and a mod's galaxy type on servers that support them. On CubeCoders AMP, the matching template settings come once the stable server version supports them; until then the console takes <code>mods install</code>, <code>mods remove</code> and <code>mods sync</code>.</p>`,
   },
   {
     id: "console-idevice-modding",
@@ -2139,6 +2139,6 @@ mods override revoke &lt;category|target&gt;</code></pre>
 <p>In a <code>home</code> block, a building gives amounts each second. A technology or choice gives shares: <code>0.1</code> is 10% more. <code>stability</code> and <code>health</code> are always points. <code>housing</code> and <code>defense</code> are points for a building and percent for a technology or choice.</p>
 <p>The <code>example-ages</code> folder in the SDK is a small mod with all of this. A data generator can write the same files with <code>age</code>, <code>choice</code> and <code>atlas</code>.</p>
 <h3>Official Add-ons &amp; Optional Source Zips</h3>
-<p>Official add-ons (such as SolarSim: Antimatter Frontier and SolarSim: Groundwork) remain normal <code>.ssmod</code> files on the catalog. An <code>official</code> badge and optional source files are finished but not live on the mods site yet. The badge will be controlled exclusively by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
+<p>Official add-ons (such as SolarSim: Antimatter Frontier and SolarSim: Groundwork) remain normal <code>.ssmod</code> files on the catalog. The <code>official</code> badge is given only by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
   },
 ];

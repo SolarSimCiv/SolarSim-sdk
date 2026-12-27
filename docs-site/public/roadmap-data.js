@@ -27,11 +27,10 @@ export const snapshot = {
 };
 // finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
 export const next = {
-  game: "the next snapshot",
+  game: "a later update",
   docs: "/#snapshot",
   highlights: [
-    "Official add-ons and optional source zips on the mods site: a badge that only the site's staff can give, and source files that games never download.",
-    "Server panel and AMP template: controls for native peoples, a mod's game mode and a mod's galaxy type."
+    "AMP template: controls for mods, native peoples, a mod's game mode and a mod's galaxy type. It waits until the stable server version knows these settings."
   ]
 };
 export const milestones = [
