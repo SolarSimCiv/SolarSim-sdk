@@ -1,4 +1,4 @@
-import { DOC_SECTIONS } from "./docs-data.js?v=32";
+import { DOC_SECTIONS } from "./docs-data.js?v=33";
 
 const sidebar = document.getElementById("sidebar");
 const content = document.getElementById("content");
@@ -100,6 +100,16 @@ function wrapLongNames() {
   });
 }
 
+/** A table that is still too wide scrolls sideways instead of being cut off. */
+function scrollWideTables() {
+  content.querySelectorAll("table").forEach((table) => {
+    const box = document.createElement("div");
+    box.style.overflowX = "auto";
+    table.replaceWith(box);
+    box.appendChild(table);
+  });
+}
+
 function renderContent() {
   const idx = Math.max(0, DOC_SECTIONS.findIndex((s) => s.id === activeId));
   const section = DOC_SECTIONS[idx];
@@ -134,6 +144,7 @@ function renderContent() {
   });
   attachCopyButtons();
   wrapLongNames();
+  scrollWideTables();
 }
 
 search.addEventListener("input", () => renderSidebar(search.value));
