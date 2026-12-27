@@ -35,7 +35,7 @@ export const next = {
     "Historical ages, homeland clock and mod locking: eight built-in ages before space travel (Stone to Modern) with homeland simulation, choices, plagues, revolutions and rival countries. Other mods lock until their age (startsAt).",
     "Custom technology tree atlases (data/atlas/): timeline, rings, tree and custom layouts with procedural backgrounds, shapes and lines.",
     "Official add-ons and optional source zips: server-only official badge in the catalog and games, plus optional release source zips kept out of game downloads.",
-    "Dawn of Ages official add-on: plays through all eight historical ages with 92 technologies, 92 procedural vector icons, 63 buildings and wonders, 19 choices, 37 events and 9 quests.",
+    "SolarSim: Groundwork official add-on: plays through all eight historical ages with 92 technologies, 92 procedural vector icons, 63 buildings and wonders, 19 choices, 37 events and 9 quests.",
     "Server panel and AMP template migration: galaxy.native_peoples, galaxy.scenario and galaxy.worldgen controls, tested locally."
   ]
 };

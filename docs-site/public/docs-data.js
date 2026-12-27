@@ -2129,6 +2129,6 @@ mods override revoke &lt;category|target&gt;</code></pre>
   <li><code>data/atlas/*.json</code>: custom technology tree layouts (<code>timeline</code>, <code>rings</code>, <code>tree</code>, <code>custom</code>), procedural backgrounds, node shapes and connector lines.</li>
 </ul>
 <h3>Official Add-ons &amp; Optional Source Zips</h3>
-<p>Official add-ons (such as Antimatter Frontier and Dawn of Ages) remain normal <code>.ssmod</code> files on the catalog. The <code>official</code> badge is controlled exclusively by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
+<p>Official add-ons (such as SolarSim: Antimatter Frontier and SolarSim: Groundwork) remain normal <code>.ssmod</code> files on the catalog. The <code>official</code> badge is controlled exclusively by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
   },
 ];
