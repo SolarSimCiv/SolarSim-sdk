@@ -3,7 +3,7 @@ val resolvedSdkVersion = providers.gradleProperty("sdkVersion")
     ?.trim()
     ?.removePrefix("v")
     ?.takeIf { it.isNotEmpty() }
-    ?: "0.2.0-0.8.8c8.7-snapshot5"
+    ?: "0.2.0-0.8.8c8.7-snapshot6"
 
 allprojects {
     group = "net.notaglitch.solarsim"
