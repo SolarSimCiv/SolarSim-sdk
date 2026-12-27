@@ -461,7 +461,7 @@ cd SolarSim-sdk
   {
     id: "events",
     group: "Core Java 17 API",
-    title: "Event System (All 45 Events)",
+    title: "Event System (All 48 Events)",
     summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 27 SimulationEvents, and 9 ClientEvents.",
     body: `
 <h3><code>EventBus</code> &amp; <code>EventPriority</code></h3>
@@ -520,6 +520,8 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>ConstructionStartEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>ColonyHandle colony</code>, <code>ModId buildingId</code>, <code>int level</code></td></tr>
     <tr><td><code>TradeEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>String partner</code> (<code>market</code> or a trader), <code>ModId resourceId</code>, <code>boolean buying</code>, <code>double amount</code>, <code>double credits</code></td></tr>
     <tr><td><code>TreatySigningEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>RivalHandle partner</code>, <code>RivalHandle.Treaty treaty</code></td></tr>
+    <tr><td><code>NativesMetEvent</code>, <code>NativesChangedEvent</code> <em>(snapshot6)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>NativeHandle people</code></td></tr>
+    <tr><td><code>AgeBeganEvent</code> <em>(snapshot6)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>ModId ageId</code></td></tr>
     <tr><td><code>GameModeEndedEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>ModId gameModeId</code>, <code>boolean won</code></td></tr>
   </tbody>
 </table>
@@ -592,6 +594,20 @@ sim.schedule("festival", 30, 30);</code></pre>
 <pre><code>java -jar SolarSimServer.jar replay record run.json --days 60 --at 10 "mycommand"
 java -jar SolarSimServer.jar replay check run.json</code></pre>
 <p>The check reports the first day that came out differently, and ends with exit code 1. A recording holds the galaxy it started from and the commands, not what players do on screen. Compare on the same computer and Java version. It only fits the game version that made it.</p>
+<h3>What the handles give back</h3>
+<table>
+  <thead><tr><th>Call</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td><code>empire.research()</code></td><td><code>ResearchStatus</code>: <code>techId</code>, <code>workDone</code>, <code>workNeeded</code>. Empty when nothing is being researched.</td></tr>
+    <tr><td><code>empire.cargoShips()</code></td><td><code>CargoShip</code>: <code>name</code>, <code>kind</code>, <code>homeSystem</code>, <code>destination</code> (or -1), <code>state</code>, <code>daysLeft</code>, <code>cargo</code></td></tr>
+    <tr><td><code>empire.supplyLines()</code></td><td><code>SupplyLine</code>: <code>fromSystem</code>, <code>toSystem</code>, <code>jumps</code></td></tr>
+    <tr><td><code>craft.motion()</code>, <code>body.motion()</code></td><td><code>Motion</code>: <code>x</code>, <code>y</code>, <code>vx</code>, <code>vy</code>, <code>mass</code></td></tr>
+    <tr><td><code>craft.orbit()</code></td><td><code>OrbitInfo</code>: <code>around</code>, <code>semiMajorAxis</code>, <code>eccentricity</code>, <code>periapsis</code>, <code>apoapsis</code>, <code>locked</code></td></tr>
+    <tr><td><code>sim.random(stream)</code></td><td><code>SimRandom</code>: <code>nextDouble()</code>, <code>nextInt(bound)</code>, <code>chance(probability)</code>, <code>nextLong()</code></td></tr>
+    <tr><td><code>sim.worldGenerator(id, generator)</code></td><td>Takes a <code>WorldGenerator</code>, which changes a <code>GalaxyDraft</code> once, when the galaxy is made. See <a href="#registry-worldgen">World Generation</a>.</td></tr>
+    <tr><td><code>galaxy.natives()</code> <em>(snapshot6)</em></td><td><code>NativeHandle</code>. See <a href="#native-peoples-and-planet-map">Native Peoples</a>.</td></tr>
+  </tbody>
+</table>
 <h3>Replacing a system</h3>
 <p>Offer your own version of a calculation during <code>onLoad</code>. It isn't used until the galaxy's owner allows it, in the same list as data overrides, or an operator does with <code>mods override approve</code>. One mod can hold each system. A new version of your mod's file has to be allowed again.</p>
 <pre><code>sim.replace(SimulationSystems.RESEARCH_SPEED, "Research doubles after day 100",
@@ -1042,15 +1058,17 @@ ctx.commands().unregister("motd");</code></pre>
     <tr><td><code>start.techs</code></td><td>Known from the start.</td></tr>
     <tr><td><code>start.worlds</code></td><td>Colonies on top of the homeworld, each on the nearest free world the species can live on, at least <code>jumps</code> from home. If no world fits, that one is left out.</td></tr>
     <tr><td><code>rules.modifiers</code></td><td><a href="#simulation"><code>ModifierKey</code></a> multipliers, 0.01 to 100.</td></tr>
-    <tr><td><code>rules.off</code></td><td>Any of <code>war</code>, <code>demands</code>, <code>pirates</code>, <code>hazards</code>, <code>market</code>, <code>ascension</code>.</td></tr>
+    <tr><td><code>rules.off</code></td><td>Any of <code>war</code>, <code>demands</code>, <code>pirates</code>, <code>hazards</code>, <code>market</code>, <code>ascension</code>, and from snapshot6 <code>natives</code>.</td></tr>
     <tr><td><code>rules.lockedTechs</code></td><td>Technologies that can't be researched.</td></tr>
     <tr><td><code>rules.only</code></td><td>Your <a href="#declarative-rules">rules</a> that run in this mode and nowhere else.</td></tr>
     <tr><td><code>rules.overrides</code></td><td>Choosing the mode also allows your mod's <a href="#registry-overrides">overrides</a> and replaced calculations. The player is told. This is how a total conversion changes the game's own content.</td></tr>
+    <tr><td><code>home</code> <em>(snapshot6)</em></td><td>Begins the game before space travel. See <a href="#ages-atlas-and-official-addons">Ages Before Space</a>.</td></tr>
     <tr><td><code>victory</code></td><td>All of these have to be met. Leave it out to win with the Ascension Gate.</td></tr>
     <tr><td><code>defeat</code></td><td>Any one of these loses the game. The player can go on, but can't win any more.</td></tr>
   </tbody>
 </table>
 <p>Conditions are <code>day</code>, <code>population</code> (millions), <code>systems</code>, <code>worlds</code>, <code>warships</code>, <code>resource</code> and <code>tech</code> (both with a <code>target</code>), <code>ascension</code>, <code>rivals_gone</code>, <code>home_lost</code> and <code>bankrupt</code>. The first six take an <code>amount</code>; the others don't.</p>
+<p>There are more: <code>met</code> and <code>explored</code> (with an <code>amount</code>), <code>at_war</code>, <code>at_peace</code> and <code>quest</code> (with a <code>target</code>), and those for <a href="#ages-atlas-and-official-addons">ages before space</a>.</p>
 <p>A file with an unknown field or a number out of range isn't loaded. IDs without a namespace get your mod's, so write <code>solarsim:credits</code> for the game's own.</p>
 <h3>On a dedicated server</h3>
 <p>Set the mode for a new co-op galaxy in <code>settings.yml</code>. The server doesn't start if none of its mods has that mode.</p>
@@ -1223,6 +1241,283 @@ galaxy:
 <p><code>on</code> is <code>explore</code> (the usual) or <code>day</code>.</p>
 <h3>From Java</h3>
 <p><code>galaxy.quests()</code> gives the stage each quest is at. <code>startQuest(id)</code> and <code>setQuestStage(id, stage)</code> change it, and <code>QuestChangedEvent</code> and <code>CivilizationAppearedEvent</code> tell you what happened.</p>`,
+  },
+  {
+    id: "native-peoples-and-planet-map",
+    group: "Content Registries & JSON",
+    title: "Native Peoples & Planet Map (data/natives/*.json)",
+    summary: "Peoples who can't travel in space yet, and buildings placed exactly on a flat map of a world.",
+    body: `
+<div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot6</code>.</strong> Native peoples are Experimental, so their numbers may still change.</div>
+<h3>Native peoples</h3>
+<p>Some worlds of a new galaxy have people who can't travel in space yet. They are on by default, with or without mods, and suit modded species too. Players can study, trade with, ally with or subjugate them. Galaxies made before snapshot6 don't get any.</p>
+<h3><code>data/natives/velari.json</code></h3>
+<pre><code>{
+  "id": "mymod:velari",
+  "name": "Velari",
+  "species": "solarsim:aquatic",
+  "age": "bronze",
+  "population": 12,
+  "attitude": 20,
+  "chance": 0.5,
+  "minStars": 100
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code> <code>name</code> <code>species</code></td><td>Needed</td><td><code>name</code> is the people, as in "the Velari". <code>species</code> is one of the game's, or any mod's. They live on a world that suits it.</td></tr>
+    <tr><td><code>age</code></td><td>Any age</td><td><code>stone</code> <code>copper</code> <code>bronze</code> <code>iron</code> <code>ancient</code> <code>medieval</code> <code>early_modern</code> <code>modern</code>, or a number from 0 to 7.99: 2.5 is halfway through the Bronze Age.</td></tr>
+    <tr><td><code>population</code></td><td><code>0</code></td><td>Millions, up to 1,000,000. 0 is as many as their age can feed.</td></tr>
+    <tr><td><code>attitude</code></td><td>By chance</td><td>What they think of the player, -100 to 100.</td></tr>
+    <tr><td><code>chance</code></td><td><code>1</code></td><td>How likely they are to be in a galaxy, 0 to 1. They still need a world that suits them.</td></tr>
+    <tr><td><code>minStars</code></td><td><code>0</code></td><td>Not in galaxies with fewer stars.</td></tr>
+  </tbody>
+</table>
+<h3>In a script</h3>
+<pre><code>on native_met(e) {
+  e.people.setAttitude(e.people.attitude + 10)
+}</code></pre>
+<p><code>galaxy.natives</code> lists them all. <code>native_met</code> comes when the empire finds a people, and <code>native_changed</code> when they enter a new age or become something else to the empire. Both have <code>e.people</code>.</p>
+<table>
+  <thead><tr><th>A people has</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code> <code>name</code> <code>species</code> <code>native</code> <code>system</code> <code>world</code></td><td><code>native</code> is the id of your file, or <code>null</code> if the game made them up.</td></tr>
+    <tr><td><code>met</code></td><td>Whether the empire knows of them.</td></tr>
+    <tr><td><code>population</code> <code>age</code> <code>ageName</code> <code>attitude</code></td><td>As in the file. <code>age</code> is a number, <code>ageName</code> its name.</td></tr>
+    <tr><td><code>unrest</code></td><td>0 to 1 while they are ruled by force. At 1 they rise up.</td></tr>
+    <tr><td><code>relation</code></td><td><code>neutral</code> <code>studied</code> <code>trading</code> <code>allied</code> <code>subjugated</code> <code>joined</code>, or <code>ruled_by_others</code> in Versus.</td></tr>
+    <tr><td><code>setPopulation(n)</code> <code>setAge(n)</code> <code>setAttitude(n)</code> <code>setUnrest(n)</code></td><td>Change those values.</td></tr>
+    <tr><td><code>setRelation(name)</code></td><td>Changes the relation without asking or charging anyone. True if it is now as asked. Only the game sets <code>ruled_by_others</code>.</td></tr>
+  </tbody>
+</table>
+<h3>From Java</h3>
+<p><code>GalaxyHandle.natives()</code> gives a <code>NativeHandle</code> for each, with the same values. The events are <code>SimulationEvents.NativesMetEvent</code> and <code>NativesChangedEvent</code>.</p>
+<pre><code>ctx.events().subscribe(SimulationEvents.NativesMetEvent.class, e -&gt; {
+    if (e.people.age() &lt; 1) e.people.setAttitude(50);
+});</code></pre>
+<h3>Turning them off</h3>
+<p>A <a href="#registry-gamemodes">game mode</a> does it with <code>"rules": { "off": ["natives"] }</code>, and a server with <code>galaxy.native_peoples: false</code> in <a href="#server-amp"><code>settings.yml</code></a>.</p>
+<h3>Planet map</h3>
+<p>A flat map of a world that wraps around from east to west. Buildings stand exactly where the player puts them, and are seen at the same spot from space. Only mods open it: without one, players see no button.</p>
+<p>Open it from Java with <code>ui.openPlanetMap("Kepler b")</code>, or from a script with <code>ui.planetMap("Kepler b")</code>. Without a name (<code>null</code> in Java) it opens the homeworld.</p>
+<h3>A building on the map</h3>
+<p>Give a file in <code>data/buildings/</code> a <code>map</code> block, and the player places it.</p>
+<pre><code>{
+  "id": "example_ages:monument",
+  "name": "Monument",
+  "description": "It stays on the planet in the space ages, and lifts structurals by 2%.",
+  "costs": { "solarsim:structurals": 60 },
+  "requiredTech": "example_ages:casting",
+  "map": {
+    "ground": ["home"],
+    "shape": "obelisk",
+    "size": 2.4,
+    "limit": 1,
+    "age": "example_ages:bronze",
+    "home": { "stability": 6 },
+    "legacy": { "STRUCTURALS_INCOME_MULT": 1.02 }
+  }
+}</code></pre>
+<table>
+  <thead><tr><th>Field of <code>map</code></th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>ground</code></td><td><code>["home"]</code></td><td>Where it can stand: <code>land</code> <code>ocean</code> <code>rock</code> <code>coast</code> (land beside the sea), or <code>home</code>, wherever its people live.</td></tr>
+    <tr><td><code>settlement</code></td><td><code>false</code></td><td>People live in it. It holds the land around it, and grows from a camp to a city with its level.</td></tr>
+    <tr><td><code>needs</code></td><td>None</td><td>A deposit the region must have: <code>game</code> <code>fish</code> <code>fertile</code> <code>clay</code> <code>stone</code> <code>copper</code> <code>tin</code> <code>iron</code> <code>gold</code> <code>horses</code> <code>coal</code> <code>oil</code>.</td></tr>
+    <tr><td><code>limit</code></td><td><code>0</code></td><td>How many a civilization can have. 0 is any number.</td></tr>
+    <tr><td><code>spacing</code></td><td><code>2</code></td><td>How far it stays from others, in degrees, 0.2 to 60.</td></tr>
+    <tr><td><code>group</code></td><td>None</td><td>Only one building of a group can ever be built, such as one of four kinds of pyramid.</td></tr>
+    <tr><td><code>size</code></td><td><code>1</code></td><td>How large it is drawn, 0.25 to 6. A wonder is about 3.</td></tr>
+    <tr><td><code>shape</code></td><td><code>house</code></td><td>How it is drawn if it has no icon: <code>house</code> <code>hut</code> <code>field</code> <code>mine</code> <code>smith</code> <code>temple</code> <code>tower</code> <code>wall</code> <code>harbor</code> <code>factory</code> <code>school</code> <code>market</code> <code>pyramid</code> <code>steps</code> <code>ziggurat</code> <code>steep</code> <code>dome</code> <code>obelisk</code> <code>circle</code> <code>mill</code> <code>station</code> <code>palace</code>.</td></tr>
+    <tr><td><code>age</code> <code>lastAge</code></td><td>None</td><td>From this age on, and not begun after that one.</td></tr>
+    <tr><td><code>workers</code></td><td><code>0</code></td><td>How many people it needs, in the units of the game mode's <code>home</code> block.</td></tr>
+    <tr><td><code>home</code></td><td>None</td><td>What it makes before space travel. See <a href="#ages-atlas-and-official-addons">life at home</a>.</td></tr>
+    <tr><td><code>legacy</code></td><td>None</td><td><a href="#simulation"><code>ModifierKey</code></a> multipliers that stay in the space ages, 0.9 to 1.1 each.</td></tr>
+  </tbody>
+</table>`,
+  },
+  {
+    id: "ages-atlas-and-official-addons",
+    group: "Content Registries & JSON",
+    title: "Ages Before Space & Tree Looks (data/ages, choices, atlas)",
+    summary: "Begin a game long before the first rocket, with ages, governments and countries, and give the technology tree a look of its own.",
+    body: `
+<div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot6</code>.</strong> The <a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-ages">example-ages</a> mod has all of this in a few small files. SolarSim: Groundwork is a full game made with it.</div>
+<h3>Ages before space</h3>
+<p>A game mode can begin on one planet, long before the first rocket. The space game waits at day 0 while settlements, food, knowledge, plagues, revolutions and other countries run on a clock of their own. After the last age, the usual game begins. This is for one player: co-op, servers and Versus can't start such a mode.</p>
+<h3><code>data/ages/hearth.json</code></h3>
+<pre><code>{
+  "id": "example_ages:hearth",
+  "name": "Hearth Age",
+  "description": "One fire, one camp, and a field to plant.",
+  "from": -8000,
+  "to": -3000,
+  "minutes": 6,
+  "sky": "#2A1C14",
+  "accent": "#E0A060",
+  "goals": [
+    { "type": "tech", "target": "example_ages:farming" },
+    { "type": "building", "target": "example_ages:farm", "amount": 1 },
+    { "type": "people", "amount": 8 }
+  ]
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code> <code>name</code></td><td>Needed</td><td>A <code>description</code> of up to 600 characters is optional.</td></tr>
+    <tr><td><code>from</code> <code>to</code></td><td>Needed</td><td>Years, negative before year 1. <code>to</code> must be later than <code>from</code>. The calendar slows down as it nears <code>to</code>, and never passes it.</td></tr>
+    <tr><td><code>minutes</code></td><td><code>30</code></td><td>About how long the age takes at normal speed. This only sets the pace of the calendar.</td></tr>
+    <tr><td><code>goals</code></td><td>None</td><td>Up to 8. The age is over when all are met, never by the date alone.</td></tr>
+    <tr><td><code>sky</code> <code>accent</code></td><td>Dark blue, orange</td><td>Colors of its screens.</td></tr>
+  </tbody>
+</table>
+<p>Goals take the <a href="#registry-gamemodes">conditions of game modes</a>, and these:</p>
+<table>
+  <thead><tr><th>Goal</th><th>Met when</th></tr></thead>
+  <tbody>
+    <tr><td><code>people</code> <code>regions</code> <code>stability</code> <code>health</code></td><td>There are at least <code>amount</code>.</td></tr>
+    <tr><td><code>building</code></td><td><code>amount</code> of the building <code>target</code> stand. A group's name counts all of that group.</td></tr>
+    <tr><td><code>age</code></td><td>The age <code>target</code> is the present one.</td></tr>
+    <tr><td><code>choice</code></td><td><code>target</code> is chosen. A group's name means any choice of that group.</td></tr>
+    <tr><td><code>country_war</code></td><td>The player is at war with another country.</td></tr>
+  </tbody>
+</table>
+<p>A technology can name an <code>age</code> too, and is then part of it. For events and quests, use the <code>age</code> condition. A new age sends the event <code>age_began</code> to scripts, with <code>e.age</code>, and <code>SimulationEvents.AgeBeganEvent</code> to Java. The age is <code>solarsim:planetary</code> once the ages are over.</p>
+<h3>The game mode</h3>
+<p>The <code>home</code> block of a file in <code>data/gamemodes/</code> starts it all:</p>
+<pre><code>{
+  "id": "example_ages:two_ages",
+  "name": "Two Ages",
+  "description": "Begin with one camp, learn to farm, and raise a monument. Then the usual game begins. For one player.",
+  "home": {
+    "ages": ["example_ages:hearth", "example_ages:bronze"],
+    "people": 4,
+    "food": 45,
+    "materials": 30,
+    "countries": {
+      "from": "example_ages:bronze",
+      "least": 2,
+      "most": 3,
+      "names": ["Arda", "Belmar", "Corvane", "Dessa"]
+    },
+    "words": {
+      "ocean": {
+        "stage1": "Reef camp",
+        "stage2": "Reef village",
+        "farm": "Kelp Farm",
+        "farming": "Kelp Farming"
+      }
+    }
+  }
+}</code></pre>
+<table>
+  <thead><tr><th>Field of <code>home</code></th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>ages</code></td><td>Needed</td><td>1 to 24 ages, in order.</td></tr>
+    <tr><td><code>people</code> <code>food</code> <code>materials</code></td><td><code>3</code>, <code>40</code>, <code>20</code></td><td>What there is at first. One of <code>people</code> is a family in the first age and a city district in the last.</td></tr>
+    <tr><td><code>countries</code></td><td>None</td><td>Other countries: the age they appear <code>from</code>, the <code>least</code> and <code>most</code> there can be (up to 12), and their <code>names</code>.</td></tr>
+    <tr><td><code>words</code></td><td>None</td><td>Other names for technologies, buildings and choices, by species id, or <code>ocean</code> <code>land</code> <code>rock</code> for all others who live there. <code>stage1</code> to <code>stage5</code> name a settlement as it grows.</td></tr>
+  </tbody>
+</table>
+<h3>Life at home</h3>
+<p>Buildings, technologies and choices change life before space travel with a <code>home</code> block. The keys are <code>food</code> <code>materials</code> <code>wealth</code> <code>knowledge</code> <code>growth</code> <code>stability</code> <code>health</code> <code>housing</code> <code>defense</code>.</p>
+<table>
+  <thead><tr><th>Key</th><th>In a building</th><th>In a technology or choice</th></tr></thead>
+  <tbody>
+    <tr><td><code>food</code> <code>materials</code> <code>wealth</code> <code>knowledge</code> <code>growth</code></td><td>Amount each second at normal speed</td><td>A share: <code>0.1</code> is 10% more</td></tr>
+    <tr><td><code>stability</code> <code>health</code></td><td>Points</td><td>Points</td></tr>
+    <tr><td><code>housing</code> <code>defense</code></td><td>Points</td><td>Percent: <code>10</code> is 10% more</td></tr>
+  </tbody>
+</table>
+<h3><code>data/choices/chief.json</code></h3>
+<p>A government, a belief, or whatever you like. A civilization has at most one of each <code>group</code>. When people overthrow their rulers, <code>government</code> is what has to change.</p>
+<pre><code>{
+  "id": "example_ages:chief",
+  "group": "government",
+  "name": "Chief",
+  "description": "One voice, quick work.",
+  "age": "example_ages:bronze",
+  "home": { "materials": 0.1, "stability": -2 },
+  "legacy": { "CRAFT_SPEED_MULT": 1.02 }
+}</code></pre>
+<p>It can also have a <code>lastAge</code>, and a technology it <code>requires</code>. <code>legacy</code> stays in the space ages: <a href="#simulation"><code>ModifierKey</code></a> multipliers, 0.9 to 1.1 each.</p>
+<h3>Effects of events and quests</h3>
+<p>Before space travel, <a href="#registry-quests">effects</a> can also be:</p>
+<table>
+  <thead><tr><th>Effect</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>people</code></td><td>Adds a share of the people: <code>-0.1</code> takes 10%.</td></tr>
+    <tr><td><code>stability</code> <code>health</code></td><td>Adds points.</td></tr>
+    <tr><td><code>plague</code></td><td>A plague comes, as strong as <code>amount</code>.</td></tr>
+    <tr><td><code>revolution</code></td><td>The people rise up.</td></tr>
+    <tr><td><code>country_war</code></td><td>Another country attacks.</td></tr>
+    <tr><td><code>country_attitude</code></td><td>Every country thinks better or worse of the player by <code>amount</code>.</td></tr>
+    <tr><td><code>choose</code></td><td>Makes the choice <code>target</code>.</td></tr>
+  </tbody>
+</table>
+<h3>When your mod opens</h3>
+<p>Before space travel, other mods stay closed until their time comes. That is the earliest age their technologies ask for, or the Planetary Age. Say it yourself with <code>startsAt</code> in <code>mod.json</code>. Species can always be chosen.</p>
+<h3>Technology tree looks: <code>data/atlas/*.json</code></h3>
+<p>Shows your technologies in the Technology Atlas as something other than a galaxy.</p>
+<pre><code>{
+  "id": "example_ages:two_ages",
+  "name": "Two Ages",
+  "layout": "timeline",
+  "parts": [
+    {
+      "name": "Hearth Age",
+      "age": "example_ages:hearth",
+      "top": "#4A3324",
+      "bottom": "#241710",
+      "pattern": "cave",
+      "ink": "#60E8B080",
+      "shape": "circle",
+      "fill": "#8A5A38",
+      "edge": "#E0A060",
+      "line": "curved",
+      "lineColor": "#C09070"
+    },
+    {
+      "name": "Bronze Age",
+      "age": "example_ages:bronze",
+      "top": "#5A4418",
+      "bottom": "#2A1E0A",
+      "pattern": "bronze",
+      "ink": "#58FFE0A0",
+      "shape": "custom",
+      "outline": [0, -1, 0.9, -0.3, 0.6, 0.9, -0.6, 0.9, -0.9, -0.3],
+      "fill": "#A07830",
+      "edge": "#F0C870",
+      "line": "stepped",
+      "lineColor": "#E0C080",
+      "dashed": true
+    }
+  ]
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>layout</code></td><td><code>timeline</code></td><td><code>timeline</code> (left to right), <code>rings</code> (around a middle), <code>tree</code> (from the bottom up) or <code>custom</code>.</td></tr>
+    <tr><td><code>places</code></td><td>None</td><td><code>{ "mymod:fire": [0, 2] }</code>: x and y of single technologies, one step apart being 1. For <code>custom</code>, place them all.</td></tr>
+    <tr><td><code>parts</code></td><td>Needed</td><td>1 to 24 parts, in order. A technology belongs to the first part that names it or its age, or else to the last.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Field of a part</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>name</code> <code>age</code> <code>techs</code></td><td>None</td><td>Its title, and the technologies in it: those of an <code>age</code>, a list of <code>techs</code>, or both.</td></tr>
+    <tr><td><code>top</code> <code>bottom</code></td><td>Dark blue, near black</td><td>Background colors, from the top down.</td></tr>
+    <tr><td><code>pattern</code> <code>ink</code></td><td><code>none</code>, faint white</td><td>What is drawn over them, and its color: <code>cave</code> <code>clay</code> <code>bronze</code> <code>papyrus</code> <code>manuscript</code> <code>engraving</code> <code>blueprint</code> <code>stars</code> <code>grid</code> <code>waves</code>.</td></tr>
+    <tr><td><code>shape</code></td><td><code>circle</code></td><td>Of a technology: <code>circle</code> <code>square</code> <code>hexagon</code> <code>shield</code> <code>arch</code> <code>gear</code> <code>tablet</code> <code>diamond</code> <code>custom</code>.</td></tr>
+    <tr><td><code>outline</code></td><td>None</td><td>For the shape <code>custom</code> only: 3 to 64 points as x, y pairs. The shape's edges are at -1 and 1.</td></tr>
+    <tr><td><code>fill</code> <code>edge</code></td><td>Blue, white</td><td>Colors of a technology that is known, and of its edge.</td></tr>
+    <tr><td><code>line</code> <code>lineColor</code> <code>dashed</code></td><td><code>curved</code>, faint white, <code>false</code></td><td>How technologies are joined: <code>curved</code> <code>straight</code> <code>stepped</code>.</td></tr>
+    <tr><td><code>art</code></td><td>None</td><td>Up to 64 more shapes on the background, written like <a href="#visuals">icons made of shapes</a>. Their middle is the middle of the part.</td></tr>
+  </tbody>
+</table>
+<p>Colors are <code>#RRGGBB</code>, or <code>#AARRGGBB</code> to let some of the background through.</p>
+<h3>Official add-ons and source code</h3>
+<p>SolarSim: Antimatter Frontier and SolarSim: Groundwork are official add-ons: normal <code>.ssmod</code> files with a badge on the mods site. Only the site's staff can give the badge, and uploads or tags can't claim it. Any mod's release can have its source code beside it. See <a href="#mods-api">Publishing</a>.</p>`,
   },
   {
     id: "registry-overrides",
@@ -1497,6 +1792,19 @@ mods override revoke &lt;category|target&gt;</code></pre>
   </tbody>
 </table>
 <p>Models are drawn as shaded 2D pictures from 24 angles, not as live 3D. There are no bones or model animations: use <code>spin</code>, <code>pulse</code> or a sprite sheet.</p>
+<h3>Particle effects</h3>
+<p>An <code>effect</code> is a burst of particles. All of it is optional.</p>
+<table>
+  <thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>count</code> <code>seconds</code></td><td><code>24</code>, <code>0.8</code></td><td>How many particles (1 to 200), and how long they last (0.05 to 10)</td></tr>
+    <tr><td><code>speed</code> <code>gravity</code></td><td><code>60</code>, <code>0</code></td><td>How fast they fly off, and how strongly they are pulled down. Negative gravity lifts them.</td></tr>
+    <tr><td><code>angle</code> <code>spread</code></td><td><code>0</code>, <code>360</code></td><td>The direction they fly in and how wide they fan out, in degrees. 360 is every way.</td></tr>
+    <tr><td><code>size</code> <code>endSize</code></td><td><code>3</code>, <code>0</code></td><td>How large they are at first and at the end</td></tr>
+    <tr><td><code>color</code> <code>endColor</code></td><td>White, clear white</td><td>Their color at first and at the end</td></tr>
+    <tr><td><code>sprite</code></td><td>None</td><td>A PNG to draw instead of a dot</td></tr>
+  </tbody>
+</table>
 <h3>File formats and limits</h3>
 <table>
   <thead><tr><th>File</th><th>Format</th><th>Limit</th></tr></thead>
@@ -1593,7 +1901,7 @@ replace upkeep "Half the usual upkeep" (e, usual) { return usual / 2 }
   <thead><tr><th>Object</th><th>Some of what it has</th></tr></thead>
   <tbody>
     <tr><td><code>empire</code></td><td><code>day</code> <code>species</code> <code>colonies</code> <code>craft</code> <code>techs</code> <code>population</code> <code>warships</code>, <code>resource(id)</code>, <code>add(id, amount)</code>, <code>spend(id, amount)</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>setModifier(id, key, value)</code>, <code>sendCargoShip(name, system)</code></td></tr>
-    <tr><td><code>galaxy</code></td><td><code>name</code> <code>systems</code> <code>rivals</code> <code>quests</code> <code>gameMode</code>, <code>find(name)</code>, <code>startQuest(id)</code>, <code>setQuestStage(id, stage)</code>, <code>spawnCivilization(id)</code>, <code>setField(id, system, {body, x, y, pull, drag, radius})</code></td></tr>
+    <tr><td><code>galaxy</code></td><td><code>name</code> <code>systems</code> <code>rivals</code> <a href="#native-peoples-and-planet-map"><code>natives</code></a> <code>quests</code> <code>gameMode</code>, <code>find(name)</code>, <code>startQuest(id)</code>, <code>setQuestStage(id, stage)</code>, <code>spawnCivilization(id)</code>, <code>setField(id, system, {body, x, y, pull, drag, radius})</code></td></tr>
     <tr><td>a colony</td><td><code>name</code> <code>population</code> <code>morale</code> <code>supplied</code> <code>pollution</code>, <code>level(building)</code>, <code>setLevel(building, n)</code>, <code>setMorale(n)</code>, <code>setRate(resource, perDay)</code></td></tr>
     <tr><td>a craft</td><td><code>id</code> <code>type</code> <code>system</code> <code>fuel</code> <code>hull</code> <code>motion</code>, <code>push(x, y)</code>, <code>setFuel(n)</code></td></tr>
     <tr><td>a rival</td><td><code>name</code> <code>attitude</code> <code>relation</code> <code>atWar</code> <code>techAge</code> <code>warships</code> <code>role</code>, <code>setAttitude(n)</code>, <code>setTreaty(treaty, on)</code>, <code>startWar(youAttack)</code>, <code>makePeace()</code></td></tr>
@@ -1601,7 +1909,7 @@ replace upkeep "Half the usual upkeep" (e, usual) { return usual / 2 }
   </tbody>
 </table>
 <h3>Events</h3>
-<p>These can be stopped with <code>e.cancel("why")</code>: <code>research</code> <code>launch</code> <code>battle</code> <code>war</code> <code>peace</code> <code>demand</code> <code>raid</code> <code>hazard</code> <code>build</code> <code>trade</code> <code>treaty</code>. These tell you afterwards: <code>galaxy_created</code> <code>galaxy_loaded</code> <code>galaxy_saving</code> <code>day</code> <code>colony_founded</code> <code>colony_captured</code> <code>colony_lost</code> <code>researched</code> <code>craft_arrived</code> <code>craft_destroyed</code> <code>relations</code> <code>demand_answered</code> <code>goal</code> <code>victory</code> <code>mode_ended</code> <code>quest</code> <code>civilization</code>. What <code>e</code> holds is named after the event: <code>e.day</code>, <code>e.tech</code>, <code>e.colony</code>, <code>e.system</code>. A wrong name is an error that lists the right ones in the log.</p>
+<p>These can be stopped with <code>e.cancel("why")</code>: <code>research</code> <code>launch</code> <code>battle</code> <code>war</code> <code>peace</code> <code>demand</code> <code>raid</code> <code>hazard</code> <code>build</code> <code>trade</code> <code>treaty</code>. These tell you afterwards: <code>galaxy_created</code> <code>galaxy_loaded</code> <code>galaxy_saving</code> <code>day</code> <code>colony_founded</code> <code>colony_captured</code> <code>colony_lost</code> <code>researched</code> <code>craft_arrived</code> <code>craft_destroyed</code> <code>relations</code> <code>demand_answered</code> <code>goal</code> <code>victory</code> <code>mode_ended</code> <code>quest</code> <code>civilization</code>, and from snapshot6 <code>native_met</code> <code>native_changed</code> <code>age_began</code>. What <code>e</code> holds is named after the event: <code>e.day</code>, <code>e.tech</code>, <code>e.colony</code>, <code>e.system</code>. A wrong name is an error that lists the right ones in the log.</p>
 <h3>Screens and displays</h3>
 <pre><code>on started(e) {
     if supports("screens") {
@@ -1896,19 +2204,25 @@ public class MyData implements ModDataGenerator {
     body: `
 <h3>Publishing in the Browser</h3>
 <p>Visit <a href="https://mods.solarsim.fun">mods.solarsim.fun</a> &rarr; <strong>Sign in</strong> with your Not a Glitch account &rarr; open <strong>Creator Dashboard</strong> to create projects, select compatible platforms, upload <code>.ssmod</code> / <code>.jar</code> releases, delete versions, and mint API tokens for CI.</p>
+<p>A mod's page can also have up to 15 screenshots, 3 of them on its Overview, and each release can have its source code to read. Official add-ons have a badge that only the site's staff can give.</p>
 <h3>SolarSim Native API (<code>https://mods.solarsim.fun/v1</code>)</h3>
 <table>
   <thead><tr><th>Method &amp; Path</th><th>Auth</th><th>Description</th></tr></thead>
   <tbody>
     <tr><td><code>GET /v1/health</code></td><td>Public</td><td>Service health &amp; enabled APIs (<code>v1</code>, <code>v2-modrinth</code>, <code>amp-store</code>).</td></tr>
-    <tr><td><code>GET /v1/search?q=&amp;side=&amp;platform=&amp;category=&amp;gameVersion=&amp;sort=&amp;limit=&amp;offset=</code></td><td>Public</td><td>Search catalog (<code>platform=android|desktop|server</code>, <code>sort=downloads|updated|newest|name</code>).</td></tr>
-    <tr><td><code>GET /v1/mods/:slugOrId</code></td><td>Public</td><td>Project metadata + the latest version that runs on <code>?gameVersion=</code> (or the <code>X-SolarSim-Game-Version</code> header). Without one, the current full release is assumed; <code>any</code> turns the check off.</td></tr>
-    <tr><td><code>GET /v1/mods/:slugOrId/versions</code></td><td>Public</td><td>All uploaded versions, or only those that run on <code>?gameVersion=</code>. A release runs on the game version it was uploaded for and anything newer.</td></tr>
+    <tr><td><code>GET /v1/search?q=&amp;side=&amp;platform=&amp;category=&amp;gameVersion=&amp;official=&amp;sort=&amp;limit=&amp;offset=</code></td><td>Public</td><td>Search catalog (<code>platform=android|desktop|server</code>, <code>sort=downloads|updated|newest|name</code>, <code>official=true</code> for official add-ons only).</td></tr>
+    <tr><td><code>GET /v1/mods/:slugOrId</code></td><td>Public</td><td>Project metadata, <code>official</code>, + the latest version that runs on <code>?gameVersion=</code> (or the <code>X-SolarSim-Game-Version</code> header). Without one, the current full release is assumed; <code>any</code> turns the check off.</td></tr>
+    <tr><td><code>GET /v1/mods/:slugOrId/versions</code></td><td>Public</td><td>All uploaded versions, or only those that run on <code>?gameVersion=</code>. A release runs on the game version it was uploaded for and anything newer. <code>sourceCode</code> has the name, size, SHA-256 and address of its source code, or is <code>null</code>.</td></tr>
     <tr><td><code>GET /v1/versions/:versionId/download</code></td><td>Public</td><td>Streams archive with <code>X-SolarSim-SHA256</code> &amp; <code>ETag</code>.</td></tr>
+    <tr><td><code>GET /v1/versions/:versionId/source</code></td><td>Public</td><td>The release's source code as a ZIP, if it has one. Games never download it, and it doesn't count as a download of the mod.</td></tr>
+    <tr><td><code>GET /v1/mods/:slugOrId/gallery</code></td><td>Public</td><td>Screenshots: <code>url</code>, <code>caption</code>, <code>width</code>, <code>height</code>, and <code>featured</code> for those on the Overview page.</td></tr>
     <tr><td><code>GET /v1/auth/status</code></td><td>Optional</td><td>Returns signed-in NAG user &amp; <code>nagEnabled</code>.</td></tr>
     <tr><td><code>GET /v1/my/mods</code></td><td>Auth</td><td>Lists projects owned by current user with versions.</td></tr>
     <tr><td><code>POST /v1/mods</code></td><td>Auth</td><td>Create project (<code>slug</code>, <code>name</code>, <code>side</code>, <code>platforms</code>, <code>summary</code>, <code>description</code>, <code>license</code>, <code>sourceUrl</code>).</td></tr>
     <tr><td><code>POST /v1/mods/:slug/versions</code></td><td>Auth</td><td>Upload raw ZIP body (up to 64 MB). The archive goes through the game's sandbox check first, and is refused with the reasons if it fails. Version, API version, platforms, dependencies and signature are read from the archive, and its <code>id</code> must be the project's slug. Optional headers: <code>X-SolarSim-Filename</code>, <code>X-SolarSim-Changelog</code>, <code>X-SolarSim-Game-Version</code> (default: <code>minGameVersion</code>), and <code>X-SolarSim-Version</code>, which must match the archive.</td></tr>
+    <tr><td><code>POST / DELETE /v1/mods/:slug/versions/:verId/source</code></td><td>Auth</td><td>Add, replace or remove a release's source code: a normal ZIP of up to 32 MB, as the raw body.</td></tr>
+    <tr><td><code>POST /v1/mods/:slug/gallery</code></td><td>Auth</td><td>Add a screenshot: a PNG of up to 8 MB and 4096 &times; 4096, as the raw body. <code>X-SolarSim-Caption</code> is its caption, URL-encoded, up to 300 characters. At most 15 for each mod.</td></tr>
+    <tr><td><code>PATCH / DELETE /v1/mods/:slug/gallery/:imageId</code></td><td>Auth</td><td>Change <code>caption</code> or <code>featured</code> (at most 3) as JSON, or remove the screenshot.</td></tr>
     <tr><td><code>DELETE /v1/mods/:slug</code> / <code>.../versions/:verId</code></td><td>Auth</td><td>Delete project or release &amp; stored artifact.</td></tr>
     <tr><td><code>GET / POST / DELETE /v1/tokens</code></td><td>Auth</td><td>List, mint (<code>ssmod_...</code>), or revoke Bearer API tokens.</td></tr>
   </tbody>
@@ -1932,6 +2246,43 @@ public class MyData implements ModDataGenerator {
     summary: "settings.yml reference, SolarSimServer.jar CLI, Server Panel, AMP 2.8.0.4 template, and complete mod examples.",
     body: `
 <h3>Dedicated Server <code>settings.yml</code></h3>
+<p>Two spaces before each setting, below its section. An unknown setting stops the server from starting, so leave out what your version doesn't have. Most <code>galaxy</code> settings only apply to a new or reset galaxy.</p>
+<table>
+  <thead><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>server.mode</code></td><td><code>dedicated</code></td><td><code>dedicated</code> hosts a galaxy and a relay, <code>relay</code> only a relay.</td></tr>
+    <tr><td><code>server.game_mode</code></td><td><code>vs</code></td><td><code>vs</code>: a civilization for each player. <code>coop</code>: one for all.</td></tr>
+    <tr><td><code>server.account_mode</code></td><td><code>online</code></td><td><code>online</code> asks for a Not a Glitch account, <code>offline</code> lets guests in.</td></tr>
+    <tr><td><code>server.offline_registration</code></td><td><code>true</code></td><td>In <code>offline</code> mode, players register a name and password of their own for this server.</td></tr>
+    <tr><td><code>server.name</code> <code>server.password</code></td><td>SolarSim Galaxy, none</td><td>Up to 80 characters, and a password to join.</td></tr>
+    <tr><td><code>server.visibility</code></td><td><code>public</code></td><td><code>private</code> stays out of the server list. Players join with the code.</td></tr>
+    <tr><td><code>server.relay_address</code></td><td>Empty</td><td>Another relay to host through, as <code>host</code> or <code>host:port</code>. Empty uses the server's own.</td></tr>
+    <tr><td><code>server.data_dir</code></td><td><code>solarsim-server-data</code></td><td>Where galaxies, players and mods are kept.</td></tr>
+    <tr><td><code>server.port</code></td><td><code>47620</code></td><td>1024 to 65534, or from 1025 with the web map on.</td></tr>
+    <tr><td><code>server.max_players</code></td><td><code>256</code></td><td>1 to 256.</td></tr>
+    <tr><td><code>server.speed_index</code></td><td><code>3</code></td><td>0 to 6: 0.25&times;, 0.5&times;, 0.75&times;, 1&times;, 1.5&times;, 2&times;, 4&times;.</td></tr>
+    <tr><td><code>server.pause_when_empty</code></td><td><code>false</code></td><td>Stops the clock while nobody plays.</td></tr>
+    <tr><td><code>server.autosave_seconds</code></td><td><code>300</code></td><td>30 to 86400.</td></tr>
+    <tr><td><code>server.log_retention_days</code></td><td><code>30</code></td><td>1 to 365.</td></tr>
+    <tr><td><code>galaxy.seed</code></td><td><code>random</code></td><td><code>random</code>, or 0 to 999999.</td></tr>
+    <tr><td><code>galaxy.shape</code></td><td><code>spiral</code></td><td><code>spiral</code> <code>barred_spiral</code> <code>elliptical</code> <code>ring</code> <code>irregular</code></td></tr>
+    <tr><td><code>galaxy.stars</code></td><td><code>330</code></td><td>50 to 2000, in steps of 10.</td></tr>
+    <tr><td><code>galaxy.habitable_percentage</code></td><td><code>50</code></td><td>Stars with living worlds: 0 to 100, in steps of 5.</td></tr>
+    <tr><td><code>galaxy.hyperlanes</code></td><td><code>normal</code></td><td><code>sparse</code> <code>normal</code> <code>dense</code> <code>very_dense</code></td></tr>
+    <tr><td><code>galaxy.hazard_percentage</code></td><td><code>30</code></td><td>Hazard stars: 0 to 50, in steps of 10.</td></tr>
+    <tr><td><code>galaxy.reveal_map</code></td><td><code>false</code></td><td>The whole map is known from the start.</td></tr>
+    <tr><td><code>galaxy.fog_of_war</code></td><td><code>false</code></td><td>Hides other civilizations' territory from players without diplomatic access to it.</td></tr>
+    <tr><td><code>galaxy.computer_civilizations</code></td><td><code>true</code></td><td>Computer-run civilizations to meet, trade with and fight.</td></tr>
+    <tr><td><code>galaxy.native_peoples</code></td><td><code>true</code></td><td>From snapshot6, Experimental: <a href="#native-peoples-and-planet-map">peoples</a> who can't travel in space yet.</td></tr>
+    <tr><td><code>galaxy.scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only.</td></tr>
+    <tr><td><code>galaxy.worldgen</code></td><td>Empty</td><td>A mod's <a href="#registry-worldgen">galaxy type</a>, such as <code>mymod:frozen_reach</code>.</td></tr>
+    <tr><td><code>map.enabled</code> <code>map.public</code></td><td>true, true</td><td>A read-only web map on the port below the server's, and whether other computers can open it.</td></tr>
+    <tr><td><code>relay.public</code></td><td><code>false</code></td><td>Lets players list the public rooms of this relay.</td></tr>
+    <tr><td><code>relay.connections_per_ip</code></td><td><code>256</code></td><td>8 to 1024, for players who share an address.</td></tr>
+    <tr><td><code>relay.no_browser</code> <code>relay.no_upnp</code></td><td>true, true</td><td>Don't open the panel in a browser, and don't ask the router to open the port.</td></tr>
+  </tbody>
+</table>
+<h4>Mods</h4>
 <pre><code>mods:
   enabled: true
   push_client_mods: true   # send players the UNIVERSAL mods they don't have
@@ -2101,44 +2452,5 @@ mods override revoke &lt;category|target&gt;</code></pre>
     }
   ]
 }</code></pre>`,
-  },
-  {
-    id: "native-peoples-and-planet-map",
-    group: "Next snapshot",
-    title: "Native Peoples & Planet Map",
-    summary: "Experimental pre-space peoples (data/natives/*.json) and mod-opened flat wrap-around planet maps with exact placement.",
-    body: `
-<p><strong>Native peoples</strong> (Experimental, enabled by default via <code>galaxy.native_peoples: true</code> in <code>settings.yml</code>) place pre-space peoples on suitable worlds in new galaxies, including worlds suited to modded species. Players can study, trade with, ally with or subjugate them alongside existing treaties.</p>
-<ul>
-  <li>Define custom native peoples in <code>data/natives/*.json</code>.</li>
-  <li>Events: <code>native_met</code> and <code>native_changed</code>.</li>
-  <li>Game modes can turn them off with <code>rules.off: ["natives"]</code>.</li>
-  <li>Server keys: <code>galaxy.native_peoples</code>, <code>galaxy.scenario</code>, and <code>galaxy.worldgen</code>.</li>
-</ul>
-<h3>Planet Map Backend</h3>
-<p>The flat wrap-around planet map is built into the game and opened by mods (no button appears without a mod). Placed structures save their longitude/latitude and zone and appear at the same coordinates on both the flat map and the spinning planet in space.</p>
-<ul>
-  <li>Add a <code>map</code> block to <code>data/buildings/*.json</code> with <code>settlement</code>, <code>ground</code> (<code>home</code>, <code>land</code>, <code>ocean</code>, <code>rock</code>, <code>coast</code>), <code>shape</code>, <code>age</code>, <code>lastAge</code>, <code>needs</code>, <code>group</code>, <code>limit</code>, <code>workers</code>, <code>spacing</code>, <code>size</code>, <code>home</code> and <code>legacy</code>.</li>
-  <li>Open it from Java with <code>ui.openPlanetMap(body)</code> or from a script with <code>ui.planetMap(body)</code>. Without a name it opens the homeworld.</li>
-</ul>`,
-  },
-  {
-    id: "ages-atlas-and-official-addons",
-    group: "Next snapshot",
-    title: "Historical Ages, Custom Atlases & Official Add-ons",
-    summary: "Pre-space ages (data/ages/, data/choices/), custom technology tree atlases (data/atlas/), startsAt locking and sourceZip.",
-    body: `
-<p>Mods can define pre-space historical ages before the Planetary Age. While active, the space simulation waits at day 0 and a deterministic homeland clock runs settlements, food, materials, wealth, knowledge, stability, health, plagues, revolutions and rival countries.</p>
-<ul>
-  <li><code>data/ages/*.json</code>: name, calendar range, target minutes, sky/accent colors and goals.</li>
-  <li><code>data/choices/*.json</code>: government, belief or similar groups with optional <code>lastAge</code>, <code>requires</code>, <code>home</code> stats and <code>legacy</code> modifiers (capped to ±10% each when entering space).</li>
-  <li><code>data/gamemodes/*.json</code> <code>home</code> block: ordered <code>ages</code>, starting people/food/materials, rival country settings and species-specific <code>words</code>.</li>
-  <li><code>mod.json</code> <code>startsAt</code>: locks a mod until the specified age (defaults to its earliest technology's age, or the Planetary Age).</li>
-  <li><code>data/atlas/*.json</code>: custom technology tree layouts (<code>timeline</code>, <code>rings</code>, <code>tree</code>, <code>custom</code>), procedural backgrounds, node shapes and connector lines.</li>
-</ul>
-<p>In a <code>home</code> block, a building gives amounts each second. A technology or choice gives shares: <code>0.1</code> is 10% more. <code>stability</code> and <code>health</code> are always points. <code>housing</code> and <code>defense</code> are points for a building and percent for a technology or choice.</p>
-<p>The <code>example-ages</code> folder in the SDK is a small mod with all of this. A data generator can write the same files with <code>age</code>, <code>choice</code> and <code>atlas</code>.</p>
-<h3>Official Add-ons &amp; Optional Source Zips</h3>
-<p>Official add-ons (such as SolarSim: Antimatter Frontier and SolarSim: Groundwork) remain normal <code>.ssmod</code> files on the catalog. The <code>official</code> badge is given only by site staff and cannot be claimed by uploads or tags. Release source archives are built with the <code>sourceZip</code> Gradle task and stored in <code>mod_version_files</code> so no game client ever downloads them.</p>`,
   },
 ];
