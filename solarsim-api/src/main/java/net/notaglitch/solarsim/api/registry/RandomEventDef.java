@@ -8,7 +8,8 @@ import java.util.Map;
 /**
  * Definition of a random narrative/gameplay event with branching choices.
  *
- * @param spawn when it can come up; null for the usual, on exploring a system
+ * @param title  this, the body and the choices may say {@code {tribe}} for the name of the tribe it is about
+ * @param spawn  when it can come up; null for the usual, on exploring a system
  */
 public record RandomEventDef(
         ModId id,
@@ -42,16 +43,24 @@ public record RandomEventDef(
         }
     }
 
+    /**
+     * @param requires a technology the player has to know before they can choose this, or null. At least one choice of an event needs none
+     */
     public record EventChoiceDef(
             String id,
             String label,
             String outcomeText,
             Map<ModId, Double> resourceDeltas,
             ModId unlockTech,
-            List<Effect> effects
+            List<Effect> effects,
+            ModId requires
     ) {
+        public EventChoiceDef(String id, String label, String outcomeText, Map<ModId, Double> resourceDeltas, ModId unlockTech, List<Effect> effects) {
+            this(id, label, outcomeText, resourceDeltas, unlockTech, effects, null);
+        }
+
         public EventChoiceDef(String id, String label, String outcomeText, Map<ModId, Double> resourceDeltas, ModId unlockTech) {
-            this(id, label, outcomeText, resourceDeltas, unlockTech, null);
+            this(id, label, outcomeText, resourceDeltas, unlockTech, null, null);
         }
 
         public EventChoiceDef {
@@ -66,5 +75,6 @@ public record RandomEventDef(
         body = body == null ? "" : body;
         weight = Math.max(0.0, weight);
         choices = choices == null ? List.of() : List.copyOf(choices);
+        if (!choices.isEmpty() && choices.stream().allMatch(c -> c.requires() != null)) throw new IllegalArgumentException("At least one choice has to be open to everyone: " + id);
     }
 }

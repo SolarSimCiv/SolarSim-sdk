@@ -51,6 +51,10 @@
           "unlockTech": {
             "type": "string"
           },
+          "requires": {
+            "type": "string",
+            "description": "A technology the player has to know before they can choose this"
+          },
           "effects": {
             "type": "array",
             "items": {
@@ -83,7 +87,11 @@
                     "revolution",
                     "country_war",
                     "country_attitude",
-                    "choose"
+                    "choose",
+                    "meet_tribe",
+                    "tribe_attitude",
+                    "share_ages",
+                    "tech_hint"
                   ]
                 },
                 "target": {
@@ -185,7 +193,10 @@
                   "choice",
                   "stability",
                   "health",
-                  "country_war"
+                  "country_war",
+                  "tribe_met",
+                  "tribe_unmet",
+                  "tribe_behind"
                 ]
               },
               "amount": {

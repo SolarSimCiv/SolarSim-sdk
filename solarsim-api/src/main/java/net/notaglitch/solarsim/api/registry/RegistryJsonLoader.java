@@ -134,7 +134,8 @@ public final class RegistryJsonLoader {
                         ModJson.getString(cm, "outcomeText", ""),
                         parseIdDoubleMap(ModJson.getObject(cm, "resourceDeltas"), defaultNamespace),
                         tech,
-                        effects(cm, "effects", defaultNamespace)
+                        effects(cm, "effects", defaultNamespace),
+                        id(cm, "requires", defaultNamespace)
                 ));
             }
         }
@@ -240,11 +241,13 @@ public final class RegistryJsonLoader {
 
     private static GameModeDef.Home home(Map<String, Object> o, String namespace) {
         if (!o.containsKey("home")) return null;
-        Map<String, Object> h = part(o, "home"), c = part(h, "countries");
-        only(h, "ages", "people", "food", "materials", "countries", "words");
+        Map<String, Object> h = part(o, "home"), c = part(h, "countries"), t = part(h, "tribes");
+        only(h, "ages", "people", "food", "materials", "countries", "words", "tribes");
         only(c, "from", "least", "most", "names");
+        only(t, "count", "names");
         return new GameModeDef.Home(ids(h, "ages", namespace), number(h, "people", 3), number(h, "food", 40), number(h, "materials", 20),
-                id(c, "from", namespace), whole(c, "least", 0), whole(c, "most", whole(c, "least", 0)), texts(c, "names"), words(h, namespace));
+                id(c, "from", namespace), whole(c, "least", 0), whole(c, "most", whole(c, "least", 0)), texts(c, "names"), words(h, namespace),
+                whole(t, "count", 0), texts(t, "names"));
     }
 
     private static Map<String, Map<String, String>> words(Map<String, Object> h, String namespace) {

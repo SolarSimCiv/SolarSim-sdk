@@ -241,7 +241,10 @@
               "choice",
               "stability",
               "health",
-              "country_war"
+              "country_war",
+              "tribe_met",
+              "tribe_unmet",
+              "tribe_behind"
             ]
           },
           "amount": {
@@ -303,6 +306,23 @@
             }
           }
         },
+        "tribes": {
+          "type": "object",
+          "description": "Other tribes near where the player begins. They show on the map once they are met",
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "words": {
           "type": "object"
         }
@@ -342,7 +362,10 @@
               "choice",
               "stability",
               "health",
-              "country_war"
+              "country_war",
+              "tribe_met",
+              "tribe_unmet",
+              "tribe_behind"
             ]
           },
           "amount": {

@@ -26,10 +26,14 @@ export const snapshot = {
 };
 // finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
 export const next = {
-  game: "a later update",
+  game: "0.8.8c8.7-snapshot8",
   docs: "/#snapshot",
   highlights: [
-    "AMP template: controls for mods, native peoples, a mod's game mode and a mod's galaxy type. It waits until the stable server version knows these settings."
+    "AMP template: controls for mods, native peoples, a mod's game mode and a mod's galaxy type. It waits until the stable server version knows these settings.",
+    "SolarSim: Groundwork: other tribes show on the planet map once you meet them, just as native peoples do on other worlds. You can trade and ally with them, and share your ages when they ask.",
+    "SolarSim: Groundwork: a technology another tribe shows you costs less to research, and choices in events wait until you know the technology they need.",
+    "For mods: tribes in game modes with a home, event choices with requires, and the effects meet_tribe, tribe_attitude, share_ages and tech_hint.",
+    "Dedicated servers with a mod that begins before space travel start in its first age without any setting. Set galaxy.scenario to none to begin in space."
   ]
 };
 export const milestones = [
@@ -80,6 +84,7 @@ export const milestones = [
     ["snapshot", "Support custom species behavior, civilizations, NPC roles and AI decision policies. Mods add computer civilizations with their own start, and roles that set how they settle, grow, trade and go to war."],
     ["snapshot", "Allow behavioral replacements for exploration, diplomacy, economy and combat. Java mods can decide where rivals settle, how they grow, advance and build ships, when they attack and what they offer, once the owner allows it."],
     ["snapshot", "Expose scripted scenarios, quests, narrative, events and spawn rules. Quests have stages, goals, choices and time limits. Events and civilizations have rules for when they come."],
+    ["verified", "Other tribes before space travel: they show on the planet map once met, trade, ally, share ages and make technologies cheaper. Choices in events can need a technology."],
     ["snapshot", "Validate deterministic generation, AI performance and safe fallback behavior. Galaxies come out the same after loading, on joining and without the mod, and the usual ones are unchanged. If a mod's code fails, the game decides."]
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [

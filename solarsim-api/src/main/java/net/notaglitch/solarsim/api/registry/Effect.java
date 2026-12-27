@@ -25,6 +25,11 @@ import java.util.Set;
  *     {@code stability} and {@code health} add points, {@code plague} brings one of the strength {@code amount}, 0.1 to 1,
  *     {@code revolution} makes the government change, {@code country_war} sets the least friendly neighbor on the player,
  *     {@code country_attitude} adds to what every country thinks, and {@code choose} makes the {@link ChoiceDef} {@code target}
+ * <li>with the tribes of {@link GameModeDef.Home#tribes}: {@code meet_tribe} makes contact with the nearest one the player hasn't met,
+ *     {@code tribe_attitude} adds {@code amount} to what the tribe an event is about thinks of the player, or every tribe they have met,
+ *     and {@code share_ages} takes that tribe along through the ages from now on
+ * <li>{@code tech_hint}: someone shows the player a technology, which then costs the share {@code amount} less, 0.05 to 0.9. It is
+ *     {@code target}, or without one, or if the player has that already, one they could research now
  * </ul>
  * Any of them may also say {@code text}.
  */
@@ -34,7 +39,8 @@ public record Effect(String type, ModId target, double amount, String key, Strin
             Map.entry("reputation", -1), Map.entry("attitude", 0), Map.entry("war", 1), Map.entry("peace", 1), Map.entry("civilization", 1),
             Map.entry("pirates", -1), Map.entry("quest", 1), Map.entry("event", 1), Map.entry("reveal", -1), Map.entry("message", -1),
             Map.entry("people", -1), Map.entry("stability", -1), Map.entry("health", -1), Map.entry("plague", -1), Map.entry("revolution", -1),
-            Map.entry("country_war", -1), Map.entry("country_attitude", -1), Map.entry("choose", 1));
+            Map.entry("country_war", -1), Map.entry("country_attitude", -1), Map.entry("choose", 1),
+            Map.entry("meet_tribe", -1), Map.entry("tribe_attitude", -1), Map.entry("share_ages", -1), Map.entry("tech_hint", 0));
 
     public static Set<String> types() { return TYPES.keySet(); }
 
@@ -54,6 +60,8 @@ public record Effect(String type, ModId target, double amount, String key, Strin
         if (type.equals("pirates")) WorldGenDef.range(amount, 1, 5, "amount");
         if (type.equals("people")) WorldGenDef.range(amount, -0.9, 1, "amount");
         if (type.equals("plague")) WorldGenDef.range(amount, 0.1, 1, "amount");
+        if (type.equals("tech_hint")) WorldGenDef.range(amount, 0.05, 0.9, "amount");
+        if (type.equals("tribe_attitude")) WorldGenDef.range(amount, -100, 100, "amount");
         if (type.equals("reveal")) WorldGenDef.range(amount, 1, 50, "amount");
     }
 }

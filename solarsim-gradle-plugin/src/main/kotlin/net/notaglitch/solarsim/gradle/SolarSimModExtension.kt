@@ -58,9 +58,9 @@ abstract class SolarSimModExtension @Inject constructor(objects: ObjectFactory) 
     val dev: SolarSimDevExtension = objects.newInstance(SolarSimDevExtension::class.java)
 
     init {
-        sdkVersion.convention("0.2.0-0.8.8c8.7-snapshot7")
+        sdkVersion.convention("0.2.0-0.8.8c8.7-snapshot8")
         apiVersion.convention("0.2.0")
-        minGameVersion.convention("0.8.8c8.7-snapshot7")
+        minGameVersion.convention("0.8.8c8.7-snapshot8")
         side.convention("universal")
         description.convention("")
         archiveFormat.convention("ssmod")

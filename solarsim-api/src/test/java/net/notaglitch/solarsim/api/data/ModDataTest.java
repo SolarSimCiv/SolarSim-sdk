@@ -28,7 +28,7 @@ public class ModDataTest {
         d.craft(new CraftDef(a, "A", "b", Map.of(ore, 5.0, a, 1.0), Map.of(ore, 0.1), a, 10, 2, true, Map.of(a, 3.0), null));
         d.species(new SpeciesDef(a, "A", "b", 0.1, 0.2, 0.3, Map.of("ice", 0.5), Map.of(ModifierKey.values()[2], 0.9), Map.of(ore, "Shells"), 0xFF00FF00, "ice"));
         d.species(new SpeciesDef(d.id("plain"), "P", "", 1, 1, 1, null, null, null, 0));
-        d.event(new RandomEventDef(a, "A", "b", 2, 4, List.of(new RandomEventDef.EventChoiceDef("c", "L", "o", Map.of(ore, 4.0), a, fx)), new RandomEventDef.Spawn("day", 0.1, 9, cond, 3)));
+        d.event(new RandomEventDef(a, "A", "b", 2, 4, List.of(new RandomEventDef.EventChoiceDef("c", "L", "o", Map.of(ore, 4.0), a, fx), new RandomEventDef.EventChoiceDef("d", "M", "", null, null, List.of(new Effect("tech_hint", null, 0.3, null, ""), new Effect("meet_tribe", null, 0, null, "")), a)), new RandomEventDef.Spawn("day", 0.1, 9, cond, 3)));
         d.event(new RandomEventDef(d.id("plain"), "A", "", 1, 0, List.of()));
         d.lore(new LoreDef(a, "C", "T", "B"));
         d.rule(new RuleDef(a, "A", "day_elapsed", new RuleDef.Condition(2, 3, a, a, "solarsim:aquatic"), List.of(new RuleDef.Action("add_resource", ore, 4, null, "m"))));
@@ -56,7 +56,7 @@ public class ModDataTest {
                 new AtlasDef.Part("One", a, List.of(a), 1, 2, "cave", 3, "custom", List.of(-1.0, -1.0, 1.0, -1.0, 0.0, 1.0), 4, 5, "stepped", 6, true, art),
                 new AtlasDef.Part(null, null, null, 0, 0, null, 0, null, null, 0, 0, null, 0, false, null)), Map.of(a, new AtlasDef.Place(1.5, -2))));
         d.gameMode(new GameModeDef(d.id("dawn"), "D", null, null, null, null, null, null, new GameModeDef.Home(List.of(a, d.id("plain")), 4, 45, 22, a, 2, 5,
-                List.of("Kesh", "Tolmar"), Map.of("ocean", Map.of("stage1", "Reef camp"), "solarsim:aquatic", Map.of("gen:fire", "Warm Vents")))));
+                List.of("Kesh", "Tolmar"), Map.of("ocean", Map.of("stage1", "Reef camp"), "solarsim:aquatic", Map.of("gen:fire", "Warm Vents")), 3, List.of("Anu", "Reed People"))));
         d.checkScripts();
         assertEquals(27, d.files().size());
         assertTrue(d.files().containsKey("data/techs/a.json"));
@@ -69,6 +69,8 @@ public class ModDataTest {
         assertThrows("an age that ends before it begins", IllegalArgumentException.class, () -> new AgeDef(d.id("t"), "T", "", 5, 5, 1, null, 0, 0));
         assertThrows("too much for the space ages", IllegalArgumentException.class, () -> new ChoiceDef(d.id("t"), "g", "T", "", null, null, null, null, Map.of(ModifierKey.values()[0], 1.2)));
         assertThrows("no such part of life", IllegalArgumentException.class, () -> new ChoiceDef(d.id("t"), "g", "T", "", null, null, null, Map.of("luck", 1.0), null));
+        assertThrows("nothing a new player could choose", IllegalArgumentException.class, () -> new RandomEventDef(d.id("t"), "T", "", 1, 0, List.of(new RandomEventDef.EventChoiceDef("c", "L", "", null, null, null, d.id("fire")))));
+        assertThrows("free technology is the effect tech", IllegalArgumentException.class, () -> new Effect("tech_hint", null, 1, null, ""));
         assertThrows("no parts", IllegalArgumentException.class, () -> new AtlasDef(d.id("t"), "T", "rings", List.of(), null));
         assertThrows("no such layout", IllegalArgumentException.class, () -> RegistryJsonLoader.parseAtlas("{\"id\":\"t\",\"layout\":\"spiral\",\"parts\":[{}]}", "gen"));
         assertThrows("no such ground", IllegalArgumentException.class, () -> RegistryJsonLoader.parseMapRules(Map.of("map", Map.of("ground", List.of("sea"))), "gen"));

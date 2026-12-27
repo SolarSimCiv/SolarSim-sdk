@@ -1,5 +1,15 @@
 # Changelog
 
+## Not released yet, for SolarSim Civ 0.8.8c8.7-snapshot8 (protocol 86)
+
+- **Other tribes** (`tribes` in the `home` of a game mode): they live near where the player begins, and show on the planet map like native
+  peoples once there is contact. New effects `meet_tribe`, `tribe_attitude` and `share_ages`, and conditions `tribe_met`, `tribe_unmet` and
+  `tribe_behind`. The texts of an event can say `{tribe}`.
+- **`tech_hint`**: an effect that makes one technology cheaper to research, before space travel.
+- **`requires`** in the choices of an event: a technology the player has to know first.
+
+Games up to snapshot7 refuse mods that use the new effects or conditions, or `tribes`.
+
 ## 0.2.0 (2026-12-27), for SolarSim Civ 0.8.8c8.7-snapshot7
 
 The mod API is still 0.2.0, with no new classes. New projects ask for snapshot7. Mods for earlier games work as before, and more of

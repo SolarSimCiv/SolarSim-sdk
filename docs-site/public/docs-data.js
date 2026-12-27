@@ -1025,6 +1025,7 @@ ctx.commands().unregister("motd");</code></pre>
   <li><strong>Species</strong> from enabled mods appear in the species picker when you create a galaxy. A world can be settled at a fit of 0.5 or more, or at any fit above 0 with the Habitat Domes technology. World types you leave out use the Terrestrial values.</li>
   <li><strong>Events</strong> can appear when a new system is explored on or after <code>minDay</code>, chosen by <code>weight</code>. The player answers in the Empire panel. Each event happens once per save, and only one waits at a time.</li>
   <li><strong>Choices</strong> can use negative <code>resourceDeltas</code> as a cost. A choice the player cannot afford is refused.</li>
+  <li><strong>Choices that need a technology</strong> have <code>"requires": "mymod:spears"</code>. They show from the start, but can't be chosen until the technology is known. At least one choice of an event needs none. <em>Not in any download yet: it comes with <code>0.8.8c8.7-snapshot8</code>.</em></li>
 </ul>`,
   },
   {
@@ -1395,6 +1396,8 @@ galaxy:
     <tr><td><code>age</code></td><td>The age <code>target</code> is the present one.</td></tr>
     <tr><td><code>choice</code></td><td><code>target</code> is chosen. A group's name means any choice of that group.</td></tr>
     <tr><td><code>country_war</code></td><td>The player is at war with another country.</td></tr>
+    <tr><td><code>tribe_met</code> <code>tribe_unmet</code></td><td>The player has met at least <code>amount</code> of the other tribes, or that many are still to be met. 1 without an amount.</td></tr>
+    <tr><td><code>tribe_behind</code></td><td>A tribe they have met could learn from them: it isn't in the player's age, and doesn't dislike them.</td></tr>
   </tbody>
 </table>
 <p>A technology can name an <code>age</code> too, and is then part of it. For events and quests, use the <code>age</code> condition. A new age sends the event <code>age_began</code> to scripts, with <code>e.age</code>, and <code>SimulationEvents.AgeBeganEvent</code> to Java. The age is <code>solarsim:planetary</code> once the ages are over.</p>
@@ -1431,6 +1434,7 @@ galaxy:
     <tr><td><code>ages</code></td><td>Needed</td><td>1 to 24 ages, in order.</td></tr>
     <tr><td><code>people</code> <code>food</code> <code>materials</code></td><td><code>3</code>, <code>40</code>, <code>20</code></td><td>What there is at first. One of <code>people</code> is a family in the first age and a city district in the last.</td></tr>
     <tr><td><code>countries</code></td><td>None</td><td>Other countries: the age they appear <code>from</code>, the <code>least</code> and <code>most</code> there can be (up to 12), and their <code>names</code>.</td></tr>
+    <tr><td><code>tribes</code></td><td>None</td><td>Other tribes nearby: how many (<code>count</code>, up to 6) and their <code>names</code>. See Other tribes, below.</td></tr>
     <tr><td><code>words</code></td><td>None</td><td>Other names for technologies, buildings and choices, by species id, or <code>ocean</code> <code>land</code> <code>rock</code> for all others who live there. <code>stage1</code> to <code>stage5</code> name a settlement as it grows.</td></tr>
   </tbody>
 </table>
@@ -1468,8 +1472,35 @@ galaxy:
     <tr><td><code>country_war</code></td><td>Another country attacks.</td></tr>
     <tr><td><code>country_attitude</code></td><td>Every country thinks better or worse of the player by <code>amount</code>.</td></tr>
     <tr><td><code>choose</code></td><td>Makes the choice <code>target</code>.</td></tr>
+    <tr><td><code>meet_tribe</code></td><td>Makes contact with the nearest tribe the player hasn't met.</td></tr>
+    <tr><td><code>tribe_attitude</code></td><td>The tribe an event is about thinks better or worse of the player by <code>amount</code>. In quests, every tribe they have met.</td></tr>
+    <tr><td><code>share_ages</code></td><td>The tribe an event is about enters the player's age, and goes from age to age with them.</td></tr>
+    <tr><td><code>tech_hint</code></td><td>Someone shows the player a technology, which then costs the share <code>amount</code> less: <code>0.4</code> is 40%, from <code>0.05</code> to <code>0.9</code>. It is <code>target</code>, or without one, or if they have it already, one they could research now.</td></tr>
   </tbody>
 </table>
+<h3>Other tribes</h3>
+<p><em>Not in any download yet: it comes with <code>0.8.8c8.7-snapshot8</code>. Games up to <code>0.8.8c8.7-snapshot7</code> refuse files that use it.</em></p>
+<p>Give the <code>home</code> block <code>"tribes": { "count": 3, "names": ["River Folk", "Salt Folk", "Red Hand"] }</code>, and other tribes live a little way from where the player begins. They stay hidden until there is contact: the player's land reaches theirs, or an event has the effect <code>meet_tribe</code>. From then on they show on the planet map and from space just as native peoples do on other worlds, and the player can trade with them, ally with them and send gifts. Nobody can take their land.</p>
+<p>A tribe lives one age behind the player until an event with the condition <code>tribe_behind</code> has it ask to learn, and the player agrees with <code>share_ages</code>. An event is about one tribe: its texts can say <code>{tribe}</code> for the name.</p>
+<pre><code>{
+  "id": "example_ages:they_ask",
+  "title": "The {tribe} Ask to Learn",
+  "body": "Their elders have come a long way.",
+  "spawn": { "on": "day", "chance": 0.006, "repeatEvery": 400, "conditions": [{ "type": "tribe_behind" }] },
+  "choices": [
+    {
+      "label": "Teach them",
+      "outcomeText": "They show you something in return.",
+      "effects": [{ "type": "share_ages" }, { "type": "tech_hint", "amount": 0.4 }]
+    },
+    {
+      "label": "Show them your spears",
+      "outcomeText": "They leave.",
+      "requires": "example_ages:spears",
+      "effects": [{ "type": "tribe_attitude", "amount": -25 }]
+    }
+  ]
+}</code></pre>
 <h3>When your mod opens</h3>
 <p>Before space travel, other mods stay closed until their time comes. That is the earliest age their technologies ask for, or the Planetary Age. Say it yourself with <code>startsAt</code> in <code>mod.json</code>. Species can always be chosen.</p>
 <h3>Technology tree looks: <code>data/atlas/*.json</code></h3>
@@ -2305,7 +2336,7 @@ public class MyData implements ModDataGenerator {
     <tr><td><code>fog_of_war</code></td><td><code>false</code></td><td>Hides other civilizations' territory from players without diplomatic access to it.</td></tr>
     <tr><td><code>computer_civilizations</code></td><td><code>true</code></td><td>Computer-run civilizations to meet, trade with and fight.</td></tr>
     <tr><td><code>native_peoples</code></td><td><code>true</code></td><td>From snapshot6, Experimental: <a href="#native-peoples-and-planet-map">peoples</a> who can't travel in space yet.</td></tr>
-    <tr><td><code>scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only in snapshot6; from snapshot7 for Versus servers too.</td></tr>
+    <tr><td><code>scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only in snapshot6; from snapshot7 for Versus servers too. From snapshot8, a server where this is empty begins in the ages of an installed mod that has them; <code>none</code> begins in space.</td></tr>
     <tr><td><code>worldgen</code></td><td>Empty</td><td>A mod's <a href="#registry-worldgen">galaxy type</a>, such as <code>mymod:frozen_reach</code>.</td></tr>
   </tbody>
 </table>

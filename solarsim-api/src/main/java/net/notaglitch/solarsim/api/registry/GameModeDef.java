@@ -27,7 +27,7 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
     /** those that need a target: {@code resource}, {@code tech} and {@code quest} */
     public static final Set<String> CONDITIONS = Set.of("day", "population", "systems", "worlds", "warships", "resource", "tech",
             "ascension", "rivals_gone", "home_lost", "bankrupt", "met", "explored", "at_war", "at_peace", "quest",
-            "people", "regions", "building", "age", "choice", "stability", "health", "country_war");
+            "people", "regions", "building", "age", "choice", "stability", "health", "country_war", "tribe_met", "tribe_unmet", "tribe_behind");
     /** those that need a target */
     private static final Set<String> TARGETS = Set.of("resource", "tech", "quest", "building", "age", "choice");
 
@@ -51,7 +51,7 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
 
     /**
      * A start before space travel: the game begins on the map of the homeworld and goes through these ages. After the last
-     * one, day 0 of the usual game begins. One player only.
+     * one, day 0 of the usual game begins.
      *
      * @param ages      {@link AgeDef}s, in order
      * @param people    how many there are at first. A unit is a family in the first age and a city district in the last
@@ -64,9 +64,16 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
      * @param words     other names for technologies, buildings and choices, by who the people are: a species, or
      *                  {@code ocean}, {@code land} or {@code rock} for all others that live there. {@code stage1} to
      *                  {@code stage5} are what a settlement is called as it grows
+     * @param tribes     how many other tribes live near where the player begins, 0 to 6. They show on the map once they are met,
+     *                   when the player's land reaches theirs or an event makes contact
+     * @param tribeNames what they are called, in any order
      */
     public record Home(List<ModId> ages, double people, double food, double materials, ModId countries, int least, int most, List<String> names,
-                       Map<String, Map<String, String>> words) {
+                       Map<String, Map<String, String>> words, int tribes, List<String> tribeNames) {
+        public Home(List<ModId> ages, double people, double food, double materials, ModId countries, int least, int most, List<String> names,
+                    Map<String, Map<String, String>> words) {
+            this(ages, people, food, materials, countries, least, most, names, words, 0, null);
+        }
         public Home {
             ages = ages == null ? List.of() : List.copyOf(ages);
             if (ages.isEmpty() || ages.size() > 24) throw new IllegalArgumentException("A start before space travel has 1 to 24 ages");
@@ -78,6 +85,10 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
             names = names == null ? List.of() : List.copyOf(names);
             if (names.size() > 200) throw new IllegalArgumentException("At most 200 names");
             for (String n : names) WorldGenDef.label(n);
+            range(tribes, 0, 6, "tribes");
+            tribeNames = tribeNames == null ? List.of() : List.copyOf(tribeNames);
+            if (tribeNames.size() > 200) throw new IllegalArgumentException("At most 200 names");
+            for (String n : tribeNames) WorldGenDef.label(n);
             Map<String, Map<String, String>> all = new java.util.LinkedHashMap<>();
             if (words != null) for (Map.Entry<String, Map<String, String>> e : words.entrySet()) {
                 if (!Set.of("ocean", "land", "rock").contains(e.getKey()) && !e.getKey().contains(":")) throw new IllegalArgumentException("words are by species id, ocean, land or rock, not " + e.getKey());

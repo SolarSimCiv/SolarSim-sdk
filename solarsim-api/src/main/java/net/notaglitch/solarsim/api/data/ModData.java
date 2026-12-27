@@ -148,6 +148,7 @@ public final class ModData {
             put(m, "resourceDeltas", map(c.resourceDeltas()));
             put(m, "unlockTech", c.unlockTech());
             put(m, "effects", effects(c.effects()));
+            put(m, "requires", c.requires());
             choices.add(m);
         }
         put(o, "choices", choices);
@@ -301,7 +302,7 @@ public final class ModData {
     }
 
     private static Map<String, Object> home(GameModeDef.Home h) {
-        Map<String, Object> o = new LinkedHashMap<>(), c = new LinkedHashMap<>(), words = new TreeMap<>();
+        Map<String, Object> o = new LinkedHashMap<>(), c = new LinkedHashMap<>(), t = new LinkedHashMap<>(), words = new TreeMap<>();
         o.put("ages", ids(h.ages()));
         o.put("people", h.people());
         o.put("food", h.food());
@@ -311,6 +312,9 @@ public final class ModData {
         put(c, "most", h.most());
         put(c, "names", h.names());
         put(o, "countries", c);
+        put(t, "count", h.tribes());
+        put(t, "names", h.tribeNames());
+        put(o, "tribes", t);
         for (Map.Entry<String, Map<String, String>> e : h.words().entrySet()) words.put(e.getKey(), map(e.getValue()));
         put(o, "words", words);
         return o;
