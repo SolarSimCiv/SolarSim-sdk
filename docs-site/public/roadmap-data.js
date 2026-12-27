@@ -4,19 +4,19 @@
 export const updated = "2026-12-27";
 export const target = "SDK v0.2.0";
 export const snapshot = {
-  game: "0.8.8c8.7-snapshot7",
-  protocol: 85,
+  game: "0.8.8c8.7-snapshot8",
+  protocol: 86,
   published: "2026-12-27",
-  sdk: "0.2.0-0.8.8c8.7-snapshot7",
+  sdk: "0.2.0-0.8.8c8.7-snapshot8",
   stable: "0.8.8c8.6 (protocol 78)",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot7",
+  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot8",
   highlights: [
-    "Mods work in full in Versus. Every player uses mod research, craft, buildings, resources, events, quests, species and game modes in a civilization of their own, mods in Java and scripts can change it, and the host checks and saves all of it.",
-    "Every co-op player can research, build, launch, trade and choose with mod content, not only the host. The host checks each action.",
-    "Ages before space travel in multiplayer: co-op players lead one people together, Versus players each lead their own, and dedicated servers can start in them.",
-    "Console and Apple versions can join games on other devices and servers again. In snapshot6 they couldn't.",
-    "From snapshot6: native peoples (Experimental), the planet map, eight ages before space, technology trees with a look of their own, and SolarSim: Groundwork."
+    "Other tribes in SolarSim: Groundwork: they show on the planet map once you meet them, just as native peoples do on other worlds. You can trade and ally with them, and share your ages when they ask.",
+    "A technology another tribe shows you costs less to research, and choices in events wait until you know the technology they need.",
+    "For mods: tribes in game modes with a home, event choices with requires, and the effects meet_tribe, tribe_attitude, share_ages and tech_hint.",
+    "Dedicated servers with a mod that begins before space travel start in its first age without any setting. Set galaxy.scenario to none to begin in space.",
+    "From snapshot7: mods work in full in Versus and for every co-op player, and ages before space travel work in multiplayer."
   ],
   limits: [
     "Mods made only of Java can't run on consoles and Apple devices, so those players can't join a game that needs one.",
@@ -26,14 +26,10 @@ export const snapshot = {
 };
 // finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
 export const next = {
-  game: "0.8.8c8.7-snapshot8",
+  game: "a later update",
   docs: "/#snapshot",
   highlights: [
-    "AMP template: controls for mods, native peoples, a mod's game mode and a mod's galaxy type. It waits until the stable server version knows these settings.",
-    "SolarSim: Groundwork: other tribes show on the planet map once you meet them, just as native peoples do on other worlds. You can trade and ally with them, and share your ages when they ask.",
-    "SolarSim: Groundwork: a technology another tribe shows you costs less to research, and choices in events wait until you know the technology they need.",
-    "For mods: tribes in game modes with a home, event choices with requires, and the effects meet_tribe, tribe_attitude, share_ages and tech_hint.",
-    "Dedicated servers with a mod that begins before space travel start in its first age without any setting. Set galaxy.scenario to none to begin in space."
+    "AMP template: controls for mods, native peoples, a mod's game mode and a mod's galaxy type. It waits until the stable server version knows these settings."
   ]
 };
 export const milestones = [
@@ -84,7 +80,7 @@ export const milestones = [
     ["snapshot", "Support custom species behavior, civilizations, NPC roles and AI decision policies. Mods add computer civilizations with their own start, and roles that set how they settle, grow, trade and go to war."],
     ["snapshot", "Allow behavioral replacements for exploration, diplomacy, economy and combat. Java mods can decide where rivals settle, how they grow, advance and build ships, when they attack and what they offer, once the owner allows it."],
     ["snapshot", "Expose scripted scenarios, quests, narrative, events and spawn rules. Quests have stages, goals, choices and time limits. Events and civilizations have rules for when they come."],
-    ["verified", "Other tribes before space travel: they show on the planet map once met, trade, ally, share ages and make technologies cheaper. Choices in events can need a technology."],
+    ["snapshot", "Other tribes before space travel: they show on the planet map once met, trade, ally, share ages and make technologies cheaper. Choices in events can need a technology."],
     ["snapshot", "Validate deterministic generation, AI performance and safe fallback behavior. Galaxies come out the same after loading, on joining and without the mod, and the usual ones are unchanged. If a mod's code fails, the game decides."]
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [
@@ -98,7 +94,7 @@ export const milestones = [
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["snapshot", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
     ["snapshot", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot7 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot8 is published for all four, and its Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
     ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot5 sideload packages are published, and earlier test builds ran on a real iPhone, iPad and Apple TV. Distribution checks remain."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot5 sideload packages are published; device testing remains."],
     ["snapshot", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]

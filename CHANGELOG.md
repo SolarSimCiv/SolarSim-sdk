@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet, for SolarSim Civ 0.8.8c8.7-snapshot8 (protocol 86)
+## 0.2.0 (2026-12-27), for SolarSim Civ 0.8.8c8.7-snapshot8
 
 - **Other tribes** (`tribes` in the `home` of a game mode): they live near where the player begins, and show on the planet map like native
   peoples once there is contact. New effects `meet_tribe`, `tribe_attitude` and `share_ages`, and conditions `tribe_met`, `tribe_unmet` and
