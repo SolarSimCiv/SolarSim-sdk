@@ -7,14 +7,17 @@ import java.util.Optional;
  * never from {@code ModScheduler.runAsync}, where every call throws {@link IllegalStateException}.
  */
 public interface SimulationHandle {
-    /** The open galaxy. Empty on the title screen and in Versus. */
+    /** The open galaxy. Empty on the title screen, and up to 0.8.8c8.7-snapshot6 in Versus. */
     Optional<GalaxyHandle> galaxy();
 
-    /** The empire played here. Empty whenever {@link #galaxy()} is. */
+    /**
+     * The empire played here. Empty whenever {@link #galaxy()} is. In Versus it is the player's own; on a dedicated Versus
+     * server it is only there while a mod handles something about one player, and is that player's.
+     */
     Optional<EmpireHandle> empire();
 
     /**
-     * Whether what this mod changes counts: single player, and the host of a co-op game. For a player who has joined one,
+     * Whether what this mod changes counts: single player, the host of a co-op game, and everyone's own empire in Versus. For a player who has joined a co-op game,
      * the handles only read, and calls that would change something do nothing.
      */
     boolean authoritative();

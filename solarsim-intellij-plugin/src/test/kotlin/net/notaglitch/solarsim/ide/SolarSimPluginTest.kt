@@ -39,8 +39,8 @@ class SolarSimPluginTest : BasePlatformTestCase() {
             )
             assertTrue(File(dir, "build.gradle.kts").isFile)
             val gradle = File(dir, "build.gradle.kts").readText()
-            assertTrue(gradle.contains("version \"0.2.0-0.8.8c8.7-snapshot6\""))
-            assertTrue(gradle.contains("minGameVersion.set(\"0.8.8c8.7-snapshot6\")"))
+            assertTrue(gradle.contains("version \"0.2.0-0.8.8c8.7-snapshot7\""))
+            assertTrue(gradle.contains("minGameVersion.set(\"0.8.8c8.7-snapshot7\")"))
             assertTrue(gradle.contains("\"ios\", \"tvos\", \"xbox\", \"vita\", \"wii\""))
             assertTrue(File(dir, "src/main/resources/mod.json").isFile)
             assertTrue(File(dir, "src/main/java/com/example/orbital/OrbitalTestMod.java").isFile)
@@ -53,7 +53,7 @@ class SolarSimPluginTest : BasePlatformTestCase() {
             assertTrue(File(dir, "src/main/resources/data/lore/sample_briefing.json").isFile)
             val manifestText = File(dir, "src/main/resources/mod.json").readText()
             assertTrue(manifestText.contains("\"id\": \"orbital_test\""))
-            assertTrue(manifestText.contains("\"minGameVersion\": \"0.8.8c8.7-snapshot6\""))
+            assertTrue(manifestText.contains("\"minGameVersion\": \"0.8.8c8.7-snapshot7\""))
             assertTrue(manifestText.contains("\"entrypoint\": \"com.example.orbital.OrbitalTestMod\""))
         } finally {
             dir.deleteRecursively()
@@ -66,8 +66,8 @@ class SolarSimPluginTest : BasePlatformTestCase() {
             SolarSimModModuleBuilder.scaffoldProject(
                 dir, "Vita Pack", "vita_pack", "com.example.vita", "1.0.0", "client", false, true,
                 listOf("ios", "tvos", "xbox", "vita", "wii"),
-                "0.8.8c8.7-snapshot6",
-                "0.2.0-0.8.8c8.7-snapshot6",
+                "0.8.8c8.7-snapshot7",
+                "0.2.0-0.8.8c8.7-snapshot7",
                 includeJvmEntrypoint = false
             )
             assertFalse(File(dir, "src/main/java").exists())

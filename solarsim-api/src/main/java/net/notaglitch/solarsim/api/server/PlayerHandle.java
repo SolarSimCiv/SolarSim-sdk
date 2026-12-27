@@ -13,7 +13,7 @@ public interface PlayerHandle {
     String accountId();
     String displayName();
     boolean isOperator();
-    /** The empire they play: the shared one in co-op, their own in Versus, where it can only be read. */
+    /** The empire they play: the shared one in co-op, their own in Versus, where up to 0.8.8c8.7-snapshot6 it can only be read. */
     Optional<EmpireHandle> empire();
 
     void sendMessage(String message);

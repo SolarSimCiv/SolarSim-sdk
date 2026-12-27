@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-27), for SolarSim Civ 0.8.8c8.7-snapshot7
+
+The mod API is still 0.2.0, with no new classes. New projects ask for snapshot7. Mods for earlier games work as before, and more of
+what they do now works in multiplayer:
+
+- **Versus** runs mods in full: every player uses their technologies, craft, buildings, resources, events, quests, species and game
+  modes in a civilization of their own. `sim.empire()` and `PlayerHandle.empire()` can change it, and the host checks and saves it.
+- **Co-op**: every player can research, build, launch, trade and choose with mod content, not only the host.
+- **Ages before space travel** work in co-op, Versus and on dedicated servers (`galaxy.scenario`).
+
 ## 0.2.0 (2026-12-27), for SolarSim Civ 0.8.8c8.7-snapshot6
 
 The mod API is still 0.2.0. New projects ask for snapshot6. Mods for earlier games work as before.

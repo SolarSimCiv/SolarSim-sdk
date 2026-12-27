@@ -1,7 +1,7 @@
 {
   "id": "example_ages:two_ages",
   "name": "Two Ages",
-  "description": "Begin with one camp, learn to farm, and raise a monument. Then the usual game begins. For one player.",
+  "description": "Begin with one camp, learn to farm, and raise a monument. Then the usual game begins.",
   "home": {
     "ages": [
       "example_ages:hearth",
