@@ -1,4 +1,4 @@
-import { DOC_SECTIONS } from "./docs-data.js?v=31";
+import { DOC_SECTIONS } from "./docs-data.js?v=32";
 
 const sidebar = document.getElementById("sidebar");
 const content = document.getElementById("content");
@@ -91,6 +91,15 @@ function attachCopyButtons() {
   });
 }
 
+/** Lets long names and addresses in tables wrap, so that narrow screens show every column. Not in the text itself: search reads that. */
+function wrapLongNames() {
+  content.querySelectorAll("td code").forEach((code) => {
+    const parts = code.textContent.split(/(?<=[\w.]\/)(?=[\w:])|(?<=[a-z])(?=[A-Z])/);
+    if (code.children.length || code.textContent.length < 18 || parts.length < 2) return;
+    code.replaceChildren(...parts.flatMap((part, i) => (i ? [document.createElement("wbr"), part] : [part])));
+  });
+}
+
 function renderContent() {
   const idx = Math.max(0, DOC_SECTIONS.findIndex((s) => s.id === activeId));
   const section = DOC_SECTIONS[idx];
@@ -124,6 +133,7 @@ function renderContent() {
     wrap.appendChild(table);
   });
   attachCopyButtons();
+  wrapLongNames();
 }
 
 search.addEventListener("input", () => renderSidebar(search.value));
