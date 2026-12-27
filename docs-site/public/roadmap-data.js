@@ -4,24 +4,23 @@
 export const updated = "2026-12-27";
 export const target = "SDK v0.2.0";
 export const snapshot = {
-  game: "0.8.8c8.7-snapshot6",
-  protocol: 84,
+  game: "0.8.8c8.7-snapshot7",
+  protocol: 85,
   published: "2026-12-27",
-  sdk: "0.2.0-0.8.8c8.7-snapshot6",
+  sdk: "0.2.0-0.8.8c8.7-snapshot7",
   stable: "0.8.8c8.6 (protocol 78)",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot6",
+  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot7",
   highlights: [
-    "Native peoples (Experimental): planets in new galaxies can host pre-space peoples of any species (including modded ones) to study, trade with, ally with or subjugate, across co-op, Versus and dedicated servers (galaxy.native_peoples).",
-    "Planet map backend: flat wrap-around maps generated from each planet's surface with exact lon/lat placement matching the turning planet in space, species-based land/sea rules and regions, opened by mods.",
-    "Historical ages, homeland clock and mod locking: eight built-in ages before space travel (Stone to Modern) with homeland simulation, choices, plagues, revolutions and rival countries. Other mods lock until their age (startsAt).",
-    "Custom technology tree atlases (data/atlas/): timeline, rings, tree and custom layouts with procedural backgrounds, shapes and lines.",
-    "SolarSim: Groundwork official add-on: plays through all eight historical ages with 92 technologies, 92 procedural vector icons, 63 buildings and wonders, 19 choices, 43 events and 9 quests.",
-    "From snapshot5: an icon for every technology, research galaxies, homeworlds and icons made of shapes."
+    "Mods work in full in Versus. Every player uses mod research, craft, buildings, resources, events, quests, species and game modes in a civilization of their own, mods in Java and scripts can change it, and the host checks and saves all of it.",
+    "Every co-op player can research, build, launch, trade and choose with mod content, not only the host. The host checks each action.",
+    "Ages before space travel in multiplayer: co-op players lead one people together, Versus players each lead their own, and dedicated servers can start in them.",
+    "Console and Apple versions can join games on other devices and servers again. In snapshot6 they couldn't.",
+    "From snapshot6: native peoples (Experimental), the planet map, eight ages before space, technology trees with a look of their own, and SolarSim: Groundwork."
   ],
   limits: [
-    "In co-op, only the host can act on mod content. Mod actions are not yet available to dedicated-server players or in Versus.",
-    "In Versus, mods can refuse what players start but can't change the simulation.",
+    "Mods made only of Java can't run on consoles and Apple devices, so those players can't join a game that needs one.",
+    "In Versus, a calculation that a mod replaces in Java isn't replaced for console and Apple players. Scripts work everywhere.",
     "Asset features are confirmed on desktop, Android, Mac, iPhone, iPad and Apple TV, but not yet on real consoles. Interface, simulation and multiplayer features are tested on PC only."
   ]
 };
@@ -73,7 +72,7 @@ export const milestones = [
     ["snapshot", "Expose deterministic simulation scheduling, physics, movement and orbital systems. Java mods can plan work by galaxy day, draw random numbers that repeat from the same save, add pulls and drag to star systems, read motion and orbits, push craft, and replace how fast everything orbits and travels."],
     ["snapshot", "Expose colonies, buildings, population, economy, logistics and trade systems. Java mods can read and change them, stop construction and trades, and replace capacity, growth, output, prices and pact income. In multiplayer, the host checks every player's construction and trades with its mods."],
     ["snapshot", "Expose combat, diplomacy, alliances, research, victory and progression. Java mods can read and change rivals, treaties, wars and research, stop treaties, and replace attitudes, who takes sides in a war, research time and winning. The game has no formal alliances, so there are none to change."],
-    ["snapshot", "Support custom game modes, scenarios, rulesets and total conversions. A mod's data can set how a galaxy is made, how it starts, its rules, and how it is won or lost. Players choose a mode in New Galaxy, and co-op servers in their settings. Not available in Versus."],
+    ["snapshot", "Support custom game modes, scenarios, rulesets and total conversions. A mod's data can set how a galaxy is made, how it starts, its rules, and how it is won or lost. Players choose a mode in New Galaxy, and co-op servers in their settings. From snapshot7 they work in Versus too."],
     ["snapshot", "Support custom persistent state, version migration, replay and deterministic tests. Java mods keep data in the galaxy, and the game upgrades it when a mod changes its format. The dedicated server can record a galaxy, play it again and report the first day that differs. Recordings contain commands, not what players do on screen."]
   ] },
   { id: "world-ai", title: "World generation and NPC AI", short: "World / AI", tasks: [
@@ -85,7 +84,7 @@ export const milestones = [
   ] },
   { id: "multiplayer", title: "Multiplayer and server extensibility", short: "Multiplayer", tasks: [
     ["snapshot", "Complete existing network messages, server commands, player handles and scheduling APIs. Packets, players, kicks, bans, chat and server events work the same in single player, in a player's own hosted game and on a dedicated server."],
-    ["snapshot", "Define server-authoritative simulation operations and client-only presentation boundaries. The host's mods decide about research, launches, construction, trades, treaties, war and peace in co-op and Versus. Mods on a joined player's side can only read and show things. In Versus, mods can refuse actions but not change the simulation."],
+    ["snapshot", "Define server-authoritative simulation operations and client-only presentation boundaries. The host's mods decide about research, launches, construction, trades, treaties, war and peace in co-op and Versus. Mods on a joined player's side can only read and show things. From snapshot7, mods also change the simulation in Versus, each player's own civilization, and the host checks it."],
     ["snapshot", "Synchronize mod identifiers, versions, hashes, manifests and dependency order. Everyone starts the same files in the same order, each mod after those it needs. A mod that lacks one stays off and says why."],
     ["snapshot", "Validate custom state replication, join/rejoin, save/load and mod mismatch handling. Tested with separate players who leave, come back, have other versions, or meet a server that doesn't send its mods. A restarted server keeps its galaxy and bans."],
     ["snapshot", "Support server-configurable permissions, resource limits and safe mod distribution. Server owners can block mods, take away permissions, choose who uses commands, and limit packets, tasks and time. Downloads are agreed to first, checked and paced."],
@@ -94,7 +93,7 @@ export const milestones = [
   { id: "portable", title: "Portable runtime and platform parity", short: "Platforms", tasks: [
     ["snapshot", "Choose and implement a deterministic portable scripting runtime for non-JVM hosts. Mods can hold scripts in a small language of our own that runs in every build. The same 60 days gave the same results on PC, in the Dolphin (Wii) and Vita3K emulators, and in the Xbox build on a PC."],
     ["snapshot", "Define shared content and behavior APIs with explicit platform capability checks. Scripts use the same events, galaxy, saved data and replaceable calculations as Java, and have screens on phones, PC, Apple and Xbox. Mods can name what they need or ask in the game. A data generator writes JSON and scripts when a mod is built."],
-    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot6 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
+    ["partial", "Validate Windows, Linux, macOS and Android standalone / store-compatible builds. Snapshot7 is published for all four. Snapshot2's Intel build has been opened on a real Mac; Apple Silicon startup testing and native macOS signing remain."],
     ["partial", "Validate iOS/iPadOS and tvOS against runtime and distribution restrictions. Snapshot5 sideload packages are published, and earlier test builds ran on a real iPhone, iPad and Apple TV. Distribution checks remain."],
     ["partial", "Validate Xbox, PS Vita and Wii within their hardware and distribution constraints. Snapshot5 sideload packages are published; device testing remains."],
     ["snapshot", "Fail safely when a mod requests unsupported features; document platform differences. A platform refuses a mod that needs something it lacks and says why. Wii and Vita have no mod screens, and the build stops a mod that forgets this. A script that fails or never ends is stopped, not the game. Checked without real devices."]

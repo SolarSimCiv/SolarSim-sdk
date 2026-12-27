@@ -6,7 +6,7 @@ export const DOC_SECTIONS = [
     summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
     body: `
 <div class="callout callout-info"><strong>[CURRENTLY BROKEN] Release status:</strong> SolarSim Civ Alpha 0.8.8c8.6 (protocol 78) introduces official mod support and the SolarSim SDK. Platform compatibility and mod capabilities may vary by runtime.</div>
-<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot6</code> (protocol 84) is available for testing. See <a href="#snapshot">what's new</a>.</div>
+<div class="callout"><strong>Latest snapshot:</strong> <code>0.8.8c8.7-snapshot7</code> (protocol 85) is available for testing. See <a href="#snapshot">what's new</a>.</div>
 <h3>Platform families</h3>
 <table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
 <tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
@@ -22,7 +22,7 @@ export const DOC_SECTIONS = [
 <h3>Choosing a portable mod</h3>
 <p>Use declarative JSON resources, technologies, crafting, species, events, lore and rules plus assets for the broadest compatibility. Java entrypoints execute only on JVM/DEX targets; native targets skip executable bytecode. A hybrid archive must remain functional without its Java entrypoint on every native target it advertises. From snapshot4, <a href="#scripts">scripts</a> bring behavior and screens to those targets too. See <a href="#console-idevice-modding">native modding</a> and <a href="#declarative-rules">declarative rules</a>.</p>
 <h3>Multiplayer and saves</h3>
-<p>Clients and servers must use compatible network protocols. Versions with different protocols cannot play together: c8.6 uses 78, c8.7-snapshot1 uses 79, c8.7-snapshot2 uses 80, c8.7-snapshot3 uses 81, c8.7-snapshot4 uses 82, c8.7-snapshot5 uses 83 and c8.7-snapshot6 uses 84. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
+<p>Clients and servers must use compatible network protocols. Versions with different protocols cannot play together: c8.6 uses 78, c8.7-snapshot1 uses 79, c8.7-snapshot2 uses 80, c8.7-snapshot3 uses 81, c8.7-snapshot4 uses 82, c8.7-snapshot5 uses 83, c8.7-snapshot6 uses 84 and c8.7-snapshot7 uses 85. Required universal mods must support the joining client's platform; review the consent dialog and test rejection of incompatible mods. Server-only mods do not require client Java execution. Back up worlds before changing versions or mod sets; cross-platform save portability should be tested rather than assumed.</p>
 <h3>Which versions go together</h3>
 <table><thead><tr><th>Game</th><th>SDK to build with</th><th>Protocol</th><th>New for mods</th></tr></thead><tbody>
 <tr><td><code>0.8.8c8.6</code> (the default download)</td><td><code>0.1.0-0.8.8c8.6</code></td><td>78</td><td>JSON content, basic Java</td></tr>
@@ -30,38 +30,46 @@ export const DOC_SECTIONS = [
 <tr><td><code>0.8.8c8.7-snapshot2</code></td><td><code>0.1.2-0.8.8c8.7-snapshot2</code></td><td>80</td><td>Screens, art, sound, input</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot3</code></td><td><code>0.1.2-0.8.8c8.7-snapshot3</code></td><td>81</td><td>Simulation, game modes, multiplayer</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot4</code></td><td><code>0.2.0-0.8.8c8.7-snapshot4</code></td><td>82</td><td>World generation, rivals, quests, scripts</td></tr>
+<tr><td><code>0.8.8c8.7-snapshot7</code></td><td><code>0.2.0-0.8.8c8.7-snapshot7</code></td><td>85</td><td>Full mod support in Versus and for every co-op player, ages before space in multiplayer</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot6</code></td><td><code>0.2.0-0.8.8c8.7-snapshot6</code></td><td>84</td><td>Native peoples, planet map, ages before space, technology tree looks</td></tr>
 <tr><td><code>0.8.8c8.7-snapshot5</code></td><td><code>0.2.0-0.8.8c8.7-snapshot5</code></td><td>83</td><td>Research galaxies, homeworlds, icons made of shapes</td></tr>
 </tbody></table>
 <ul>
 <li><strong>Older mods in a newer game:</strong> supported. The game's tests start the published Antimatter Frontier 0.1.1, 0.2.1, 0.3.0 and 0.4.0. A test also checks that every method of the SDKs for c8.6 and snapshots 1 to 4 is still there.</li>
 <li><strong>Newer mods in an older game:</strong> refused with the version they need, from snapshot4. Earlier games may start them and fail. Set <code>minGameVersion</code> to the oldest game you have tried.</li>
-<li><strong>Older saves:</strong> galaxies made in c8.6 and snapshot3 to snapshot5 open in snapshot6, with and without the mod they were made with. Opening a newer galaxy in an older game isn't supported.</li>
+<li><strong>Older saves:</strong> galaxies made in c8.6 and snapshot3 to snapshot6 open in snapshot7, with and without the mod they were made with. Opening a newer galaxy in an older game isn't supported.</li>
 <li><strong>Multiplayer:</strong> everyone needs the same protocol.</li>
 </ul>
 <h3>Input, rendering and resource budgets</h3>
 <p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
 <h3>Platform validation</h3>
-<p>Alpha 0.8.8c8.6 builds are available through the official downloads page, and <a href="#snapshot">0.8.8c8.7-snapshot6</a> builds are published for testing on every platform. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
+<p>Alpha 0.8.8c8.6 builds are available through the official downloads page, and <a href="#snapshot">0.8.8c8.7-snapshot7</a> builds are published for testing on every platform. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
 <p>Use <a href="https://solarsim.fun/downloads">official downloads</a> for released builds and <a href="https://mods.solarsim.fun">the mod hub</a> for published mod compatibility. No retail console store availability is implied.</p>`,
   },
   {
     id: "snapshot",
     group: "Getting Started",
-    title: "What's New in 0.8.8c8.7-snapshot6",
+    title: "What's New in 0.8.8c8.7-snapshot7",
     summary: "What the latest snapshot adds for mods, how to get it, and what still has limits.",
     body: `
-<div class="callout"><strong>Testing build.</strong> SolarSim Civ <code>0.8.8c8.7-snapshot6</code> (<code>Net.PROTO = 84</code>) was published on 2026-12-27 and pairs with SDK <code>0.2.0-0.8.8c8.7-snapshot6</code>. The default download is still <code>0.8.8c8.6</code> (protocol 78). Players can only play online with others on snapshot6. Back up your saves first.</div>
+<div class="callout"><strong>Testing build.</strong> SolarSim Civ <code>0.8.8c8.7-snapshot7</code> (<code>Net.PROTO = 85</code>) was published on 2026-12-27 and pairs with SDK <code>0.2.0-0.8.8c8.7-snapshot7</code>. The default download is still <code>0.8.8c8.6</code> (protocol 78). Players can only play online with others on snapshot7. Back up your saves first.</div>
 <h3>Get the snapshot</h3>
-<p>On Windows, macOS and Linux, choose it by version in the SolarSim launcher, where it is marked as a test build; on a Mac, update to launcher 1.0.3 first. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot6/SolarSimCiv-v0.8.8c8.7-snapshot6-261226300.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot6">patch notes</a> for players. For iPhone and iPad, sideload the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot6/SolarSimCiv-iOS-iPadOS-adhoc-0.8.8c8.7-snapshot6.ipa">iOS package</a>; for Apple TV, the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot6/SolarSimCiv-tvOS-adhoc-0.8.8c8.7-snapshot6.ipa">tvOS package</a>.</p>
+<p>On Windows, macOS and Linux, choose it by version in the SolarSim launcher, where it is marked as a test build; on a Mac, update to launcher 1.0.3 first. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot7/SolarSimCiv-v0.8.8c8.7-snapshot7-261227100.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.8.8c8.7-snapshot7">patch notes</a> for players. For iPhone and iPad, sideload the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot7/SolarSimCiv-iOS-iPadOS-adhoc-0.8.8c8.7-snapshot7.ipa">iOS package</a>; for Apple TV, the <a href="https://solarsim.fun/cdn/releases/alpha/snapshots/0.8.8c8.7-snapshot7/SolarSimCiv-tvOS-adhoc-0.8.8c8.7-snapshot7.ipa">tvOS package</a>.</p>
 <h3>Preparing your mod</h3>
-<p>A mod that uses anything new here should set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot6</code>, which the Gradle plugin and the New Project wizard now fill in for you. Mods made for earlier versions keep running and don't need changes, with one exception: if yours has Java, runs on Android and was built before snapshot4, <a href="#gradle-signing">build it again</a>.</p>
-<p>The mod API is still 0.2.0, as in snapshot4. The game runs mods for 0.1.x and 0.2.0. Leave <code>apiVersion</code> out unless you have a reason to set it.</p>
-<h3>New for mods in snapshot6</h3>
+<p>A mod that uses anything new here should set <code>minGameVersion</code> to <code>0.8.8c8.7-snapshot7</code>, which the Gradle plugin and the New Project wizard now fill in for you. Mods made for earlier versions keep running and don't need changes, with one exception: if yours has Java, runs on Android and was built before snapshot4, <a href="#gradle-signing">build it again</a>.</p>
+<p>The mod API is still 0.2.0, as in snapshot4, and snapshot7 adds no new settings. The game runs mods for 0.1.x and 0.2.0. Leave <code>apiVersion</code> out unless you have a reason to set it.</p>
+<h3>New for mods in snapshot7</h3>
+<table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
+<tr><td>Mods in Versus</td><td>Everything a mod adds or changes works for every player, each in a civilization of their own. The host checks and saves it.</td><td><a href="#versus-mods">Mods in Versus</a></td></tr>
+<tr><td>Mods in co-op</td><td>Every player can research, build, launch, trade and choose with mod content, not only the host. This includes dedicated servers.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Ages before space in multiplayer</td><td>Co-op players lead one people together, and Versus players each lead their own. Servers can start this way too.</td><td><a href="#ages-atlas-and-official-addons">Ages</a></td></tr>
+<tr><td>Consoles and Apple devices online</td><td>Fixed: in snapshot6 they couldn't join games on other devices or servers.</td><td></td></tr>
+</tbody></table>
+<h3>Added in snapshot6</h3>
 <table><thead><tr><th>Feature</th><th>What works</th><th>Reference</th></tr></thead><tbody>
 <tr><td>Native peoples (Experimental)</td><td>Peoples who can't travel in space yet live on some worlds of new galaxies. Mods can add their own and react to them.</td><td><a href="#native-peoples-and-planet-map">Native peoples</a></td></tr>
 <tr><td>Planet map</td><td>A flat map of a world with buildings exactly where the player puts them, seen from space too. Only mods open it.</td><td><a href="#native-peoples-and-planet-map">Planet map</a></td></tr>
-<tr><td>Ages before space</td><td>A game can begin on one planet, long before the first rocket, for one player. <code>startsAt</code> says from which age your mod is open.</td><td><a href="#ages-atlas-and-official-addons">Ages</a></td></tr>
+<tr><td>Ages before space</td><td>A game can begin on one planet, long before the first rocket. In snapshot6 this is for one player. <code>startsAt</code> says from which age your mod is open.</td><td><a href="#ages-atlas-and-official-addons">Ages</a></td></tr>
 <tr><td>Technology tree looks</td><td>Timeline, rings, tree or your own layout, with backgrounds, shapes and lines.</td><td><a href="#ages-atlas-and-official-addons">Atlases</a></td></tr>
 </tbody></table>
 <h3>Added in snapshot5</h3>
@@ -98,7 +106,7 @@ export const DOC_SECTIONS = [
 <tr><td>Replacing calculations</td><td>Sixteen of them, from research, upkeep and combat to orbits, colony growth, prices, attitudes and winning. The galaxy's owner or the server's operator allows each one first.</td><td><a href="#simulation-systems">Replaceable systems</a></td></tr>
 <tr><td>Rivals' demands</td><td>Rivals now ask the player for free passage, supplies or room for settlers. Mods can stop a demand, see how it was answered, and propose how often they come, how long there is to answer, and what refusing or stalling costs.</td><td><a href="#registry-overrides">Overrides</a></td></tr>
 <tr><td>Co-op rules</td><td>The host checks every player's actions with its mods, so your rules also hold for console and Apple players, who can't run Java. That now includes buildings, trades and treaties.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
-<tr><td>Versus rules</td><td>The host's mods can refuse research, launches, construction, trades, treaties, wars and peace of every player. The player's last step is undone and they see the reason.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
+<tr><td>Versus rules</td><td>The host's mods can refuse research, launches, construction, trades, treaties, wars and peace of every player. The player's last step is undone and they see the reason. From snapshot7, mods work in full in Versus.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
 <tr><td>Packets, players and server events</td><td>They now work the same in single player, in a game one of the players hosts, and on a dedicated server.</td><td><a href="#server-api">Server API</a></td></tr>
 <tr><td>Mods that need other mods</td><td>Each starts after those it needs. If one is missing or the wrong version, the mod stays off and the Mods list says why.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
 <tr><td>Safer downloads</td><td>Players get only the mods they agreed to, checked by size and SHA-256, a few pieces at a time. Exact copies they already have are used instead.</td><td><a href="#multiplayer">Multiplayer</a></td></tr>
@@ -127,14 +135,14 @@ export const DOC_SECTIONS = [
 <p>All of this content is stored with the save. If you disable a mod, its craft and state are kept but stay inactive until you enable it again.</p>
 <h3>Current limits</h3>
 <ul>
-  <li><strong>Mod content in multiplayer:</strong> in co-op, only the host can research, build, trade or choose events for mod content. These actions are not yet available to players on dedicated servers or in Versus.</li>
+  <li><strong>Mod content in multiplayer:</strong> in snapshot6, only a co-op host can research, build, trade or choose events for mod content. From snapshot7, every co-op player can, also on dedicated servers. So can every Versus player, each for their own civilization.</li>
   <li>Events, handles and replaced calculations need Java, so they work on Android, desktop and dedicated servers. Consoles and Apple devices run a mod's data only, which includes game modes and the settings for rivals' demands.</li>
-  <li>In Versus, mods can refuse what a player starts, and the host's mods can read each player's empire. They can't change the simulation there or replace calculations, and players' own copies aren't asked. Approved data overrides still apply.</li>
+  <li>In Versus in snapshot6, mods can refuse what a player starts, and the host's mods can read each player's empire, but they can't change the simulation. From snapshot7 they can do <a href="#versus-mods">everything they can in single player</a>.</li>
   <li>Physics means the speed of the orbits, and forces on craft in free flight. Gravity between bodies can't be replaced. The game has no formal alliances; mods can change treaties and who takes sides in a war.</li>
-  <li>In co-op, a replaced launch fuel or peace talks calculation doesn't reach console and Apple players' own devices: those use the game's answer.</li>
+  <li>In co-op, a replaced launch fuel or peace talks calculation doesn't reach console and Apple players' own devices: those use the game's answer. In Versus this is so for every calculation a mod replaces in Java, because each player's device works out their own economy. Calculations replaced by scripts work on every device.</li>
   <li>Snapshot3 and snapshot2 players can't join each other's games (protocol 81 and 80). Snapshot2 galaxies open in snapshot3.</li>
   <li><strong>3D models</strong> are drawn as shaded pictures from 24 angles, without bones. The two maps can be extended but not replaced.</li>
-  <li><strong>Devices:</strong> the mod features of snapshot4 to snapshot6 are tested on PC, with separate players. They have not been tried on real phones, consoles, Apple devices or VR headsets.</li>
+  <li><strong>Devices:</strong> the mod features of snapshot4 to snapshot7 are tested on PC, with separate players. They have not been tried on real phones, consoles, Apple devices or VR headsets.</li>
 </ul>
 <p>See the <a href="/roadmap.html">roadmap</a> for what is finished and what comes next.</p>`,
   },
@@ -146,7 +154,7 @@ export const DOC_SECTIONS = [
     body: `
 <p>The <strong>SolarSim Modding SDK</strong> packages a hybrid <code>.ssmod</code>: declarative JSON (and assets) for every advertised platform, plus optional Java 17 bytecode (JVM <code>.class</code> + Android <code>classes.dex</code>) for Android, Desktop, and Dedicated Server — with <strong>zero Android SDK required</strong>.</p>
 <div class="callout"><strong>Public game release:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) remains the default download. Older game versions cannot load mods.</div>
-<div class="callout"><strong>SDK latest:</strong> SDK <code>0.2.0-0.8.8c8.7-snapshot6</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot6</code> (<code>Net.PROTO = 84</code>). The launcher can install the snapshot as a test build; it is not the default game latest. See <a href="#snapshot">what's new in the snapshot</a>.</div>
+<div class="callout"><strong>SDK latest:</strong> SDK <code>0.2.0-0.8.8c8.7-snapshot7</code> is the current CDN SDK and targets Civ <code>0.8.8c8.7-snapshot7</code> (<code>Net.PROTO = 85</code>). The launcher can install the snapshot as a test build; it is not the default game latest. See <a href="#snapshot">what's new in the snapshot</a>.</div>
 <p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
   <li><strong>JDK 17+</strong> (JDK 21 recommended for the IntelliJ plugin; compiled mod bytecode always targets Java 17).</li>
@@ -156,9 +164,9 @@ export const DOC_SECTIONS = [
 </ul>
 <h3>Option 1: IntelliJ IDEA / Android Studio Plugin</h3>
 <ol>
-  <li>Download <code>solarsim-intellij-plugin-0.2.0-0.8.8c8.7-snapshot6.zip</code> from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a> and install it via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
+  <li>Download <code>solarsim-intellij-plugin-0.2.0-0.8.8c8.7-snapshot7.zip</code> from <a href="https://docs.solarsim.fun/downloads">SDK Downloads</a> and install it via <strong>Settings &rarr; Plugins &rarr; Gear &rarr; Install Plugin from Disk</strong>.</li>
   <li>Open <strong>File &rarr; New &rarr; Project &rarr; SolarSim Mod</strong>.</li>
-  <li>Pick <strong>game version</strong> (<code>0.8.8c8.7-snapshot6</code>, or an earlier snapshot), <strong>target side</strong> (universal / client / dedicated server), and a <strong>platform preset</strong> (all 8, JVM+Android, consoles &amp; Apple, or custom checkboxes). The wizard always writes a hybrid JSON pack under <code>data/</code>; Java is optional and skipped on TeaVM consoles.</li>
+  <li>Pick <strong>game version</strong> (<code>0.8.8c8.7-snapshot7</code>, or an earlier snapshot), <strong>target side</strong> (universal / client / dedicated server), and a <strong>platform preset</strong> (all 8, JVM+Android, consoles &amp; Apple, or custom checkboxes). The wizard always writes a hybrid JSON pack under <code>data/</code>; Java is optional and skipped on TeaVM consoles.</li>
   <li>Run <code>buildMod</code> or use the <strong>SolarSim Mods</strong> tool window to launch a Dev Server, launch Desktop, or push to Android via ADB.</li>
 </ol>
 <h3>Option 2: Gradle Project Setup</h3>
@@ -181,7 +189,7 @@ dependencyResolutionManagement {
 rootProject.name = "my_mod"</code></pre>
 <pre><code>// build.gradle.kts
 plugins {
-    id("net.notaglitch.solarsim.mod") version "0.2.0-0.8.8c8.7-snapshot6"
+    id("net.notaglitch.solarsim.mod") version "0.2.0-0.8.8c8.7-snapshot7"
 }
 
 group = "com.example.mymod"
@@ -191,7 +199,7 @@ solarsim {
     modId.set("my_mod")
     modName.set("My SolarSim Mod")
     modVersion.set("1.0.0")
-    minGameVersion.set("0.8.8c8.7-snapshot6") // the oldest game version you have tried
+    minGameVersion.set("0.8.8c8.7-snapshot7") // the oldest game version you have tried
     side.set("universal") // universal | server | client
     platforms.set(listOf("android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"))
     entrypoint.set("com.example.mymod.MyMod") // JVM/Android only; consoles run data/*.json
@@ -257,7 +265,7 @@ cd SolarSim-sdk
     <tr><td><code>name</code></td><td>string</td><td>Yes</td><td>—</td><td>Human-readable display name.</td></tr>
     <tr><td><code>version</code></td><td>string</td><td>Yes</td><td>—</td><td>Mod version string (semver recommended, e.g. <code>1.0.0</code>).</td></tr>
     <tr><td><code>apiVersion</code></td><td>string</td><td>No</td><td><code>"0.1.0"</code> if omitted from the archive; SDK 0.2.0 fills in <code>"0.2.0"</code></td><td>Target SolarSim SDK API version (<code>ModContext.API_VERSION</code>). From snapshot4, a game that lacks this version refuses the mod and says why.</td></tr>
-    <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code> if omitted from the archive; Gradle/wizard default in SDK 0.2.0 is <code>"0.8.8c8.7-snapshot6"</code></td><td>Minimum SolarSim Civ version. Hybrid JSON on consoles requires the snapshot1 loader.</td></tr>
+    <tr><td><code>minGameVersion</code></td><td>string</td><td>No</td><td><code>"0.8.8c8.6"</code> if omitted from the archive; Gradle/wizard default in SDK 0.2.0 is <code>"0.8.8c8.7-snapshot7"</code></td><td>Minimum SolarSim Civ version. Hybrid JSON on consoles requires the snapshot1 loader.</td></tr>
     <tr><td><code>side</code></td><td>string</td><td>No</td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td>string[]</td><td>No</td><td>From <code>side</code></td><td>Explicit non-empty subset of the 8 granular platforms: <code>["android", "desktop", "server", "ios", "tvos", "xbox", "vita", "wii"]</code>.</td></tr>
     <tr><td><code>description</code></td><td>string</td><td>No</td><td><code>""</code></td><td>Short summary shown in Mods Manager &amp; consent dialog.</td></tr>
@@ -316,9 +324,9 @@ cd SolarSim-sdk
     <tr><td><code>modId</code></td><td><code>Property&lt;String&gt;</code></td><td>sanitized project name</td><td>Lowercase mod ID.</td></tr>
     <tr><td><code>modName</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.name</code></td><td>Display name.</td></tr>
     <tr><td><code>modVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>project.version</code> or <code>"0.1.0"</code></td><td>Archive version string.</td></tr>
-    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.2.0-0.8.8c8.7-snapshot6"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency.</td></tr>
+    <tr><td><code>sdkVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.2.0-0.8.8c8.7-snapshot7"</code></td><td>SDK artifact version used for the <code>compileOnly</code> dependency.</td></tr>
     <tr><td><code>apiVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.2.0"</code></td><td>Target runtime API compatibility version declared in the mod manifest; independent of the SDK artifact version.</td></tr>
-    <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot6"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
+    <tr><td><code>minGameVersion</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"0.8.8c8.7-snapshot7"</code></td><td>Minimum compatible SolarSim Civ version for new Gradle projects in this SDK.</td></tr>
     <tr><td><code>side</code></td><td><code>Property&lt;String&gt;</code></td><td><code>"universal"</code></td><td><code>"universal"</code>, <code>"server"</code>, or <code>"client"</code>.</td></tr>
     <tr><td><code>platforms</code></td><td><code>ListProperty&lt;String&gt;</code></td><td>from <code>side</code>; from snapshot4, every platform if the mod has no Java</td><td>Any non-empty subset of <code>android</code>, <code>desktop</code>, <code>server</code>, <code>ios</code>, <code>tvos</code>, <code>xbox</code>, <code>vita</code>, <code>wii</code>.</td></tr>
     <tr><td><code>description</code></td><td><code>Property&lt;String&gt;</code></td><td><code>""</code></td><td>Description written into <code>mod.json</code>.</td></tr>
@@ -555,7 +563,7 @@ ctx.events().subscribe(SimulationEvents.DayElapsedEvent.class, e -&gt; {
         e.empire.addResource(ModId.of("solarsim:science"), 5);
 });</code></pre>
 <ul>
-  <li><code>sim.galaxy()</code> and <code>sim.empire()</code> are empty until a galaxy with a civilization is open, and always in Versus, where mods have no say. <code>ClientHandle.galaxy()</code>, <code>ClientHandle.primaryEmpire()</code> and <code>ServerHandle.galaxy()</code> give the same handles.</li>
+  <li><code>sim.galaxy()</code> and <code>sim.empire()</code> are empty until a galaxy with a civilization is open. In snapshot6 they are also empty in Versus. From snapshot7 they give each player's own civilization there; on a dedicated Versus server, <code>sim.empire()</code> is only there while your mod handles something about one player, and is that player's. <code>ClientHandle.galaxy()</code>, <code>ClientHandle.primaryEmpire()</code> and <code>ServerHandle.galaxy()</code> give the same handles.</li>
   <li><code>sim.authoritative()</code> is true in single player and for a co-op host. For a player who joined, handles only read: changes do nothing, and only events that can be cancelled are sent, for that player's own actions. The host's copy is asked about those actions too, and has the last word. This way your rules also hold for console and Apple players, who can join a mod that has both code and data but can't run its code.</li>
   <li>Use handles from events, commands, scheduled tasks and screens. From <code>runAsync</code> they throw <code>IllegalStateException</code>. Changing a galaxy that has been closed throws too, so don't keep handles.</li>
   <li>Unknown resources and technologies, numbers that aren't finite, and modifier sources outside your namespace throw <code>IllegalArgumentException</code>.</li>
@@ -767,7 +775,7 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
 </ul>
 <h3><code>PlayerHandle</code></h3>
 <p><code>seatId()</code>, <code>accountId()</code>, <code>displayName()</code>, <code>isOperator()</code>, <code>empire()</code>, <code>sendMessage(msg)</code>, <code>sendToast(msg)</code>, <code>sendPacket(channel, payload)</code>, <code>kick(reason)</code></p>
-<p>From snapshot3 also <code>isReady()</code> (their game has your mod) and <code>isConnected()</code>. <code>accountId()</code> is <code>offline:</code> and the name on servers that keep their own accounts, and empty for players without one. In Versus, <code>empire()</code> is that player's own, to read only.</p>
+<p>From snapshot3 also <code>isReady()</code> (their game has your mod) and <code>isConnected()</code>. <code>accountId()</code> is <code>offline:</code> and the name on servers that keep their own accounts, and empty for players without one. In Versus, <code>empire()</code> is that player's own. In snapshot6 it can only be read; from snapshot7 the host's mods can change it too, and the player gets the change at once.</p>
 <h3>Server events</h3>
 <p><em>These are all sent from <code>0.8.8c8.7-snapshot3</code>, to the mods of whoever hosts:</em></p>
 <table><thead><tr><th>Event</th><th>When</th></tr></thead><tbody>
@@ -1026,7 +1034,7 @@ ctx.commands().unregister("motd");</code></pre>
     summary: "Scenarios, rulesets and total conversions: how a galaxy is made, how it starts, what its rules are, and how it is won or lost.",
     body: `
 <div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot3</code>.</strong> Older versions ignore these files.</div>
-<p>Game modes are data, so they need no Java. Players see a <strong>Game mode</strong> row in New Galaxy when their mods have any. Everything a mode doesn't mention stays the player's choice. They work in single player and co-op, not in Versus.</p>
+<p>Game modes are data, so they need no Java. Players see a <strong>Game mode</strong> row in New Galaxy when their mods have any. Everything a mode doesn't mention stays the player's choice. They work in single player and co-op, and from snapshot7 in Versus. There, every player starts with what the mode gives, and wins or loses on their own. Everyone is told when that happens, and the others play on.</p>
 <h3><code>data/gamemodes/last_stand.json</code></h3>
 <pre><code>{
   "id": "mymod:last_stand",
@@ -1344,7 +1352,14 @@ galaxy:
     body: `
 <div class="callout"><strong>Requires <code>0.8.8c8.7-snapshot6</code>.</strong> The <a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-ages">example-ages</a> mod has all of this in a few small files. SolarSim: Groundwork is a full game made with it.</div>
 <h3>Ages before space</h3>
-<p>A game mode can begin on one planet, long before the first rocket. The space game waits at day 0 while settlements, food, knowledge, plagues, revolutions and other countries run on a clock of their own. After the last age, the usual game begins. This is for one player: co-op, servers and Versus can't start such a mode.</p>
+<p>A game mode can begin on one planet, long before the first rocket. The space game waits at day 0 while settlements, food, knowledge, plagues, revolutions and other countries run on a clock of their own. After the last age, the usual game begins. In snapshot6 this is for one player.</p>
+<p><strong>From snapshot7, also in multiplayer:</strong></p>
+<ul>
+  <li><strong>Co-op:</strong> everyone leads the same people, and any player can place buildings, research, choose and deal with other countries. On a dedicated server, time waits while nobody is connected.</li>
+  <li><strong>Versus:</strong> each player leads a people of their own, on their own world, and reaches space when that people is ready. Whoever joins later also begins in the first age. A people waits while its player is away.</li>
+  <li>The galaxy's days begin with the first player in space. Nobody can declare war on a people that isn't there yet.</li>
+  <li>The host or server runs the ages and checks every action. Set <code>galaxy.scenario</code> to the mode's id to start a server this way.</li>
+</ul>
 <h3><code>data/ages/hearth.json</code></h3>
 <pre><code>{
   "id": "example_ages:hearth",
@@ -1388,7 +1403,7 @@ galaxy:
 <pre><code>{
   "id": "example_ages:two_ages",
   "name": "Two Ages",
-  "description": "Begin with one camp, learn to farm, and raise a monument. Then the usual game begins. For one player.",
+  "description": "Begin with one camp, learn to farm, and raise a monument. Then the usual game begins.",
   "home": {
     "ages": ["example_ages:hearth", "example_ages:bronze"],
     "people": 4,
@@ -1683,7 +1698,7 @@ galaxy:
   <li><code>maxLevel</code> is a whole number from 1 to 20 (default 1). Level 2 costs twice as much as level 1, level 3 three times, and so on. Upkeep and output grow the same way.</li>
   <li>A building that cannot pay its full upkeep makes nothing that day. It never puts the player in debt.</li>
   <li>Buildings are saved with the galaxy. They stop while the mod is disabled and are removed if the world is lost.</li>
-  <li>In co-op only the host can build them. They cannot be built in Versus.</li>
+  <li>In snapshot6, only the host can build them in co-op. From snapshot7 every co-op and Versus player can.</li>
   <li>There is no Java type for buildings in the SDK yet. Use JSON.</li>
 </ul>
 <ul>
@@ -2181,8 +2196,17 @@ public class MyData implements ModDataGenerator {
       <li><code>MOD_READY</code> — ephemeral session folder is <strong>automatically wiped on disconnect</strong>.</li>
     </ol>
   </li>
-  <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot4</code> (<code>Net.PROTO = 82</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions yet. The host sends mod resources, research, events and approved overrides to clients.</li>
-  <li><strong>Who decides (from snapshot3):</strong> the host. In co-op, a player's own copy of the mod is asked first and the host's copy has the last word. In Versus only the host's copy is asked, also about the hosting player. If it says no, the action is undone, its cost is returned and the player sees the reason. It is asked about research, launches, construction, trades, treaties, war and peace. Everything else a mod does on a player's device is for show: it can draw, play sounds and send packets, but not change the shared galaxy.</li>
+  <li><strong>Mod content in the snapshot:</strong> in <code>0.8.8c8.7-snapshot4</code> (<code>Net.PROTO = 82</code>), only the co-op host can research, build, trade or choose events for mod content. Dedicated-server players and Versus games cannot use these actions there; from snapshot7 they can. The host sends mod resources, research, events and approved overrides to clients.</li>
+  <li><strong>Who decides (from snapshot3):</strong> the host. In co-op, a player's own copy of the mod is asked first and the host's copy has the last word. In Versus only the host's copy is asked, also about the hosting player; from snapshot7, the player's own copy is asked first there too. If it says no, the action is undone, its cost is returned and the player sees the reason. It is asked about research, launches, construction, trades, treaties, war and peace. Everything else a mod does on a player's device is for show: it can draw, play sounds and send packets, but not change the shared galaxy.</li>
+  <li id="versus-mods"><strong>Mods in Versus (from snapshot7):</strong> each player's game runs their own civilization, and the host's mods run in it: resources, research, craft, buildings, events, quests, rules, species, game modes, and Java and script access to the simulation.
+    <ul>
+      <li>The host checks what every player's game sends, keeps a copy and refuses what its mods don't allow or make possible. While a mod with Java or scripts is on, the host can't tell how something was come by, only whether it can exist.</li>
+      <li>A mod's events, scheduled tasks and saved data are per civilization. Only the host's mods can change anything; a player's own client-only mods can't.</li>
+      <li>Mods with <code>"side": "server"</code> stay on the server. They hear of each player's days, research and launches when these reach the server, every couple of seconds, with <code>sim.empire()</code> as that player's. Their metadata isn't sent to players.</li>
+      <li>On a dedicated server, <code>sim.galaxy()</code> outside of such an event is the galaxy itself. It has its own metadata and scheduled tasks, but no empire.</li>
+      <li>For players on consoles and Apple devices, the host runs a mod's Java code. A mod that is only Java can't be joined from those devices.</li>
+    </ul>
+  </li>
   <li><strong>Same mods for everyone (from snapshot3):</strong>
     <ul>
       <li>The host lists its mods in the order they start: each after those it needs, otherwise by id. Every player starts them in that order.</li>
@@ -2281,7 +2305,7 @@ public class MyData implements ModDataGenerator {
     <tr><td><code>fog_of_war</code></td><td><code>false</code></td><td>Hides other civilizations' territory from players without diplomatic access to it.</td></tr>
     <tr><td><code>computer_civilizations</code></td><td><code>true</code></td><td>Computer-run civilizations to meet, trade with and fight.</td></tr>
     <tr><td><code>native_peoples</code></td><td><code>true</code></td><td>From snapshot6, Experimental: <a href="#native-peoples-and-planet-map">peoples</a> who can't travel in space yet.</td></tr>
-    <tr><td><code>scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only.</td></tr>
+    <tr><td><code>scenario</code></td><td>Empty</td><td>A mod's <a href="#registry-gamemodes">game mode</a>, such as <code>mymod:last_stand</code>. Co-op only in snapshot6; from snapshot7 for Versus servers too.</td></tr>
     <tr><td><code>worldgen</code></td><td>Empty</td><td>A mod's <a href="#registry-worldgen">galaxy type</a>, such as <code>mymod:frozen_reach</code>.</td></tr>
   </tbody>
 </table>
@@ -2383,7 +2407,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>Latest snapshot:</strong> Civ <code>0.8.8c8.7-snapshot6</code> (<code>Net.PROTO = 84</code>) with SDK <code>0.2.0</code> is published for testing — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
+<p><strong>Public:</strong> SolarSim Civ <code>0.8.8c8.6</code> (<code>Net.PROTO = 78</code>) introduced declarative mods on the 8 platform IDs. <strong>Latest snapshot:</strong> Civ <code>0.8.8c8.7-snapshot7</code> (<code>Net.PROTO = 85</code>) with SDK <code>0.2.0</code> is published for testing — JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>, plus <code>data/overrides/**/*.json</code> in the snapshot) and <code>assets/*</code> — zero dynamic code execution.</div>
 <div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>:</strong> <a href="#scripts">scripts</a> run on all five as well, inside the game's own interpreter and only on the game. iOS, tvOS and Xbox also get mods' screens. Java stays limited to Android, desktop and dedicated servers. Apple's and Microsoft's store rules on downloaded scripts haven't been checked; today's builds are sideloaded.</div>
 <h3>Granular 8-Platform Matrix</h3>
