@@ -61,6 +61,40 @@
       '</nav>';
   }
 
+  // Age ratings (IARC and the national boards), under the copyright line of every page.
+  var ratings = [
+    ['esrb-e.svg', 'ESRB - Everyone', '', 'The Americas'],
+    ['pegi-3.svg', 'PEGI 3', '', 'Europe'],
+    ['grac-15.svg', 'GRAC - Ages 15+', 'Crime', 'South Korea'],
+    ['dgsc-15.jpg', 'DGSC - PG 15', 'Anti-society', 'Taiwan'],
+    ['russia-16.svg', 'Russia - 16+', 'Violence', 'Russia'],
+    ['acb-m.png', 'ACB - Mature', 'Mature Themes, Online Interactivity and Chat', 'Australia'],
+    ['iarc-3.svg', 'IARC - 3+', '', 'Other Regions'],
+    ['usk-0.svg', 'USK - Everyone', '', 'Germany'],
+    ['classind-l.svg', 'ClassInd - All ages', '', 'Brazil']
+  ];
+  function ratingsRow() {
+    return '<div class="iarc-footer-bar"><div class="iarc-row">' + ratings.map(function (r) {
+      var says = r[1] + '. ' + (r[2] ? 'Descriptors: ' + r[2] + '. ' : '') + 'Region: ' + r[3] + '. Interactive: Users Interact.';
+      return '<div class="iarc-item" tabindex="0" role="img" aria-label="' + says + '">' +
+        '<img src="/images/ratings/' + r[0] + '" alt="" height="68" loading="lazy">' +
+        '<div class="iarc-tooltip">' +
+          '<div class="iarc-tooltip-header">' + r[1] + '</div>' +
+          (r[2] ? '<div class="iarc-tooltip-desc">Descriptors: ' + r[2] + '</div>' : '') +
+          '<div class="iarc-tooltip-meta">Region: ' + r[3] + '</div>' +
+          '<div class="iarc-tooltip-meta">Interactive: Users Interact</div>' +
+        '</div></div>';
+    }).join('') + '</div></div>';
+  }
+  // Keeps every rating's tooltip inside the window, also while hidden: it would widen the page on a phone.
+  function placeRatings() {
+    var wide = document.documentElement.clientWidth, half = 118;
+    document.querySelectorAll('.iarc-item').forEach(function (item) {
+      var at = item.getBoundingClientRect(), middle = at.left + at.width / 2;
+      item.style.setProperty('--iarc-shift', Math.max(half - middle, Math.min(0, wide - half - middle)) + 'px');
+    });
+  }
+
   var foot = document.getElementById("site-footer");
   if (foot) {
     foot.outerHTML =
@@ -79,7 +113,11 @@
           '<a href="https://solarsim.fun/terms">Terms of Service</a>' +
         '</div>' +
         '<p class="footer-copy">&copy; 2026 Not a Glitch Studios. All rights reserved.</p>' +
+        ratingsRow() +
       '</footer>';
+    placeRatings();
+    window.addEventListener('resize', placeRatings);
+    document.querySelectorAll('.iarc-item img').forEach(function (img) { img.addEventListener('load', placeRatings); });
   }
   if (nav && !window.__ssAccountWidget) {
     window.__ssAccountWidget = true;
