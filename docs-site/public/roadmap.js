@@ -1,4 +1,4 @@
-import { updated, target, snapshot, next, milestones, measured, percentage } from "./roadmap-data.js?v=27";
+import { updated, target, snapshot, next, milestones, measured, percentage } from "./roadmap-data.js?v=28";
 
 const all = milestones.flatMap(m => m.tasks);
 const total = percentage(all);
@@ -34,7 +34,8 @@ function mountNav() {
 }
 function summarize() {
   const count = status => all.filter(t => t[0] === status).length;
-  const parts = [count("released") + " released", count("snapshot") + " in the latest snapshot"];
+  const parts = [count("released") + " released"];
+  if (count("snapshot")) parts.push(count("snapshot") + " in the latest snapshot");
   if (count("verified")) parts.push(count("verified") + " tested locally but not released");
   if (count("mostly")) parts.push(count("mostly") + " confirmed on the main platforms only");
   return parts.join(", ");
@@ -42,8 +43,8 @@ function summarize() {
 function mountSnapshot() {
   const root = document.querySelector("#roadmap-snapshot");
   if (!root) return;
-  root.append(element("p", "roadmap-eyebrow", "Latest snapshot"), element("h2", "", "SolarSim Civ " + snapshot.game));
-  root.append(element("p", "", "Published " + snapshot.published + ". Protocol " + snapshot.protocol + ", paired with SDK " + snapshot.sdk + ". This is a testing build; the default download is still " + snapshot.stable + "."));
+  root.append(element("p", "roadmap-eyebrow", "Latest release"), element("h2", "", "SolarSim Civ " + snapshot.game));
+  root.append(element("p", "", "Published " + snapshot.published + ". Protocol " + snapshot.protocol + ", paired with SDK " + snapshot.sdk + ". It is the default download."));
   const columns = element("div", "roadmap-snapshot-columns");
   for (const [title, items] of [["What works now", snapshot.highlights], ["Known limits", snapshot.limits]]) {
     const column = element("div", "");
@@ -52,7 +53,7 @@ function mountSnapshot() {
     column.append(element("h3", "", title), list); columns.append(column);
   }
   const links = element("p", "roadmap-snapshot-links");
-  for (const [label, href] of [["Read the snapshot guide", snapshot.docs], ["Read the patch notes", snapshot.release]]) {
+  for (const [label, href] of [["Read what's new for mods", snapshot.docs], ["Read the patch notes", snapshot.release]]) {
     const link = element("a", "", label); link.href = href; links.append(link);
   }
   root.append(columns, links);

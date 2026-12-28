@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/styles.css?v=ratings-20261227b">
   <link rel="stylesheet" href="/roadmap.css?v=4">
   <script src="/nav.js?v=mobile-sites-20261220"></script>
-  <script type="module" src="/roadmap.js?v=26"></script>
+  <script type="module" src="/roadmap.js?v=27"></script>
 </head>
 <body data-page="sdk-contracts">
   <div id="site-nav"></div><script src="/chrome.js?v=ratings-20261227b"></script>
@@ -30,7 +30,7 @@
       <section class="roadmap-card">
         <h2>Registration and ownership</h2>
         <p>Mods own their namespace; <code>solarsim</code> is reserved. Ordinary registration rejects foreign IDs and duplicate entries, including duplicates within one mod. Read-only lookups can cross namespaces. <code>OwnedRegistry</code> provides a reference facade.</p>
-        <p>Explicit patching or replacement is a separate host-approved operation. The snapshot implements this for a fixed set of vanilla values; see <a href="/#registry-overrides">Vanilla Overrides</a>. Dependency resolution precedes activation; independent extensions use stable ID order. A mod that fails to start leaves nothing behind, and one that is switched off gives back everything it added.</p>
+        <p>Explicit patching or replacement is a separate host-approved operation. The game implements this for a fixed set of vanilla values; see <a href="/#registry-overrides">Vanilla Overrides</a>. Dependency resolution precedes activation; independent extensions use stable ID order. A mod that fails to start leaves nothing behind, and one that is switched off gives back everything it added.</p>
       </section>
       <section class="roadmap-card">
         <h2>API version compatibility</h2>
@@ -49,7 +49,7 @@
       </section>
       <section class="roadmap-card">
         <h2>Implementation and release gates</h2>
-        <p>The SDK contracts, reference helpers and regression tests have been published since SDK 0.1.1. The snapshot game adds owner-scoped registration and approval for a limited set of vanilla overrides. Snapshot3 adds dependency order, replaceable calculations with the owner's approval, and saved mod data that is upgraded when its format changes. Snapshot4 adds the version check in every loader and full clean-up after a failed start.</p>
+        <p>The SDK contracts, reference helpers and regression tests have been published since SDK 0.1.1. Since snapshot1, the game adds owner-scoped registration and approval for a limited set of vanilla overrides. Snapshot3 adds dependency order, replaceable calculations with the owner's approval, and saved mod data that is upgraded when its format changes. Snapshot4 adds the version check in every loader and full clean-up after a failed start.</p>
         <p>Before v0.2.0 is released, a matching game and SDK must pass API regression, mod integration, save migration, platform compatibility and security checks. Documentation and downloads must reflect actual supported capabilities.</p>
       </section>
     </div>
