@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-28), for SolarSim Civ 0.8.8c8.7
+
+The first full release of mod API 0.2.0. It is the same API as in 0.8.8c8.7-snapshot8, with nothing added or removed, and collects what
+the entries for snapshots 1 to 8 below describe. New projects ask for 0.8.8c8.7. Mods made for its snapshots work as before.
+
 ## 0.2.0 (2026-12-27), for SolarSim Civ 0.8.8c8.7-snapshot8
 
 - **Other tribes** (`tribes` in the `home` of a game mode): they live near where the player begins, and show on the planet map like native
