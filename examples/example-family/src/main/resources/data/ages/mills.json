@@ -1,0 +1,14 @@
+{
+  "id": "example_family:mills",
+  "name": "Age of Mills",
+  "description": "The river works for you now. Say what each part of your towns is for.",
+  "from": -2000,
+  "to": 0,
+  "minutes": 8,
+  "sky": "#142838",
+  "accent": "#88B8E0",
+  "goals": [
+    { "type": "tech", "target": "example_family:gears" },
+    { "type": "generation", "amount": 5 }
+  ]
+}

@@ -38,6 +38,13 @@ final class ScriptArgs {
         return (int) d;
     }
 
+    /** any int: the game made the number up */
+    int number(int i) {
+        double d = num(i);
+        if (d != (int) d) throw bad(i, "an id");
+        return (int) d;
+    }
+
     String text(int i) {
         if (!(v[i] instanceof String)) throw bad(i, "text");
         return (String) v[i];

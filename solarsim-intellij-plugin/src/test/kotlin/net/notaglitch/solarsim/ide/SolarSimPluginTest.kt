@@ -39,8 +39,8 @@ class SolarSimPluginTest : BasePlatformTestCase() {
             )
             assertTrue(File(dir, "build.gradle.kts").isFile)
             val gradle = File(dir, "build.gradle.kts").readText()
-            assertTrue(gradle.contains("version \"0.2.0-0.8.8c8.7\""))
-            assertTrue(gradle.contains("minGameVersion.set(\"0.8.8c8.7\")"))
+            assertTrue(gradle.contains("version \"0.3.0-0.9.0\""))
+            assertTrue(gradle.contains("minGameVersion.set(\"0.9.0\")"))
             assertTrue(gradle.contains("\"ios\", \"tvos\", \"xbox\", \"vita\", \"wii\""))
             assertTrue(File(dir, "src/main/resources/mod.json").isFile)
             assertTrue(File(dir, "src/main/java/com/example/orbital/OrbitalTestMod.java").isFile)
@@ -53,7 +53,7 @@ class SolarSimPluginTest : BasePlatformTestCase() {
             assertTrue(File(dir, "src/main/resources/data/lore/sample_briefing.json").isFile)
             val manifestText = File(dir, "src/main/resources/mod.json").readText()
             assertTrue(manifestText.contains("\"id\": \"orbital_test\""))
-            assertTrue(manifestText.contains("\"minGameVersion\": \"0.8.8c8.7\""))
+            assertTrue(manifestText.contains("\"minGameVersion\": \"0.9.0\""))
             assertTrue(manifestText.contains("\"entrypoint\": \"com.example.orbital.OrbitalTestMod\""))
         } finally {
             dir.deleteRecursively()
@@ -109,6 +109,8 @@ class SolarSimPluginTest : BasePlatformTestCase() {
         assertEquals(ModifierKey.values().map { it.name }.toSet(), allowed(schema("quest"), "stages", "effects", "key"))
         assertEquals(RuleDef.VALID_TRIGGERS, allowed(schema("rule"), "trigger"))
         assertEquals(RuleDef.VALID_ACTIONS, allowed(schema("rule"), "actions", "type"))
+        val interior = at(schema("building"), "map", "interior")
+        assertTrue("every room of the SDK is in the editor", InteriorDef.ROOMS.all { "\"$it\"" in ModJson.stringify(interior) })
         val policy = at(schema("role"), "policy").getValue("properties") as Map<*, *>
         assertEquals(RoleDef.POLICIES.keys, policy.keys)
         for ((k, p) in RoleDef.POLICIES) assertEquals(k, listOf(p.min(), p.max()), (policy[k] as Map<*, *>).let { listOf((it["minimum"] as Number).toDouble(), (it["maximum"] as Number).toDouble()) })
@@ -173,7 +175,7 @@ class SolarSimPluginTest : BasePlatformTestCase() {
 
     private companion object {
         /** by folder in data/ */
-        val SCHEMAS = mapOf("resources" to "resource", "techs" to "tech", "craft" to "craft", "species" to "species", "events" to "event", "rules" to "rule",
+        val SCHEMAS = mapOf("resources" to "resource", "techs" to "tech", "craft" to "craft", "people" to "people", "species" to "species", "events" to "event", "rules" to "rule",
             "gamemodes" to "gamemode", "worldgen" to "worldgen", "roles" to "role", "civilizations" to "civilization", "natives" to "native", "ages" to "age", "choices" to "choice", "atlas" to "atlas", "quests" to "quest",
             "buildings" to "building", "lore" to "lore", "visuals" to "visual", "overrides" to "override", "research" to "research")
     }

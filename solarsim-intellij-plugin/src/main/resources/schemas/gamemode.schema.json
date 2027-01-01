@@ -244,7 +244,13 @@
               "country_war",
               "tribe_met",
               "tribe_unmet",
-              "tribe_behind"
+              "tribe_behind",
+              "generation",
+              "heirs",
+              "partner",
+              "no_partner",
+              "partner_tribe",
+              "partner_country"
             ]
           },
           "amount": {
@@ -325,6 +331,36 @@
         },
         "words": {
           "type": "object"
+        },
+        "zones": {
+          "type": "string",
+          "description": "The age from which players can zone their settlements. Without it they never can"
+        },
+        "family": {
+          "type": "object",
+          "description": "Those who lead the people grow old, and their children follow them. Without it one commander leads through all ages",
+          "properties": {
+            "heirsPerAge": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "description": "How many times in each age a new head of the family takes over. 5 without it"
+            },
+            "names": {
+              "type": "object",
+              "description": "What they are called, by species id, ocean, land or rock",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "maxItems": 500
+              }
+            }
+          },
+          "additionalProperties": false
         }
       }
     },
@@ -365,7 +401,13 @@
               "country_war",
               "tribe_met",
               "tribe_unmet",
-              "tribe_behind"
+              "tribe_behind",
+              "generation",
+              "heirs",
+              "partner",
+              "no_partner",
+              "partner_tribe",
+              "partner_country"
             ]
           },
           "amount": {

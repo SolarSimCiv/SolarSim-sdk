@@ -19,6 +19,108 @@
     },
     "legacy": {
       "STRUCTURALS_INCOME_MULT": 1.02
+    },
+    "district": "parks",
+    "interior": {
+      "wall": "#8C7A5C",
+      "floor": "#5E5240",
+      "shapes": [
+        {
+          "polygon": [
+            -34,
+            0,
+            -30,
+            -26,
+            -26,
+            -26,
+            -22,
+            0
+          ],
+          "color": "#B8A47C"
+        },
+        {
+          "polygon": [
+            22,
+            0,
+            26,
+            -26,
+            30,
+            -26,
+            34,
+            0
+          ],
+          "color": "#B8A47C"
+        },
+        {
+          "polygon": [
+            -10,
+            0,
+            -10,
+            -3,
+            10,
+            -3,
+            10,
+            0
+          ],
+          "color": "#6E6250"
+        },
+        {
+          "polygon": [
+            -3,
+            -3,
+            -2,
+            -24,
+            0,
+            -28,
+            2,
+            -24,
+            3,
+            -3
+          ],
+          "color": "#C8854A"
+        },
+        {
+          "glow": [
+            0,
+            -24,
+            9
+          ],
+          "color": "#FFD890",
+          "alpha": 0.6,
+          "unlit": true
+        },
+        {
+          "disc": [
+            -28,
+            -20,
+            1.5
+          ],
+          "color": "#FFB050",
+          "unlit": true
+        },
+        {
+          "disc": [
+            28,
+            -20,
+            1.5
+          ],
+          "color": "#FFB050",
+          "unlit": true
+        }
+      ],
+      "people": [
+        {
+          "x": -17,
+          "as": "worker",
+          "item": "staff"
+        },
+        {
+          "x": 16,
+          "left": true,
+          "as": "visitor",
+          "item": "flower"
+        }
+      ]
     }
   }
 }

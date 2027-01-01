@@ -17,7 +17,7 @@ import java.util.Optional;
  * All interactions with storage, networking, scheduling, UI, audio, and game state go through here.
  */
 public interface ModContext {
-    String API_VERSION = "0.2.0";
+    String API_VERSION = "0.3.0";
     String MIN_GAME_VERSION = "0.8.8c8.6";
     int MIN_PROTOCOL_VERSION = 78;
 

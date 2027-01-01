@@ -1,0 +1,8 @@
+{
+  "id": "example_family:nets",
+  "name": "Nets",
+  "description": "Mostly holes, tied together with patience.",
+  "age": "example_family:reeds",
+  "scienceCost": 8,
+  "home": { "food": 0.2 }
+}

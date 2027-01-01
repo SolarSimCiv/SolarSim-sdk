@@ -113,7 +113,8 @@ public final class RegistryJsonLoader {
                 parseModifiers(ModJson.getObject(o, "modifiers")),
                 overrides,
                 accent,
-                ModJson.getString(o, "homeworld", null)
+                ModJson.getString(o, "homeworld", null),
+                id(o, "people", defaultNamespace)
         );
     }
 
@@ -242,12 +243,21 @@ public final class RegistryJsonLoader {
     private static GameModeDef.Home home(Map<String, Object> o, String namespace) {
         if (!o.containsKey("home")) return null;
         Map<String, Object> h = part(o, "home"), c = part(h, "countries"), t = part(h, "tribes");
-        only(h, "ages", "people", "food", "materials", "countries", "words", "tribes");
+        only(h, "ages", "people", "food", "materials", "countries", "words", "tribes", "zones", "family");
         only(c, "from", "least", "most", "names");
         only(t, "count", "names");
         return new GameModeDef.Home(ids(h, "ages", namespace), number(h, "people", 3), number(h, "food", 40), number(h, "materials", 20),
                 id(c, "from", namespace), whole(c, "least", 0), whole(c, "most", whole(c, "least", 0)), texts(c, "names"), words(h, namespace),
-                whole(t, "count", 0), texts(t, "names"));
+                whole(t, "count", 0), texts(t, "names"), id(h, "zones", namespace), family(h));
+    }
+
+    private static GameModeDef.Family family(Map<String, Object> h) {
+        if (!h.containsKey("family")) return null;
+        Map<String, Object> f = part(h, "family");
+        only(f, "heirsPerAge", "names");
+        Map<String, List<String>> names = new LinkedHashMap<>();
+        for (String who : part(f, "names").keySet()) names.put(who, texts(part(f, "names"), who));
+        return new GameModeDef.Family(whole(f, "heirsPerAge", 5), names);
     }
 
     private static Map<String, Map<String, String>> words(Map<String, Object> h, String namespace) {
@@ -285,10 +295,32 @@ public final class RegistryJsonLoader {
     public static MapRules parseMapRules(Map<String, Object> building, String defaultNamespace) {
         if (!building.containsKey("map")) return null;
         Map<String, Object> o = part(building, "map");
-        only(o, "ground", "settlement", "needs", "limit", "spacing", "group", "size", "shape", "age", "lastAge", "workers", "home", "legacy");
+        only(o, "ground", "settlement", "needs", "limit", "spacing", "group", "size", "shape", "age", "lastAge", "workers", "home", "legacy", "interior", "district");
         return new MapRules(new java.util.LinkedHashSet<>(texts(o, "ground")), Boolean.TRUE.equals(flag(o, "settlement")), ModJson.getString(o, "needs", null),
                 whole(o, "limit", 0), number(o, "spacing", 2), ModJson.getString(o, "group", null), number(o, "size", 1), ModJson.getString(o, "shape", null),
-                id(o, "age", defaultNamespace), id(o, "lastAge", defaultNamespace), number(o, "workers", 0), numbers(o, "home"), legacy(o));
+                id(o, "age", defaultNamespace), id(o, "lastAge", defaultNamespace), number(o, "workers", 0), numbers(o, "home"), legacy(o), interior(o.get("interior")), ModJson.getString(o, "district", null));
+    }
+
+    /** the name of a room, or an object */
+    private static InteriorDef interior(Object x) {
+        if (x == null) return null;
+        if (x instanceof String s) return InteriorDef.of(s);
+        Map<String, Object> o = object(x, "interior");
+        only(o, "rooms", "wall", "floor", "shapes", "front", "people");
+        List<InteriorDef.Place> people = new ArrayList<>();
+        for (Object y : list(o, "people")) {
+            Map<String, Object> m = object(y, "people");
+            only(m, "x", "left", "as", "item");
+            people.add(new InteriorDef.Place(number(m, "x", 0), Boolean.TRUE.equals(flag(m, "left")), ModJson.getString(m, "as", null), ModJson.getString(m, "item", null)));
+        }
+        return new InteriorDef(ModJson.getString(o, "rooms", null), parseColor(ModJson.getString(o, "wall", null), 0), parseColor(ModJson.getString(o, "floor", null), 0),
+                roomShapes(o, "shapes"), roomShapes(o, "front"), people);
+    }
+
+    private static List<PersonDef.Shape> roomShapes(Map<String, Object> o, String key) {
+        List<PersonDef.Shape> all = new ArrayList<>();
+        for (Object s : list(o, key)) all.add(parsePersonShape(object(s, key)));
+        return all;
     }
 
     /** How the atlas shows a mod's technologies, from {@code data/atlas/*.json}. */
@@ -420,7 +452,7 @@ public final class RegistryJsonLoader {
     /** One people without space travel from {@code data/natives/*.json}. */
     public static NativeDef parseNative(String json, String defaultNamespace) {
         Map<String, Object> o = ModJson.parseObject(json);
-        only(o, "id", "name", "species", "age", "population", "attitude", "chance", "minStars");
+        only(o, "id", "name", "species", "age", "population", "attitude", "chance", "minStars", "people");
         Object age = o.get("age");
         if (age instanceof String) {
             int at = NativeDef.AGES.indexOf(age);
@@ -429,7 +461,167 @@ public final class RegistryJsonLoader {
         } else if (age != null) age = number(o, "age", 0);
         return new NativeDef(ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace), ModJson.getString(o, "name", null),
                 id(o, "species", VanillaIds.NAMESPACE), (Double) age, number(o, "population", 0), o.containsKey("attitude") ? (Double) number(o, "attitude", 0) : null,
-                number(o, "chance", 1), whole(o, "minStars", 0));
+                number(o, "chance", 1), whole(o, "minStars", 0), id(o, "people", defaultNamespace));
+    }
+
+    /** One custom people definition from {@code data/people/*.json}. */
+    public static PersonDef parsePerson(String json, String defaultNamespace) {
+        Map<String, Object> o = ModJson.parseObject(json);
+        only(o, "id", "name", "kind", "sub", "body", "palettes", "clothes", "parts", "named", "variants");
+        ModId id = ModId.parseWithDefaultNamespace(ModJson.getString(o, "id", null), defaultNamespace);
+        String name = ModJson.getString(o, "name", null);
+        String kind = ModJson.getString(o, "kind", null);
+        String sub = ModJson.getString(o, "sub", null);
+
+        PersonDef.Body body = PersonDef.Body.DEFAULT;
+        if (o.containsKey("body")) {
+            Map<String, Object> b = part(o, "body");
+            only(b, "tallMin", "tallMax", "wideMin", "wideMax", "digitigrade", "scaly", "eggs", "shoes", "extraArms");
+            body = new PersonDef.Body(
+                    number(b, "tallMin", PersonDef.Body.DEFAULT.tallMin()),
+                    number(b, "tallMax", PersonDef.Body.DEFAULT.tallMax()),
+                    number(b, "wideMin", PersonDef.Body.DEFAULT.wideMin()),
+                    number(b, "wideMax", PersonDef.Body.DEFAULT.wideMax()),
+                    flag(b, "digitigrade"),
+                    flag(b, "scaly"),
+                    flag(b, "eggs"),
+                    flag(b, "shoes"),
+                    flag(b, "extraArms")
+            );
+        }
+
+        List<PersonDef.Palette> palettes = new ArrayList<>();
+        for (Object x : list(o, "palettes")) {
+            palettes.add(parsePalette(object(x, "palettes")));
+        }
+
+        Map<String, PersonDef.Outfit> clothes = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : part(o, "clothes").entrySet()) {
+            String era = e.getKey().trim().toLowerCase(java.util.Locale.ROOT);
+            Map<String, Object> cm = object(e.getValue(), "clothes." + era);
+            only(cm, "tops", "bottoms", "extras", "items", "hats", "colors", "trimColors");
+            clothes.put(era, new PersonDef.Outfit(
+                    texts(cm, "tops"),
+                    texts(cm, "bottoms"),
+                    texts(cm, "extras"),
+                    texts(cm, "items"),
+                    texts(cm, "hats"),
+                    colorList(cm, "colors"),
+                    colorList(cm, "trimColors")
+            ));
+        }
+
+        List<PersonDef.Part> parts = parsePersonParts(list(o, "parts"));
+
+        List<PersonDef.Named> named = new ArrayList<>();
+        for (Object x : list(o, "named")) {
+            Map<String, Object> n = object(x, "named");
+            only(n, "name", "oneIn", "look", "palette", "extraParts");
+            PersonDef.Palette np = n.containsKey("palette") ? parsePalette(part(n, "palette")) : null;
+            named.add(new PersonDef.Named(
+                    ModJson.getString(n, "name", null),
+                    whole(n, "oneIn", 0),
+                    ModJson.getString(n, "look", null),
+                    np,
+                    parsePersonParts(list(n, "extraParts"))
+            ));
+        }
+
+        List<PersonDef.Variant> variants = new ArrayList<>();
+        for (Object x : list(o, "variants")) {
+            Map<String, Object> v = object(x, "variants");
+            only(v, "id", "name", "options");
+            List<PersonDef.Option> options = new ArrayList<>();
+            for (Object y : list(v, "options")) {
+                Map<String, Object> m = object(y, "options");
+                only(m, "id", "name", "weight");
+                options.add(new PersonDef.Option(ModJson.getString(m, "id", null), ModJson.getString(m, "name", null), whole(m, "weight", 1)));
+            }
+            variants.add(new PersonDef.Variant(ModJson.getString(v, "id", null), ModJson.getString(v, "name", null), options));
+        }
+
+        return new PersonDef(id, name, kind, sub, body, palettes, clothes, parts, named, variants);
+    }
+
+    private static PersonDef.Palette parsePalette(Map<String, Object> m) {
+        only(m, "skin", "belly", "mark", "hair", "eye", "glow");
+        return new PersonDef.Palette(
+                strictColor(m, "skin"),
+                strictColor(m, "belly"),
+                strictColor(m, "mark"),
+                strictColor(m, "hair"),
+                strictColor(m, "eye"),
+                strictColor(m, "glow")
+        );
+    }
+
+    private static int strictColor(Map<String, Object> m, String key) {
+        if (!m.containsKey(key) || m.get(key) == null) return 0;
+        String raw = ModJson.getString(m, key, null);
+        if (raw == null || raw.isBlank()) return 0;
+        String clean = raw.trim();
+        if (!clean.matches("^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")) {
+            throw new IllegalArgumentException(key + " must be a #RRGGBB or #AARRGGBB hex color, not \"" + raw + "\"");
+        }
+        return parseColor(clean, 0);
+    }
+
+    private static List<Integer> colorList(Map<String, Object> m, String key) {
+        List<Integer> out = new ArrayList<>();
+        for (Object x : list(m, key)) {
+            if (!(x instanceof String s) || !s.trim().matches("^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")) {
+                throw new IllegalArgumentException(key + " entries must be #RRGGBB or #AARRGGBB hex colors");
+            }
+            out.add(parseColor(s.trim(), 0));
+        }
+        return out;
+    }
+
+    private static List<PersonDef.Part> parsePersonParts(List<?> rawParts) {
+        List<PersonDef.Part> out = new ArrayList<>();
+        for (Object x : rawParts) {
+            Map<String, Object> pm = object(x, "parts");
+            only(pm, "slot", "replace", "detail", "sway", "shapes", "variant");
+            List<PersonDef.Shape> shapes = new ArrayList<>();
+            for (Object sx : list(pm, "shapes")) {
+                shapes.add(parsePersonShape(object(sx, "shapes")));
+            }
+            out.add(new PersonDef.Part(
+                    ModJson.getString(pm, "slot", null),
+                    Boolean.TRUE.equals(flag(pm, "replace")),
+                    ModJson.getString(pm, "detail", "always"),
+                    number(pm, "sway", 0.0),
+                    shapes,
+                    ModJson.getString(pm, "variant", null)
+            ));
+        }
+        return out;
+    }
+
+    private static PersonDef.Shape parsePersonShape(Map<String, Object> sm) {
+        only(sm, "disc", "oval", "polygon", "blob", "line", "arc", "limb", "glow", "width", "from", "sweep", "alpha", "color", "unlit");
+        PersonDef.Shape.Form form = null;
+        for (PersonDef.Shape.Form f : PersonDef.Shape.Form.values()) {
+            String key = f.name().toLowerCase(java.util.Locale.ROOT);
+            if (sm.containsKey(key)) {
+                if (form != null) throw new IllegalArgumentException("A shape uses one of disc, oval, polygon, blob, line, arc, limb or glow, not two");
+                form = f;
+            }
+        }
+        if (form == null) throw new IllegalArgumentException("A shape needs one of disc, oval, polygon, blob, line, arc, limb or glow");
+        String key = form.name().toLowerCase(java.util.Locale.ROOT);
+        List<Double> pts = new ArrayList<>();
+        for (Object n : list(sm, key)) pts.add(number(n, key));
+        return new PersonDef.Shape(
+                form,
+                pts,
+                number(sm, "width", 0.25),
+                number(sm, "from", 0.0),
+                number(sm, "sweep", 180.0),
+                number(sm, "alpha", 1.0),
+                ModJson.getString(sm, "color", "skin"),
+                Boolean.TRUE.equals(flag(sm, "unlit"))
+        );
     }
 
     /** One quest from {@code data/quests/*.json}. */

@@ -67,6 +67,10 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 2000
+    },
+    "people": {
+      "type": "string",
+      "description": "Appearance id from data/people/*.json (e.g. mymod:crystalline_folk)"
     }
   },
   "additionalProperties": false

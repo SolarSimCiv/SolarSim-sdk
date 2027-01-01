@@ -5,6 +5,15 @@ import net.notaglitch.solarsim.api.ModId;
 import java.util.Map;
 
 public interface ColonyHandle {
+    /** The largest of those that grew by themselves first, then those that were founded. None before space travel: ask the empire for its settlements. */
+    default java.util.List<CityHandle> cities() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** What founding the next city here costs. */
+    default java.util.Map<ModId, Double> cityCost() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** The nearest place to a point where a city can be founded. */
+    default java.util.Optional<MapPoint> findCityPlace(MapPoint near) { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Founds a city as a player does, who pays for it. It is the last of {@link #cities()} then. */
+    default OrderResult foundCity(MapPoint place) { throw new UnsupportedOperationException("Needs a newer game"); }
+
     int systemId();
     int bodyIndex();
     String bodyName();

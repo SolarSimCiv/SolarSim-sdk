@@ -1,0 +1,17 @@
+{
+  "id": "example_family:river_people",
+  "name": "River People",
+  "description": "Lead a family of river dwellers through two short ages. Then the usual game begins.",
+  "setup": { "species": "example_family:riverfolk" },
+  "home": {
+    "ages": ["example_family:reeds", "example_family:mills"],
+    "people": 4,
+    "food": 45,
+    "materials": 30,
+    "zones": "example_family:mills",
+    "family": {
+      "heirsPerAge": 3,
+      "names": { "land": ["Brook", "Sedge", "Rill", "Moss", "Ripple", "Fern", "Eddy", "Marsh", "Willow", "Drift", "Burn", "Reed"] }
+    }
+  }
+}

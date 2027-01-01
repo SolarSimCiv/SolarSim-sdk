@@ -1,0 +1,24 @@
+{
+  "id": "example_family:two_who_quarrel",
+  "title": "Two Who Quarrel",
+  "body": "{commander} has more than one child now, and both have an opinion about who should steer the boat. {heir} is supposed to be next.",
+  "spawn": {
+    "on": "day",
+    "chance": 0.03,
+    "conditions": [{ "type": "heirs", "amount": 2 }]
+  },
+  "choices": [
+    {
+      "id": "stay",
+      "label": "It stays as it is",
+      "outcomeText": "{heir} steers. The other one splashes.",
+      "effects": [{ "type": "stability", "amount": 2 }]
+    },
+    {
+      "id": "change",
+      "label": "Let them race for it",
+      "outcomeText": "{heir} wins by a whisker, and will lead one day.",
+      "effects": [{ "type": "change_heir" }]
+    }
+  ]
+}

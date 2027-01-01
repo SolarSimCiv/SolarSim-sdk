@@ -8,7 +8,8 @@ import java.util.Map;
 /**
  * Definition of a random narrative/gameplay event with branching choices.
  *
- * @param title  this, the body and the choices may say {@code {tribe}} for the name of the tribe it is about
+ * @param title  this, the body and the choices may say {@code {tribe}} for the name of the tribe it is about, and with a
+ *               {@link GameModeDef.Family} {@code {commander}}, {@code {partner}} and {@code {heir}}
  * @param spawn  when it can come up; null for the usual, on exploring a system
  */
 public record RandomEventDef(
@@ -25,7 +26,8 @@ public record RandomEventDef(
     }
 
     /**
-     * @param on         {@code explore}, when a system is first visited, or {@code day}, every day
+     * @param on         {@code explore}, when a system is first visited, {@code day}, every day, or {@code heir}, when a new head of the
+     *                   family has taken over ({@link GameModeDef.Family})
      * @param chance     each time, 0 to 1. Among events on exploring, {@code weight} still decides which one
      * @param maxDay     not after this day, or 0 for no end
      * @param conditions all of these hold
@@ -34,7 +36,7 @@ public record RandomEventDef(
     public record Spawn(String on, double chance, int maxDay, List<GameModeDef.Condition> conditions, int repeatEvery) {
         public Spawn {
             on = on == null ? "explore" : on;
-            if (!on.equals("explore") && !on.equals("day")) throw new IllegalArgumentException("An event comes up on explore or day, not " + on);
+            if (!on.equals("explore") && !on.equals("day") && !on.equals("heir")) throw new IllegalArgumentException("An event comes up on explore, day or heir, not " + on);
             WorldGenDef.range(chance, 0, 1, "chance");
             WorldGenDef.range(maxDay, 0, 1e6, "maxDay");
             conditions = conditions == null ? List.of() : List.copyOf(conditions);

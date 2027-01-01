@@ -1,0 +1,96 @@
+{
+  "id": "example_content:crystalline_folk",
+  "name": "Crystalline Folk",
+  "kind": "human",
+  "body": {
+    "tallMin": 0.96,
+    "tallMax": 1.12,
+    "wideMin": 0.84,
+    "wideMax": 1.02,
+    "scaly": false,
+    "eggs": false,
+    "shoes": false
+  },
+  "palettes": [
+    {
+      "skin": "#B8E6F2",
+      "belly": "#E6FAFF",
+      "mark": "#3898C8",
+      "hair": "#5C4CC4",
+      "eye": "#00E5FF",
+      "glow": "#64F4FF"
+    },
+    {
+      "skin": "#D8C8F4",
+      "belly": "#F4ECFF",
+      "mark": "#8458C8",
+      "hair": "#3A5498",
+      "eye": "#D488FF",
+      "glow": "#E098FF"
+    }
+  ],
+  "clothes": {
+    "medieval": {
+      "tops": ["sleeveless", "long"],
+      "bottoms": ["robe", "skirt"],
+      "extras": ["sash", "cloak"],
+      "items": ["staff", "lantern", "book"],
+      "hats": ["none", "headband"],
+      "colors": ["#1E2850", "#2C3E6E", "#483268"],
+      "trimColors": ["#64F4FF", "#E8B84C"]
+    },
+    "space": {
+      "tops": ["long", "short"],
+      "bottoms": ["trousers"],
+      "extras": ["zip", "badge", "sash"],
+      "items": ["tablet", "orbs"],
+      "hats": ["none"],
+      "colors": ["#18223C", "#2A3660"],
+      "trimColors": ["#00E5FF", "#C88CFF"]
+    }
+  },
+  "parts": [
+    {
+      "slot": "behind",
+      "detail": "always",
+      "sway": 3.0,
+      "shapes": [
+        { "glow": [-3.6, -12.8, 2.2], "alpha": 0.28, "color": "glow", "unlit": true },
+        { "polygon": [-3.6, -16.0, -2.5, -13.0, -3.6, -10.2, -4.7, -13.0], "color": "mark" },
+        { "polygon": [-3.6, -15.4, -2.9, -13.0, -3.6, -10.9], "color": "glow", "unlit": true }
+      ]
+    },
+    {
+      "slot": "head",
+      "detail": "normal",
+      "shapes": [
+        { "polygon": [-1.2, -2.8, 0.0, -5.0, 1.0, -2.8], "color": "glow", "unlit": true },
+        { "polygon": [-2.3, -2.1, -1.6, -4.0, -0.7, -2.5], "color": "mark" },
+        { "polygon": [0.8, -2.5, 1.7, -3.9, 2.1, -1.9], "color": "mark" }
+      ]
+    }
+  ],
+  "named": [
+    {
+      "name": "Prism",
+      "oneIn": 250,
+      "palette": {
+        "skin": "#EEF8FF",
+        "belly": "#FFFFFF",
+        "mark": "#00D4FF",
+        "hair": "#C878FF",
+        "eye": "#FFFFFF",
+        "glow": "#7CF8FF"
+      },
+      "extraParts": [
+        {
+          "slot": "head",
+          "detail": "fine",
+          "shapes": [
+            { "arc": [0.0, -4.0, 2.6, 0.7], "from": 0, "sweep": 360, "width": 0.24, "color": "glow", "unlit": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

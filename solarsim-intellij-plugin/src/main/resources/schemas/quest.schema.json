@@ -67,7 +67,13 @@
                   "country_war",
                   "tribe_met",
                   "tribe_unmet",
-                  "tribe_behind"
+                  "tribe_behind",
+                  "generation",
+                  "heirs",
+                  "partner",
+                  "no_partner",
+                  "partner_tribe",
+                  "partner_country"
                 ]
               },
               "amount": {
@@ -153,7 +159,13 @@
                     "country_war",
                     "tribe_met",
                     "tribe_unmet",
-                    "tribe_behind"
+                    "tribe_behind",
+                    "generation",
+                    "heirs",
+                    "partner",
+                    "no_partner",
+                    "partner_tribe",
+                    "partner_country"
                   ]
                 },
                 "amount": {
@@ -220,7 +232,12 @@
                           "meet_tribe",
                           "tribe_attitude",
                           "share_ages",
-                          "tech_hint"
+                          "tech_hint",
+                          "heir",
+                          "suitor",
+                          "wedding",
+                          "change_heir",
+                          "succession"
                         ]
                       },
                       "target": {
@@ -313,7 +330,12 @@
                     "meet_tribe",
                     "tribe_attitude",
                     "share_ages",
-                    "tech_hint"
+                    "tech_hint",
+                    "heir",
+                    "suitor",
+                    "wedding",
+                    "change_heir",
+                    "succession"
                   ]
                 },
                 "target": {
@@ -392,7 +414,12 @@
                     "meet_tribe",
                     "tribe_attitude",
                     "share_ages",
-                    "tech_hint"
+                    "tech_hint",
+                    "heir",
+                    "suitor",
+                    "wedding",
+                    "change_heir",
+                    "succession"
                   ]
                 },
                 "target": {
@@ -475,7 +502,12 @@
                     "meet_tribe",
                     "tribe_attitude",
                     "share_ages",
-                    "tech_hint"
+                    "tech_hint",
+                    "heir",
+                    "suitor",
+                    "wedding",
+                    "change_heir",
+                    "succession"
                   ]
                 },
                 "target": {

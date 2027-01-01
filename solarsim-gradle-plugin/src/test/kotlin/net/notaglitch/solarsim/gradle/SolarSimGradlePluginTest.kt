@@ -87,7 +87,7 @@ class SolarSimGradlePluginTest {
         assertTrue("Violations: ${inspection.violations()}", inspection.passed())
         assertTrue("Must contain JVM classes", inspection.hasJvmClasses())
         assertTrue("Must contain Android classes.dex", inspection.hasDexBytecode())
-        assertEquals("0.8.8c8.7", inspection.manifest().minGameVersion())
+        assertEquals("0.9.0", inspection.manifest().minGameVersion())
         assertTrue(inspection.manifest().supportsAndroid() && inspection.manifest().supportsDesktop() && inspection.manifest().supportsServer())
         assertEquals(ModArchiveInspector.SignatureStatus.VALID_SIGNED, inspection.signatureStatus())
         assertEquals(kp.fingerprint(), inspection.signerFingerprint())
@@ -149,7 +149,7 @@ class SolarSimGradlePluginTest {
         assertTrue(inspection.manifest().supportsDesktop())
         assertFalse(inspection.manifest().supportsAndroid())
         assertFalse(inspection.manifest().supportsServer())
-        assertEquals("0.8.8c8.7", inspection.manifest().minGameVersion())
+        assertEquals("0.9.0", inspection.manifest().minGameVersion())
     }
 
     @Test
@@ -398,6 +398,12 @@ class SolarSimGradlePluginTest {
         assertTrue(script, script.contains("scripts/main.solar:2"))
         val needs = gradle(datagenProject("bad-needs", """platforms.set(listOf("desktop", "wii")); capabilities.set(listOf("screens"))""", "")).buildAndFail().output
         assertTrue(needs, needs.contains("screens of its own, which wii doesn't have"))
+        val dir = datagenProject("bad-data", "", "")
+        fun data(name: String, text: String) = File(dir, "src/main/resources/data/$name").also { it.parentFile.mkdirs() }.writeText(text)
+        data("buildings/mill.json", """{"id": "mill", "name": "Mill", "map": {"ground": ["home"], "district": "casino"}}""")
+        data("events/oar.json", """{"id": "oar", "title": "Oar", "body": "", "spawn": {"on": "funeral"}, "choices": [{"id": "a", "label": "A"}]}""")
+        val both = gradle(dir).buildAndFail().output
+        assertTrue(both, both.contains("data/buildings/mill.json: ") && both.contains("casino") && both.contains("data/events/oar.json: ") && both.contains("funeral"))
     }
 
     @Test

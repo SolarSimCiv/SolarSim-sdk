@@ -1,0 +1,15 @@
+{
+  "id": "example_family:reeds",
+  "name": "Age of Reeds",
+  "description": "A roof of reeds, a net, and a place where the fish stand still.",
+  "from": -6000,
+  "to": -2000,
+  "minutes": 8,
+  "sky": "#14302E",
+  "accent": "#8CC8A0",
+  "goals": [
+    { "type": "tech", "target": "example_family:nets" },
+    { "type": "building", "target": "example_family:mill", "amount": 1 },
+    { "type": "generation", "amount": 2 }
+  ]
+}

@@ -1,0 +1,58 @@
+// The youngest child leads next, as is the custom on the river. The player can still choose another.
+on family_changed(e) {
+    if e.change == "birth" {
+        let done = e.family.chooseHeir(e.person.id)
+        if done.done { say(e.person.name + " is born, and will lead one day") }
+    }
+    if e.change == "wedding" and e.person.from != "" { say(e.person.name + " of " + e.person.from + " joins the family") }
+    if e.change == "new_head" { empire.add("solarsim:structurals", 5) }
+}
+
+// The first town gets a plan as soon as towns can have one. It goes through the same checks as the player's own zoning.
+on age_began(e) {
+    if e.age != mod.id + ":mills" { return null }
+    for town in empire.cities {
+        if town.capital { town.zoneDistricts(["homes", "farming", "", "industry"]) }
+    }
+}
+
+// In the space ages: a new city begins with homes, and something green.
+on city_founded(e) {
+    if not e.city.canBeZoned { return null }
+    let wanted = []
+    for d in e.city.districts { wanted.add(wanted.size == 1 ? "parks" : "homes") }
+    let done = e.city.zoneDistricts(wanted)
+    print(e.city.name + ": " + (done.done ? "planned" : done.message))
+}
+
+on started(e) {
+    // The pause menu is there in every age; buttons of the kind "game" hide while the planet map is open.
+    if supports("screens") { screens.button("pause", "River family", "family", "Who leads, and where they live") }
+}
+
+screen family "River family" (ui) {
+    let family = empire.family
+    ui.heading(empire.commander.name + " leads")
+    if family == null { ui.text("Their species has no family that leads it. A galaxy of the kind River People has one.") }
+    if family != null {
+        ui.text("Generation " + family.generation)
+        if family.leads { ui.progress("Their time", family.timeGone) }
+        if family.partner != null { ui.text("With " + family.partner.name) }
+        for s in family.suitors {
+            if ui.button("Choose " + s.name, s.from == "" ? "From your people" : "From " + s.from, mod.host) { family.choosePartner(s.id) }
+        }
+        for c in family.children { ui.caption(c.name + (c.id == family.heir.id ? ", who is to follow" : "")) }
+    }
+    ui.divider()
+    // Leave your own screen first: a city opens behind it.
+    for city in empire.cities {
+        if ui.button("Go to " + city.name, city.size + (city.capital ? ", the capital" : "")) {
+            screens.close()
+            screens.city(city.world, city.name)
+        }
+    }
+    if ui.button("Look into a mill", "Wherever one stands") {
+        screens.close()
+        if not screens.building("mill") { say("Nobody has built one yet") }
+    }
+}

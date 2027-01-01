@@ -410,4 +410,32 @@ public final class SimulationEvents {
             this.ageId = ageId;
         }
     }
+
+    /** A city was founded, or before space travel a settlement. Those that grow by themselves aren't told of. */
+    public static final class CityFoundedEvent extends Event {
+        public final EmpireHandle empire;
+        public final net.notaglitch.solarsim.api.sim.CityHandle city;
+        public CityFoundedEvent(EmpireHandle empire, net.notaglitch.solarsim.api.sim.CityHandle city) {
+            this.empire = empire;
+            this.city = city;
+        }
+    }
+
+    /** Something has happened in the family that leads before space travel. */
+    public static final class FamilyChangedEvent extends Event {
+        /** BIRTH: a child was born; WEDDING: a partner was found; NEW_HEAD: an heir leads now */
+        public enum Change { BIRTH, WEDDING, NEW_HEAD }
+
+        public final EmpireHandle empire;
+        public final net.notaglitch.solarsim.api.sim.FamilyHandle family;
+        public final Change change;
+        /** the child, the partner, or whoever leads now */
+        public final net.notaglitch.solarsim.api.sim.Person person;
+        public FamilyChangedEvent(EmpireHandle empire, net.notaglitch.solarsim.api.sim.FamilyHandle family, Change change, net.notaglitch.solarsim.api.sim.Person person) {
+            this.empire = empire;
+            this.family = family;
+            this.change = change;
+            this.person = person;
+        }
+    }
 }

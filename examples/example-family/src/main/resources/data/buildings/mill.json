@@ -1,0 +1,39 @@
+{
+  "id": "example_family:mill",
+  "name": "Water Mill",
+  "description": "Tap it in the street to look inside.",
+  "costs": { "solarsim:structurals": 14 },
+  "requiredTech": "example_family:wheels",
+  "maxLevel": 3,
+  "map": {
+    "ground": ["home"],
+    "shape": "mill",
+    "workers": 1,
+    "limit": 6,
+    "home": { "food": 0.4, "materials": 0.2 },
+    "district": "industry",
+    "interior": {
+      "wall": "#7C6A50",
+      "floor": "#5A4632",
+      "shapes": [
+        { "polygon": [-36, -30, 36, -30, 36, -28, -36, -28], "color": "#4A3626" },
+        { "polygon": [-8, -28, -6, -28, -6, 0, -8, 0], "color": "#4A3626" },
+        { "arc": [-20, -13, 10, 10], "from": 0, "sweep": 360, "width": 1.6, "color": "#A87C4C" },
+        { "line": [-30, -13, -10, -13], "width": 1.2, "color": "#A87C4C" },
+        { "line": [-20, -23, -20, -3], "width": 1.2, "color": "#A87C4C" },
+        { "disc": [-20, -13, 1.8], "color": "#5A3E28" },
+        { "line": [-20, -13, 12, -13], "width": 1.4, "color": "#6A4C32" },
+        { "line": [12, -13, 12, -6], "width": 1.4, "color": "#6A4C32" },
+        { "polygon": [4, -6, 20, -6, 20, -3, 4, -3], "color": "#B0A898" },
+        { "polygon": [3, -3, 21, -3, 21, 0, 3, 0], "color": "#8C8478" },
+        { "blob": [27, 0, 25, -4, 27, -8, 31, -8, 33, -4, 31, 0], "color": "#D8C8A0" },
+        { "glow": [30, -20, 6], "color": "#FFD890", "alpha": 0.5, "unlit": true },
+        { "disc": [30, -20, 1.1], "color": "#FFC060", "unlit": true }
+      ],
+      "people": [
+        { "x": 0, "as": "worker", "item": "basket" },
+        { "x": 24, "left": true, "as": "worker", "item": "none" }
+      ]
+    }
+  }
+}

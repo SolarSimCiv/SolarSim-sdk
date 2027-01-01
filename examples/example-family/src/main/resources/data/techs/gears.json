@@ -1,0 +1,9 @@
+{
+  "id": "example_family:gears",
+  "name": "Gears",
+  "description": "One tooth at a time.",
+  "age": "example_family:mills",
+  "scienceCost": 24,
+  "prerequisites": ["example_family:wheels"],
+  "home": { "materials": 0.2 }
+}

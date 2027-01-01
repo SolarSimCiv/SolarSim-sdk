@@ -13,10 +13,16 @@ import net.notaglitch.solarsim.api.ModId;
  * @param attitude   what they think of the player, -100 to 100, or null to leave it to chance
  * @param chance     how likely it is to be in a galaxy, 0 to 1
  * @param minStars   not in galaxies with fewer stars
+ * @param people     optional appearance id from {@code data/people/*.json}, or null for the species' default look
  */
-public record NativeDef(ModId id, String name, ModId speciesId, Double age, double population, Double attitude, double chance, int minStars) {
+public record NativeDef(ModId id, String name, ModId speciesId, Double age, double population, Double attitude, double chance, int minStars, ModId people) {
     /** the ages, in order */
     public static final java.util.List<String> AGES = java.util.List.of("stone", "copper", "bronze", "iron", "ancient", "medieval", "early_modern", "modern");
+
+    /** A native people using its species' default look. */
+    public NativeDef(ModId id, String name, ModId speciesId, Double age, double population, Double attitude, double chance, int minStars) {
+        this(id, name, speciesId, age, population, attitude, chance, minStars, null);
+    }
 
     public NativeDef {
         if (id == null) throw new IllegalArgumentException("A native people needs an id");

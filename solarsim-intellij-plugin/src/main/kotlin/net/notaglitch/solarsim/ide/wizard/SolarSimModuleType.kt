@@ -48,8 +48,8 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
     var modId: String = "my_solarsim_mod"
     var groupId: String = "com.example.mysolarsimmod"
     var modVersion: String = "0.1.0"
-    var minGameVersion: String = SolarSimModCatalog.GAME_C87
-    var sdkVersion: String = SolarSimModCatalog.SDK_C87
+    var minGameVersion: String = SolarSimModCatalog.GAME_090
+    var sdkVersion: String = SolarSimModCatalog.SDK_090
     var modSide: String = "universal"
     var targetAndroid: Boolean = true
     var targetDesktop: Boolean = true
@@ -306,7 +306,7 @@ class SolarSimModModuleBuilder : ModuleBuilder() {
             alsoBuildJar: Boolean,
             includeExampleContent: Boolean = true,
             platforms: List<String> = SolarSimModCatalog.defaultPlatformsForSide(modSide),
-            minGameVersion: String = SolarSimModCatalog.GAME_C87,
+            minGameVersion: String = SolarSimModCatalog.GAME_090,
             sdkVersion: String = SolarSimModCatalog.targetForGameVersion(minGameVersion).sdkVersion,
             includeJvmEntrypoint: Boolean = platforms.any { SolarSimModCatalog.isJvmPlatform(it) }
         ) {

@@ -1,0 +1,8 @@
+{
+  "id": "example_family:holt",
+  "name": "Holt",
+  "description": "People live here. It grows from a camp to a city.",
+  "costs": { "solarsim:structurals": 16 },
+  "maxLevel": 5,
+  "map": { "settlement": true, "ground": ["home"], "spacing": 7 }
+}

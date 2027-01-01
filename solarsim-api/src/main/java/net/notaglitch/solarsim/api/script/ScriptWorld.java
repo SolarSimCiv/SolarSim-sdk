@@ -63,6 +63,13 @@ final class ScriptWorld {
     static Object people(NativeHandle h) { return h == null ? null : new People(h); }
     static Object system(StarSystemHandle h) { return h == null ? null : new Star(h); }
     static Object world(BodyHandle h) { return h == null ? null : new World(h); }
+    static Object city(CityHandle h) { return h == null ? null : new City(h); }
+    static Object family(FamilyHandle h) { return h == null ? null : new Family(h); }
+    static Object person(Person p) {
+        return p == null ? null : new ScriptMap().put("id", n(p.id())).put("name", p.name()).put("kind", p.kind()).put("sub", p.sub()).put("people", s(p.people())).put("from", p.from());
+    }
+    private static Object result(OrderResult r) { return new ScriptMap().put("done", r.done()).put("message", r.message()); }
+    private static Object point(MapPoint p) { return p == null ? null : new ScriptMap().put("longitude", n(p.longitude())).put("latitude", n(p.latitude())); }
 
     private static Object motion(Optional<Motion> m) {
         if (!m.isPresent()) return null;
@@ -144,6 +151,9 @@ final class ScriptWorld {
                 case "techs": return list(h.researchedTechs(), ModId::toString);
                 case "warships": return n(h.warships());
                 case "reputation": return n(h.reputation());
+                case "commander": return person(h.commander().orElse(null));
+                case "family": return family(h.family().orElse(null));
+                case "cities": return list(h.cities(), ScriptWorld::city);
                 case "goals": return list(h.completedGoals(), g -> n(g));
                 case "gateProgress": return n(h.gateProgress());
                 case "research": {
@@ -198,11 +208,15 @@ final class ScriptWorld {
                 case "supplied": return h.isSupplied();
                 case "pollution": return n(h.pollution());
                 case "customRates": return map(h.customDailyRates());
+                case "cities": return list(h.cities(), ScriptWorld::city);
+                case "cityCost": return map(h.cityCost());
                 default: return UNKNOWN;
             }
         }
         @Override Object call(String name, ScriptArgs a) {
             switch (name) {
+                case "findCityPlace": a.count(2, 2); return point(h.findCityPlace(new MapPoint(a.num(0), a.num(1))).orElse(null));
+                case "foundCity": a.count(2, 2); return result(h.foundCity(new MapPoint(a.num(0), a.num(1))));
                 case "addPopulation": a.count(1, 1); h.addPopulation(a.num(0)); return null;
                 case "setMorale": a.count(1, 1); h.setMorale(a.num(0)); return null;
                 case "setRate": a.count(2, 2); h.setCustomDailyRate(a.id(0), a.num(1)); return null;
@@ -211,6 +225,104 @@ final class ScriptWorld {
                 case "level": a.count(1, 1); return n(h.buildingLevel(a.id(0)));
                 case "maxLevel": a.count(1, 1); return n(h.maxBuildingLevel(a.id(0)));
                 case "setLevel": a.count(2, 2); h.setBuildingLevel(a.id(0), a.whole(1)); return null;
+                default: return UNKNOWN;
+            }
+        }
+    }
+
+    private static final class City extends ScriptObject {
+        private final CityHandle h;
+        City(CityHandle h) { this.h = h; }
+        @Override String kind() { return "city"; }
+        @Override String key() { return h.systemId() + "|" + h.bodyName() + "|" + h.name(); }
+        @Override Object get(String name) {
+            switch (name) {
+                case "name": return h.name();
+                case "system": return n(h.systemId());
+                case "world": return h.bodyName();
+                case "longitude": return n(h.place().longitude());
+                case "latitude": return n(h.place().latitude());
+                case "country": return h.country();
+                case "capital": return h.capital();
+                case "founded": return h.founded();
+                case "population": return n(h.population());
+                case "size": return h.size();
+                case "canBeZoned": return h.canBeZoned();
+                case "districts": return list(h.districts(), z -> z);
+                case "lots": return list(h.lots(), l -> new ScriptMap().put("id", n(l.id())).put("column", n(l.column())).put("row", n(l.row())).put("side", l.side())
+                        .put("district", n(l.district())).put("zone", l.zone()).put("built", n(l.built())));
+                case "roads": return list(h.drawnRoads(), r -> new ScriptMap().put("across", r.across()).put("column", n(r.column())).put("row", n(r.row())));
+                case "roadLimit": return n(h.roadLimit());
+                default: return UNKNOWN;
+            }
+        }
+        private static ScriptList items(ScriptArgs a, int i, String of) {
+            if (!(a.any(i) instanceof ScriptList)) throw new ScriptException("This needs a list of " + of);
+            return (ScriptList) a.any(i);
+        }
+        private static int whole(Object v, String what) {
+            if (!(v instanceof Double) || (Double) v != Math.floor((Double) v) || Math.abs((Double) v) > 1e9) throw new ScriptException(what + " must be a whole number, not " + ScriptText.kind(v));
+            return (int) (double) (Double) v;
+        }
+        private static List<CityRoad> roads(ScriptArgs a) {
+            a.count(1, 1);
+            List<CityRoad> out = new ArrayList<>();
+            for (Object o : items(a, 0, "roads").items) {
+                if (!(o instanceof ScriptMap)) throw new ScriptException("A road is a map such as {across: true, column: 3, row: 0}");
+                Map<String, Object> m = ((ScriptMap) o).items;
+                if (!(m.get("across") instanceof Boolean)) throw new ScriptException("A road's across is true or false");
+                out.add(new CityRoad((Boolean) m.get("across"), whole(m.get("column"), "A road's column"), whole(m.get("row"), "A road's row")));
+            }
+            return out;
+        }
+        @Override Object call(String name, ScriptArgs a) {
+            switch (name) {
+                case "zoneDistricts": {
+                    a.count(1, 1);
+                    List<String> z = new ArrayList<>();
+                    for (Object o : items(a, 0, "zones").items) {
+                        if (!(o instanceof String)) throw new ScriptException("A zone is a name, not " + ScriptText.kind(o));
+                        z.add((String) o);
+                    }
+                    return result(h.zoneDistricts(z));
+                }
+                case "zoneLots": {
+                    a.count(2, 2);
+                    List<Integer> ids = new ArrayList<>();
+                    for (Object o : items(a, 1, "lots' ids").items) ids.add(whole(o, "A lot's id"));
+                    return result(h.zoneLots(a.text(0), ids));
+                }
+                case "balance": a.count(0, 0); return result(h.balance());
+                case "drawRoads": return result(h.drawRoads(roads(a)));
+                case "removeRoads": return result(h.removeRoads(roads(a)));
+                default: return UNKNOWN;
+            }
+        }
+    }
+
+    private static final class Family extends ScriptObject {
+        private final FamilyHandle h;
+        Family(FamilyHandle h) { this.h = h; }
+        @Override String kind() { return "family"; }
+        @Override String key() { return ""; }
+        @Override Object get(String name) {
+            switch (name) {
+                case "leads": return h.leads();
+                case "generation": return n(h.generation());
+                case "heads": return list(h.heads(), ScriptWorld::person);
+                case "partner": return person(h.partner().orElse(null));
+                case "children": return list(h.children(), ScriptWorld::person);
+                case "heir": return person(h.heir().orElse(null));
+                case "suitors": return list(h.suitors(), ScriptWorld::person);
+                case "timeGone": return n(h.timeGone());
+                default: return UNKNOWN;
+            }
+        }
+        @Override Object call(String name, ScriptArgs a) {
+            switch (name) {
+                case "choosePartner": a.count(1, 1); return result(h.choosePartner(a.number(0)));
+                case "letFamilyChoose": a.count(0, 0); return result(h.letFamilyChoose());
+                case "chooseHeir": a.count(1, 1); return result(h.chooseHeir(a.number(0)));
                 default: return UNKNOWN;
             }
         }

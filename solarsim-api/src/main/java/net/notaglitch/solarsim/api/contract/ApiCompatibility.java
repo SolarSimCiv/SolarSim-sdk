@@ -67,7 +67,7 @@ public final class ApiCompatibility {
      * The API versions this SDK's game runs mods of, one for each line. A line stays here for as long as {@code ApiBaselineTest}
      * holds for what it released, so a new line is added and the old ones are kept.
      */
-    public static final List<Version> IMPLEMENTED = List.of(new Version(0, 1, 2), new Version(0, 2, 0));
+    public static final List<Version> IMPLEMENTED = List.of(new Version(0, 1, 2), new Version(0, 2, 0), new Version(0, 3, 0));
 
     /** Why this mod can't run here, in words for the player, or null when it can. */
     public static String refusal(ModManifest m, ModPlatform platform, String gameVersion) {

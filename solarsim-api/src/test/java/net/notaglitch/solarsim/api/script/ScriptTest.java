@@ -44,10 +44,36 @@ public class ScriptTest {
         return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (p, m, a) -> does.apply(m.getName(), a));
     }
 
+    /** as large as the game's ids get */
+    private static final net.notaglitch.solarsim.api.sim.Person rill = new net.notaglitch.solarsim.api.sim.Person(Integer.MIN_VALUE, "Rill", "human", "human", java.util.Optional.empty(), ""),
+            moss = new net.notaglitch.solarsim.api.sim.Person(Integer.MAX_VALUE, "Moss", "animal", "cat", java.util.Optional.of(net.notaglitch.solarsim.api.ModId.of("testmod:folk")), "Hill Folk");
+    private final List<String> asked = new ArrayList<>();
+    private final net.notaglitch.solarsim.api.sim.FamilyHandle family = fake(net.notaglitch.solarsim.api.sim.FamilyHandle.class, (m, a) -> switch (m) {
+        case "leads" -> true;
+        case "generation" -> 2;
+        case "heads", "suitors" -> List.of(rill, moss);
+        case "children" -> List.of();
+        case "partner" -> java.util.Optional.of(moss);
+        case "heir" -> java.util.Optional.empty();
+        case "timeGone" -> 0.25;
+        default -> { asked.add(m + java.util.Arrays.toString(a)); yield new net.notaglitch.solarsim.api.sim.OrderResult(false, "Not now"); }
+    });
+    private final net.notaglitch.solarsim.api.sim.CityHandle city = fake(net.notaglitch.solarsim.api.sim.CityHandle.class, (m, a) -> switch (m) {
+        case "name" -> "Reedham";
+        case "place" -> new net.notaglitch.solarsim.api.sim.MapPoint(12.5, -30);
+        case "districts" -> List.of("homes", "");
+        case "lots" -> List.of(new net.notaglitch.solarsim.api.sim.CityLot(7, 1, -2, "north", 0, "homes", 0.5));
+        case "drawnRoads" -> List.of(new net.notaglitch.solarsim.api.sim.CityRoad(true, 3, 0));
+        default -> { asked.add(m + java.util.Arrays.toString(a)); yield new net.notaglitch.solarsim.api.sim.OrderResult(true, ""); }
+    });
+
     private final EmpireHandle empire = fake(EmpireHandle.class, (m, a) -> switch (m) {
         case "name" -> "Testers";
         case "resource" -> stock.getOrDefault(a[0].toString(), 0.0);
         case "addResource" -> { stock.merge(a[0].toString(), (Double) a[1], Double::sum); yield null; }
+        case "commander" -> java.util.Optional.of(rill);
+        case "family" -> java.util.Optional.of(family);
+        case "cities" -> List.of(city);
         case "consumeResource" -> { throw new IllegalArgumentException("Unknown resource " + a[0]); }
         default -> throw new UnsupportedOperationException(m);
     });
@@ -159,6 +185,36 @@ public class ScriptTest {
         assertTrue(stopped.isCancelled());
         assertEquals("Not today", stopped.cancelReason());
         assertFalse(send(new SimulationEvents.TechResearchStartEvent(empire, ModId.of("solarsim:mining"))).isCancelled());
+    }
+
+    @Test public void peopleAndTowns() {
+        assertEquals("Rill -2147483648 null|Moss testmod:folk from Hill Folk|true 2 2 0 null 0.25|{done: false, message: Not now}", run("""
+                print(empire.commander.name + " " + empire.commander.id + " " + empire.commander.people)
+                let f = empire.family
+                print(f.partner.name + " " + f.partner.people + " from " + f.partner.from)
+                print(f.leads + " " + f.generation + " " + f.heads.size + " " + f.children.size + " " + f.heir + " " + f.timeGone)
+                f.choosePartner(f.suitors[0].id)
+                f.letFamilyChoose()
+                print(f.chooseHeir(f.partner.id))"""));
+        assertEquals(List.of("choosePartner[-2147483648]", "letFamilyChoosenull", "chooseHeir[2147483647]"), asked);
+        asked.clear();
+        assertEquals("Reedham 12.5 -30 [homes, ]|7 1 -2 north 0 homes 0.5|{across: true, column: 3, row: 0}|true", run("""
+                let c = empire.cities[0]
+                print(c.name + " " + c.longitude + " " + c.latitude + " " + c.districts)
+                let l = c.lots[0]
+                print(l.id + " " + l.column + " " + l.row + " " + l.side + " " + l.district + " " + l.zone + " " + l.built)
+                print(c.roads[0])
+                print(c.zoneDistricts(["parks", ""]).done)
+                c.zoneLots("trade", [l.id])
+                c.balance()
+                c.drawRoads([{across: false, column: -1, row: 2}])
+                c.removeRoads(c.roads)"""));
+        assertEquals("[zoneDistricts[[parks, ]], zoneLots[trade, [7]], balancenull, drawRoads[[CityRoad[across=false, column=-1, row=2]]], removeRoads[[CityRoad[across=true, column=3, row=0]]]]", asked.toString());
+        fails("an id", () -> run("empire.family.chooseHeir(0.5)"));
+        fails("A road is a map", () -> run("empire.cities[0].drawRoads([3])"));
+        fails("across is true or false", () -> run("empire.cities[0].drawRoads([{column: 1, row: 1}])"));
+        fails("must be a whole number", () -> run("empire.cities[0].zoneLots(\"homes\", [\"x\"])"));
+        fails("A zone is a name", () -> run("empire.cities[0].zoneDistricts([1])"));
     }
 
     @Test @SuppressWarnings("unchecked") public void calculationsAreReplaced() {

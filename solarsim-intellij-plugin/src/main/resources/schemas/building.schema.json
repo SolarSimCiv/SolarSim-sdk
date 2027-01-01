@@ -147,6 +147,342 @@
             "minimum": 0.9,
             "maximum": 1.1
           }
+        },
+        "district": {
+          "type": "string",
+          "enum": [
+            "homes",
+            "trade",
+            "industry",
+            "farming",
+            "learning",
+            "parks"
+          ],
+          "description": "The part of a city it stands in. Without it the game picks the one that goes with the shape"
+        },
+        "interior": {
+          "description": "What is seen inside when it opens in a city. Without it the game picks rooms that go with the shape",
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "home",
+                "workshop",
+                "market",
+                "school",
+                "clinic",
+                "temple",
+                "hall",
+                "farm",
+                "harbor",
+                "factory",
+                "laboratory",
+                "storehouse",
+                "mine",
+                "mill",
+                "barracks",
+                "palace",
+                "tomb",
+                "shrine",
+                "theater",
+                "gardens",
+                "cave",
+                "library",
+                "observatory",
+                "station",
+                "power",
+                "lighthouse",
+                "launch",
+                "hut",
+                "monument"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "rooms": {
+                  "type": "string",
+                  "enum": [
+                    "home",
+                    "workshop",
+                    "market",
+                    "school",
+                    "clinic",
+                    "temple",
+                    "hall",
+                    "farm",
+                    "harbor",
+                    "factory",
+                    "laboratory",
+                    "storehouse",
+                    "mine",
+                    "mill",
+                    "barracks",
+                    "palace",
+                    "tomb",
+                    "shrine",
+                    "theater",
+                    "gardens",
+                    "cave",
+                    "library",
+                    "observatory",
+                    "station",
+                    "power",
+                    "lighthouse",
+                    "launch",
+                    "hut",
+                    "monument"
+                  ]
+                },
+                "wall": {
+                  "type": "string"
+                },
+                "floor": {
+                  "type": "string"
+                },
+                "shapes": {
+                  "type": "array",
+                  "maxItems": 128,
+                  "items": {
+                    "type": "object",
+                    "description": "One shape: disc, oval, polygon, blob, line, arc, limb or glow, as in data/people",
+                    "properties": {
+                      "disc": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "oval": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "polygon": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "blob": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "line": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "arc": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "limb": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "glow": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "from": {
+                        "type": "number"
+                      },
+                      "sweep": {
+                        "type": "number"
+                      },
+                      "alpha": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "color": {
+                        "type": "string",
+                        "description": "#RRGGBB, or leather, metal, metal2, accent, ink, white or glow"
+                      },
+                      "unlit": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "front": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "One shape: disc, oval, polygon, blob, line, arc, limb or glow, as in data/people",
+                    "properties": {
+                      "disc": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "oval": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "polygon": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "blob": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "line": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "arc": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "limb": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "glow": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -40,
+                          "maximum": 40
+                        }
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "from": {
+                        "type": "number"
+                      },
+                      "sweep": {
+                        "type": "number"
+                      },
+                      "alpha": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "color": {
+                        "type": "string",
+                        "description": "#RRGGBB, or leather, metal, metal2, accent, ink, white or glow"
+                      },
+                      "unlit": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "people": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -36,
+                        "maximum": 36
+                      },
+                      "left": {
+                        "type": "boolean"
+                      },
+                      "as": {
+                        "type": "string",
+                        "enum": [
+                          "worker",
+                          "visitor",
+                          "pupil"
+                        ]
+                      },
+                      "item": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "spear",
+                          "staff",
+                          "basket",
+                          "book",
+                          "lantern",
+                          "tablet",
+                          "hammer",
+                          "jar",
+                          "flower",
+                          "fish",
+                          "fruit",
+                          "seed",
+                          "orbs"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "x"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
         }
       }
     }

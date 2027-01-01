@@ -1,0 +1,53 @@
+{
+  "id": "example_family:riverfolk",
+  "name": "Riverfolk",
+  "kind": "animal",
+  "sub": "bear",
+  "body": { "tallMin": 0.86, "tallMax": 0.98, "wideMin": 0.8, "wideMax": 0.94, "shoes": false },
+  "palettes": [
+    { "skin": "#7A5238", "belly": "#D8BC98", "mark": "#5A3A28", "hair": "#4A3022", "eye": "#2A1A12" },
+    { "skin": "#8E6A4C", "belly": "#E8D4B4", "mark": "#6A4A34", "hair": "#5C3E2A", "eye": "#3A5A3A" },
+    { "skin": "#5C4A44", "belly": "#C4B4A8", "mark": "#40322E", "hair": "#362A28", "eye": "#4A3420" }
+  ],
+  "clothes": {
+    "stone": {
+      "tops": ["bare", "one_shoulder"],
+      "bottoms": ["loincloth", "skirt"],
+      "extras": ["beads", "sash"],
+      "items": ["none", "fish", "basket", "spear"],
+      "hats": ["none", "straw"],
+      "colors": ["#6E8C5A", "#A89060", "#4E7A78"],
+      "trimColors": ["#E0D0A0", "#C87848"]
+    },
+    "ancient": {
+      "tops": ["sleeveless", "short"],
+      "bottoms": ["skirt", "shorts"],
+      "extras": ["belt", "sash", "scarf"],
+      "items": ["none", "fish", "jar", "basket"],
+      "hats": ["none", "straw", "headband"],
+      "colors": ["#3E7C88", "#7A9A58", "#B08850"],
+      "trimColors": ["#F0E0B0", "#D88850"]
+    }
+  },
+  "parts": [
+    {
+      "slot": "tail",
+      "replace": true,
+      "detail": "always",
+      "sway": 7,
+      "shapes": [
+        { "limb": [-1.6, -7.6, 1.2, -4.6, -3.6, 0.9], "color": "skin_shade" },
+        { "limb": [-4.6, -3.6, 0.9, -8.2, -2.6, 0.3], "color": "skin_shade" }
+      ]
+    },
+    {
+      "slot": "head",
+      "detail": "fine",
+      "shapes": [
+        { "line": [1.7, 0.9, 4.1, 0.4], "width": 0.12, "color": "white" },
+        { "line": [1.7, 1.2, 4.1, 1.4], "width": 0.12, "color": "white" }
+      ]
+    }
+  ],
+  "named": [{ "name": "Pebble", "oneIn": 400, "palette": { "skin": "#F0E8DC", "belly": "#FFFFFF", "mark": "#D8C8B4", "hair": "#E0D4C4", "eye": "#7898B8" } }]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "example_family:wheels",
+  "name": "Water Wheels",
+  "description": "The river was going that way anyway.",
+  "age": "example_family:reeds",
+  "scienceCost": 10,
+  "prerequisites": ["example_family:nets"],
+  "home": { "materials": 0.1 }
+}

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 (2026-12-31), for SolarSim Civ 0.9.0
+
+Mod API 0.3.0. Everything here needs SolarSim Civ 0.9.0. Mods made with SDK 0.1.x and 0.2.0 keep running.
+
+- **Custom People (`data/people/*.json`)**: added `PersonDef`, `ContentRegistries.people()`, `RegistryJsonLoader.parsePerson`, `ModData.person(...)`, Gradle `verifyModSandbox` validation, IntelliJ `people.schema.json`, optional `people` field on `SpeciesDef` and `NativeDef` (ABI backwards-compatible), an example in `example-universal-content`, and the **Custom People** docs chapter. The game draws them: a species with `people` looks as its file says in the commander creator. Tops include `armor`.
+- **Variants for Custom People**: `variants` in `data/people/*.json` lists several versions of something, such as eight crowns, and `variant` on a part says which one it belongs to. Each person has one, keeps it, and hands it on to children; players choose it in the commander creator. Added `PersonDef.Variant` and `PersonDef.Option`. The limits on parts, shapes and points count what one person has, and the whole file has limits of its own.
+- **`interior`** in the `map` of a building: what is seen when it opens in a city. The name of one of the game's 29 interiors, or a room of the mod's own made of the shapes Custom People use, with places for people. Without it the game picks rooms by `shape`, so existing mods need no change. Added `InteriorDef`, the schema, and one in `example-ages`. Older games refuse a mod that uses it.
+- **Zoning**: `district` in the `map` of a building says which part of a city it stands in (`homes`, `trade`, `industry`, `farming`, `learning` or `parks`; without it the game picks by `shape`), and `zones` in the `home` of a game mode is the age from which players can zone their settlements. A settlement nobody zoned is balanced and changes no number. Added `MapRules.DISTRICTS`, schemas, tests, and both in `example-ages`. Older games refuse a mod that uses either.
+- **Families**: `family` in the `home` of a game mode. The commander the player made founds it, and `heirsPerAge` times in each age one of the children takes over, looking like both parents. The player picks partners or leaves it to the family; some come from tribes and countries they know. An event can come up `on` `heir`. New conditions `generation`, `heirs`, `partner`, `no_partner`, `partner_tribe` and `partner_country`, and effects `heir`, `suitor`, `wedding`, `change_heir` and `succession`. The texts of events and quests can say `{commander}`, `{partner}` and `{heir}`. Added `GameModeDef.Family`, schemas, docs, tests, and an event in `example-ages`. A family changes no number by itself, and older games refuse a mod that uses it.
+- **Cities, the commander and the family from Java and scripts**: `EmpireHandle.commander()`, `family()` and `cities()`; `ColonyHandle.cities()`, `cityCost()`, `findCityPlace(...)` and `foundCity(...)`; and `CityHandle`, `FamilyHandle`, `Person`, `CityLot`, `CityRoad`, `MapPoint` and `OrderResult`. A mod can zone districts and lots, draw roads, found cities, and choose partners and heirs, all through the checks a player's own orders go through. Scripts have the same as `empire.commander`, `empire.family`, `empire.cities` and `colony.foundCity(...)`.
+- **New events** `CityFoundedEvent` and `FamilyChangedEvent`; `city_founded` and `family_changed` in scripts.
+- **Opening places**: `ModUi.openGlobe`, `openCity` and `openBuilding`; `screens.globe`, `screens.city` and `screens.building` in scripts.
+- **Checks**: `verifyModSandbox` now reads buildings too, names every bad file at once, and finds a species, native people or game mode that asks for a people or age the mod doesn't have. The mod site's check (`mod-check.jar`) reads a mod's data and scripts the same way.
+- Buildings without `map` stand in the first city of their colony, with an inside that follows what they make. Existing mods get this without a change.
+- **`example-family`**: a people, a family, a building with an inside, events and a script that uses the calls above.
+- New docs chapter **Cities, the Commander & the Family**. Corrected: scripts open the planet map with `screens.planetMap(...)`.
+
 ## 0.2.0 (2026-12-28), for SolarSim Civ 0.8.8c8.7
 
 The first full release of mod API 0.2.0. It is the same API as in 0.8.8c8.7-snapshot8, with nothing added or removed, and collects what

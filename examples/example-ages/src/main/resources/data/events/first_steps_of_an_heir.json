@@ -1,0 +1,27 @@
+{
+  "id": "example_ages:first_steps_of_an_heir",
+  "title": "{commander} Leads Now",
+  "body": "The fire has burned down twice since the old head of the family was laid to rest. Everyone looks at {commander}.",
+  "spawn": {
+    "on": "heir",
+    "chance": 0.6,
+    "conditions": [{ "type": "generation", "amount": 2 }]
+  },
+  "choices": [
+    {
+      "id": "feast",
+      "label": "Hold a feast",
+      "outcomeText": "Nobody goes to bed hungry.",
+      "effects": [
+        { "type": "resource", "target": "solarsim:food", "amount": -10 },
+        { "type": "stability", "amount": 4 }
+      ]
+    },
+    {
+      "id": "partner",
+      "label": "Look for a partner",
+      "outcomeText": "Somebody has been waiting to be asked.",
+      "effects": [{ "type": "suitor" }]
+    }
+  ]
+}

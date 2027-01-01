@@ -17,5 +17,6 @@
   "homeworld": "rocky",
   "modifiers": {
     "SCIENCE_RATE_MULT": 1.15
-  }
+  },
+  "people": "example_content:crystalline_folk"
 }

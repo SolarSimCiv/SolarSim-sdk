@@ -30,6 +30,10 @@ import java.util.Set;
  *     and {@code share_ages} takes that tribe along through the ages from now on
  * <li>{@code tech_hint}: someone shows the player a technology, which then costs the share {@code amount} less, 0.05 to 0.9. It is
  *     {@code target}, or without one, or if the player has that already, one they could research now
+ * <li>with a {@link GameModeDef.Family}: {@code heir}, a child is born to the one who leads now. {@code suitor}, someone from the tribe
+ *     an event is about would like to be their partner, or without one someone from any tribe or country on good terms. {@code wedding},
+ *     the latest suitor becomes their partner. {@code change_heir}, another of the children is to follow them. {@code succession},
+ *     they step down and the heir leads from now on
  * </ul>
  * Any of them may also say {@code text}.
  */
@@ -40,7 +44,8 @@ public record Effect(String type, ModId target, double amount, String key, Strin
             Map.entry("pirates", -1), Map.entry("quest", 1), Map.entry("event", 1), Map.entry("reveal", -1), Map.entry("message", -1),
             Map.entry("people", -1), Map.entry("stability", -1), Map.entry("health", -1), Map.entry("plague", -1), Map.entry("revolution", -1),
             Map.entry("country_war", -1), Map.entry("country_attitude", -1), Map.entry("choose", 1),
-            Map.entry("meet_tribe", -1), Map.entry("tribe_attitude", -1), Map.entry("share_ages", -1), Map.entry("tech_hint", 0));
+            Map.entry("meet_tribe", -1), Map.entry("tribe_attitude", -1), Map.entry("share_ages", -1), Map.entry("tech_hint", 0),
+            Map.entry("heir", -1), Map.entry("suitor", -1), Map.entry("wedding", -1), Map.entry("change_heir", -1), Map.entry("succession", -1));
 
     public static Set<String> types() { return TYPES.keySet(); }
 

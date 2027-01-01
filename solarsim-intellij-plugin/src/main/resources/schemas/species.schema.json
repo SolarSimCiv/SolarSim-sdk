@@ -19,6 +19,7 @@
     "worldTypeFit": { "type": "object", "additionalProperties": { "type": "number" } },
     "homeworld": { "enum": ["bio", "rocky", "desert", "ocean", "terran", "ice", "lava", "toxic"], "description": "The type of world it starts on; bio when left out" },
     "modifiers": { "type": "object", "additionalProperties": { "type": "number" } },
-    "resourceNameOverrides": { "type": "object", "additionalProperties": { "type": "string" } }
+    "resourceNameOverrides": { "type": "object", "additionalProperties": { "type": "string" } },
+    "people": { "type": "string", "description": "Appearance id from data/people/*.json (e.g. mymod:crystalline_folk)" }
   }
 }

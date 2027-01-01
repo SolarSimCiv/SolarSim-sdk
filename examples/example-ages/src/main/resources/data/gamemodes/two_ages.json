@@ -21,6 +21,14 @@
         "Dessa"
       ]
     },
+    "zones": "example_ages:bronze",
+    "family": {
+      "heirsPerAge": 3,
+      "names": {
+        "land": ["Aru", "Bren", "Ciro", "Dova", "Esk", "Fen", "Garan", "Hale", "Ilo", "Jora"],
+        "ocean": ["Brine", "Coral", "Dulse", "Eddy", "Marin", "Nacre", "Pearl", "Rill"]
+      }
+    },
     "words": {
       "ocean": {
         "stage1": "Reef camp",

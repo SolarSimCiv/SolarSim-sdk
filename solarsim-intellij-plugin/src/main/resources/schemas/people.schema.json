@@ -1,0 +1,187 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolarSim People Definition (data/people/*.json)",
+  "description": "Custom procedural people appearance, proportions, palettes, outfits, articulated math-shape parts, and named rare visitors.",
+  "type": "object",
+  "required": ["id", "name", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "description": "name, or modid:name" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 30 },
+    "kind": {
+      "type": "string",
+      "enum": ["human", "animal", "reptile", "aquatic", "robot", "insect", "astro", "avian", "custom"]
+    },
+    "sub": {
+      "type": "string",
+      "description": "Built-in subtype matching kind (for example cat, snow_leopard, axolotl, moth, corvid)"
+    },
+    "body": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tallMin": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+        "tallMax": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+        "wideMin": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+        "wideMax": { "type": "number", "minimum": 0.5, "maximum": 1.6 },
+        "digitigrade": { "type": "boolean" },
+        "scaly": { "type": "boolean" },
+        "eggs": { "type": "boolean" },
+        "shoes": { "type": "boolean" },
+        "extraArms": { "type": "boolean" }
+      }
+    },
+    "palettes": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/definitions/palette" }
+    },
+    "clothes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": { "$ref": "#/definitions/outfit" },
+        "stone": { "$ref": "#/definitions/outfit" },
+        "ancient": { "$ref": "#/definitions/outfit" },
+        "medieval": { "$ref": "#/definitions/outfit" },
+        "modern": { "$ref": "#/definitions/outfit" },
+        "space": { "$ref": "#/definitions/outfit" }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "Things of which there are several versions, such as crowns. Each person has one option of each.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "options"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_]{1,24}$" },
+          "name": { "type": "string", "minLength": 1, "maxLength": 30, "description": "The heading in the commander creator" },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": ["id", "name"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z0-9_]{1,24}$" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 30 },
+                "weight": { "type": "integer", "minimum": 0, "maximum": 1000, "default": 1, "description": "How common it is beside the others; 0: only when chosen" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "$ref": "#/definitions/part" }
+    },
+    "named": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 30 },
+          "oneIn": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+          "look": { "type": "string", "maxLength": 4096, "description": "Encoded People Creator look string (key=value;...)" },
+          "palette": { "$ref": "#/definitions/palette" },
+          "extraParts": {
+            "type": "array",
+            "maxItems": 32,
+            "items": { "$ref": "#/definitions/part" }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skin": { "$ref": "#/definitions/hexColor" },
+        "belly": { "$ref": "#/definitions/hexColor" },
+        "mark": { "$ref": "#/definitions/hexColor" },
+        "hair": { "$ref": "#/definitions/hexColor" },
+        "eye": { "$ref": "#/definitions/hexColor" },
+        "glow": { "$ref": "#/definitions/hexColor" }
+      }
+    },
+    "outfit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tops": { "type": "array", "items": { "enum": ["bare", "one_shoulder", "sleeveless", "short", "long", "armor"] } },
+        "bottoms": { "type": "array", "items": { "enum": ["loincloth", "skirt", "robe", "shorts", "trousers"] } },
+        "extras": {
+          "type": "array",
+          "items": {
+            "enum": ["belt", "buttons", "lapels", "zip", "stripes", "cloak", "scarf", "beads", "apron", "fur_trim", "sash", "vest", "badge", "coat_tails"]
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "enum": ["none", "spear", "staff", "basket", "book", "lantern", "tablet", "hammer", "jar", "flower", "fish", "fruit", "seed", "orbs"]
+          }
+        },
+        "hats": { "type": "array", "items": { "enum": ["none", "headband", "straw", "hood", "cap"] } },
+        "colors": { "type": "array", "items": { "$ref": "#/definitions/hexColor" } },
+        "trimColors": { "type": "array", "items": { "$ref": "#/definitions/hexColor" } }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["slot", "shapes"],
+      "additionalProperties": false,
+      "properties": {
+        "slot": {
+          "type": "string",
+          "enum": ["behind", "tail", "torso", "head_behind", "head", "hat", "far_arm", "near_arm", "hand", "feet"]
+        },
+        "variant": { "type": "string", "pattern": "^[a-z0-9_]{1,24}\\.[a-z0-9_]{1,24}$", "description": "Whose part this is, as variant.option (for example crown.crest). Without it everyone has it" },
+        "replace": { "type": "boolean" },
+        "detail": { "type": "string", "enum": ["always", "normal", "fine"] },
+        "sway": { "type": "number", "minimum": -45, "maximum": 45 },
+        "shapes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "disc": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 3, "maxItems": 3 },
+              "oval": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 4, "maxItems": 4 },
+              "polygon": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 6, "maxItems": 128 },
+              "blob": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 6, "maxItems": 128 },
+              "line": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 4, "maxItems": 4 },
+              "arc": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 4, "maxItems": 4 },
+              "limb": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 6, "maxItems": 6 },
+              "glow": { "type": "array", "items": { "type": "number", "minimum": -40, "maximum": 40 }, "minItems": 3, "maxItems": 3 },
+              "width": { "type": "number", "minimum": 0.01, "maximum": 10 },
+              "from": { "type": "number", "minimum": -720, "maximum": 720 },
+              "sweep": { "type": "number", "minimum": -720, "maximum": 720 },
+              "alpha": { "type": "number", "minimum": 0, "maximum": 1 },
+              "color": { "type": "string", "description": "Hex color (#RRGGBB or #AARRGGBB) or token (skin, skin_shade, skin_bright, belly, belly_shade, mark, mark_shade, hair, hair_shade, hair_bright, eye, glow, top, legs, trim, leather, metal, metal2, accent, ink, white)" },
+              "unlit": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -76,6 +76,9 @@ final class ScriptScreens extends ScriptObject {
             case "hide": a.count(1, 1); ui.unregisterHudWidget(ModId.of(mod + ":" + hook(displays, a.text(0), "display").name)); return null;
             case "replace": a.count(2, 2); ui.replaceScreen(one(GameScreen.class, a.text(0), "screen"), screen(a.text(1))); return null;
             case "planetMap": a.count(0, 1); return ui.openPlanetMap(a.count() == 0 ? null : a.text(0)); // the world's name; the homeworld without one
+            case "globe": a.count(0, 1); return ui.openGlobe(a.count() == 0 ? null : maybe(a, 0));
+            case "city": a.count(0, 2); return ui.openCity(a.count() == 0 ? null : maybe(a, 0), a.count() < 2 ? null : maybe(a, 1)); // [world[, city]]
+            case "building": a.count(1, 3); return ui.openBuilding(a.count() < 2 ? null : maybe(a, 1), a.count() < 3 ? null : maybe(a, 2), a.id(0)); // building[, world[, city]]
             case "restore": a.count(1, 1); ui.restoreScreen(one(GameScreen.class, a.text(0), "screen")); return null;
             case "goTo": a.count(1, 1); return ui.openGameScreen(one(GameScreen.class, a.text(0), "screen"));
             case "hideItem": a.count(1, 1); ui.hideMenuItem(one(GameMenuItem.class, a.text(0), "menu item")); return null;
@@ -97,6 +100,7 @@ final class ScriptScreens extends ScriptObject {
         }
     }
 
+    private static String maybe(ScriptArgs a, int i) { return a.any(i) == null ? null : a.text(i); }
     private static String lower(String s) { return s.toLowerCase(java.util.Locale.ROOT); }
 
     private static double size(double dp) {

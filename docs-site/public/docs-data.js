@@ -229,9 +229,9 @@ solarsim {
     id: "example-mods",
     group: "Getting Started",
     title: "Example Mods",
-    summary: "Nine complete mods to read, build and copy: assets, menus, a ship, rivals, networking, a game mode, plain content, a display and a server tool.",
+    summary: "Eleven complete mods to read, build and copy: assets, menus, a ship, rivals, networking, a game mode, ages, a family and its towns, plain content, a display and a server tool.",
     body: `
-<div class="callout"><strong>Made for <code>0.8.8c8.7-snapshot4</code>.</strong> They use scripts and data generation, which snapshot3 doesn't have.</div>
+<div class="callout"><strong>Made for <code>0.8.8c8.7-snapshot4</code>.</strong> They use scripts and data generation, which snapshot3 doesn't have. <code>example-family</code>, <code>example-ages</code> and <code>example-universal-content</code> now need a game after <code>0.8.8c8.8</code>.</div>
 <p>Each example is a complete mod. The game's own tests start, play and stop every one of them, so they show what really works.</p>
 <table>
   <thead><tr><th>Folder</th><th>Shows</th><th>Runs on</th></tr></thead>
@@ -242,6 +242,8 @@ solarsim {
     <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-rivals">example-rivals</a></td><td>Roles, a civilization that arrives later, a quest, and a script that changes what rivals decide</td><td>Everything</td></tr>
     <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-network">example-network</a></td><td>Packets, a command, tasks, and what belongs on the host in multiplayer</td><td>Android, desktop, servers</td></tr>
     <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-game-mode">example-game-mode</a></td><td>A game mode with its own galaxy, start, rules, quest, script and end</td><td>Everything</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-ages">example-ages</a></td><td>A start before space travel: two ages, buildings on the planet map, a choice of rulers, an event, and a technology tree with its own look</td><td>Everything</td></tr>
+    <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-family">example-family</a></td><td>A people of its own, the family that leads them, a mill with a room inside, and a script that chooses heirs, zones towns and opens them</td><td>Everything</td></tr>
     <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-universal-content">example-universal-content</a></td><td>A resource, technology, craft, species and rule as plain JSON, with some Java on top</td><td>Everything; the Java on Android, desktop and servers</td></tr>
     <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-client-hud">example-client-hud</a></td><td>The smallest display over the game</td><td>Android, desktop</td></tr>
     <tr><td><a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-server-admin">example-server-admin</a></td><td>Commands and messages for a server. Players don't need it</td><td>Servers</td></tr>
@@ -480,8 +482,8 @@ cd SolarSim-sdk
   {
     id: "events",
     group: "Core Java 17 API",
-    title: "Event System (All 48 Events)",
-    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 27 SimulationEvents, and 9 ClientEvents.",
+    title: "Event System (All 52 Events)",
+    summary: "Complete reference for EventBus, EventPriority, CancellableEvent, and all 9 ServerEvents, 34 SimulationEvents, and 9 ClientEvents.",
     body: `
 <h3><code>EventBus</code> &amp; <code>EventPriority</code></h3>
 <p>Execution order runs from <code>LOWEST</code> &rarr; <code>LOW</code> &rarr; <code>NORMAL</code> &rarr; <code>HIGH</code> &rarr; <code>HIGHEST</code> &rarr; <code>MONITOR</code> (read-only observation). Every <code>subscribe(...)</code> returns an <code>AutoCloseable</code> handle for unsubscribing; all listeners are automatically removed on mod unload.</p>
@@ -508,7 +510,7 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>CommandExecuteEvent</code></td><td>Yes</td><td><code>PlayerHandle sender</code>, <code>String commandName</code>, <code>String rawInput</code></td></tr>
   </tbody>
 </table>
-<h3><code>SimulationEvents</code> (27 Events)</h3>
+<h3><code>SimulationEvents</code> (34 Events)</h3>
 <p>Sent from <code>0.8.8c8.7-snapshot3</code>. A cancellable event comes before the thing happens, the others after. Listeners of equal priority run in order of mod id. See <a href="#simulation-systems">Simulation Handles &amp; Replaceable Systems</a>.</p>
 <table>
   <thead><tr><th>Event</th><th>Cancellable</th><th>Fields</th></tr></thead>
@@ -539,8 +541,12 @@ ctx.events().subscribe(ServerEvents.ChatMessageEvent.class, EventPriority.MONITO
     <tr><td><code>ConstructionStartEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>ColonyHandle colony</code>, <code>ModId buildingId</code>, <code>int level</code></td></tr>
     <tr><td><code>TradeEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>String partner</code> (<code>market</code> or a trader), <code>ModId resourceId</code>, <code>boolean buying</code>, <code>double amount</code>, <code>double credits</code></td></tr>
     <tr><td><code>TreatySigningEvent</code></td><td>Yes</td><td><code>EmpireHandle empire</code>, <code>RivalHandle partner</code>, <code>RivalHandle.Treaty treaty</code></td></tr>
+    <tr><td><code>QuestChangedEvent</code> <em>(snapshot4)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>ModId questId</code>, <code>String stage</code></td></tr>
+    <tr><td><code>CivilizationAppearedEvent</code> <em>(snapshot4)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>RivalHandle rival</code></td></tr>
     <tr><td><code>NativesMetEvent</code>, <code>NativesChangedEvent</code> <em>(snapshot6)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>NativeHandle people</code></td></tr>
     <tr><td><code>AgeBeganEvent</code> <em>(snapshot6)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>ModId ageId</code></td></tr>
+    <tr><td><code>CityFoundedEvent</code> <em>(games after <code>0.8.8c8.8</code>)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>CityHandle city</code>: a player or a mod founded it, or a settlement before space travel</td></tr>
+    <tr><td><code>FamilyChangedEvent</code> <em>(games after <code>0.8.8c8.8</code>)</em></td><td>No</td><td><code>EmpireHandle empire</code>, <code>FamilyHandle family</code>, <code>Change change</code> (<code>BIRTH</code>, <code>WEDDING</code> or <code>NEW_HEAD</code>), <code>Person person</code></td></tr>
     <tr><td><code>GameModeEndedEvent</code></td><td>No</td><td><code>EmpireHandle empire</code>, <code>ModId gameModeId</code>, <code>boolean won</code></td></tr>
   </tbody>
 </table>
@@ -740,11 +746,13 @@ ctx.network().registerChannel(PING, (ch, sender, bytes) -&gt; {
 <p><code>name()</code>, <code>speciesId()</code>, <code>day()</code>, <code>hasWon()</code>, <code>resource(id)</code>, <code>setResource(id, amt)</code>, <code>addResource(id, delta)</code>, <code>consumeResource(id, amt)</code>, <code>allResources()</code>, <code>totalPopulation()</code>, <code>colonySystems()</code>, <code>colonies()</code>, <code>craft()</code>, <code>researchedTechs()</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>addModifier(sourceId, key, mult)</code>, <code>removeModifier(sourceId, key)</code>, <code>modifier(key)</code></p>
 <p>Economy: <code>dailyRate(id)</code>, <code>marketPrice(id)</code>, <code>setMarketPrice(id, price)</code> (held to a tenth to ten times the usual), <code>supplyLines()</code>, <code>cargoShips()</code>, <code>sendCargoShip(name, systemId)</code> (-1 keeps it home), <code>foundColony(systemId, bodyIndex, population)</code></p>
 <p>Progress: <code>research()</code>, <code>addResearchWork(days)</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>reputation()</code>, <code>setReputation(0..100)</code>, <code>completedGoals()</code>, <code>gateProgress()</code>, <code>declareVictory()</code></p>
+<p>People and cities: <code>commander()</code>, <code>family()</code>, <code>cities()</code>. See <a href="#cities-and-family">Cities, the Commander &amp; the Family</a>.</p>
 <h3><code>RivalHandle</code></h3>
 <p><code>id()</code>, <code>name()</code>, <code>speciesId()</code>, <code>met()</code>, <code>gone()</code>, <code>homeSystem()</code>, <code>population()</code>, <code>colonies()</code>, <code>techAge()</code>, <code>setTechAge(1..6)</code>, <code>attitude()</code>, <code>setAttitude(-100..100)</code>, <code>relation()</code>, <code>atWar()</code>, <code>warships()</code>, <code>setWarships(n)</code>, <code>weariness()</code>, <code>siege()</code>, <code>stance()</code>, <code>hasTreaty(treaty)</code>, <code>setTreaty(treaty, signed)</code>, <code>startWar(empireAttacks)</code>, <code>makePeace()</code>. From snapshot4: <code>role()</code>, <code>setRole(id)</code>, <code>civilizationId()</code></p>
 <p>Treaties are <code>TRADE</code>, <code>COHABITATION</code> and <code>PASSAGE</code>. <code>startWar</code> ends them, and returns false if there is nowhere to fight. These changes don't send the events that a player's own action does.</p>
 <h3><code>ColonyHandle</code></h3>
 <p><code>systemId()</code>, <code>bodyIndex()</code>, <code>bodyName()</code>, <code>population()</code>, <code>addPopulation(delta)</code>, <code>maxPopulation()</code>, <code>morale()</code>, <code>setMorale(morale)</code>, <code>customDailyRates()</code>, <code>setCustomDailyRate(resourceId, rate)</code>, <code>isSettled()</code>, <code>isSupplied()</code>, <code>localStock(id)</code>, <code>dailyNet(id)</code>, <code>pollution()</code>, <code>buildingLevel(id)</code>, <code>setBuildingLevel(id, level)</code>, <code>maxBuildingLevel(id)</code></p>
+<p>Cities: <code>cities()</code>, <code>cityCost()</code>, <code>findCityPlace(near)</code>, <code>foundCity(place)</code>. See <a href="#cities-and-family">Cities, the Commander &amp; the Family</a>.</p>
 <p>The game's buildings are <code>solarsim:mine</code>, <code>solarsim:farm</code>, <code>solarsim:spaceport</code>, <code>solarsim:telescope</code> and <code>solarsim:dockyard</code>, which can only be read. Mods' buildings use their own ids.</p>
 <p>Population is in millions. Morale is 0 to 1. A daily rate is added to the empire's stock every day while your mod is on; 0 removes it.</p>
 <h3><code>CraftHandle</code></h3>
@@ -998,8 +1006,10 @@ ctx.commands().unregister("motd");</code></pre>
   "worldTypeFit": { "rocky": 0.95, "desert": 0.8, "ocean": 0.25, "terran": 0.75 },
   "modifiers": { "SCIENCE_RATE_MULT": 1.15 },
   "resourceNameOverrides": { "solarsim:food": "Crystal Energy" },
-  "homeworld": "rocky"
+  "homeworld": "rocky",
+  "people": "example_content:crystalline_folk"
 }</code></pre>
+<p><strong><code>people</code></strong> (optional) points to a custom appearance defined in <code>data/people/*.json</code>. See <a href="#people">Custom People</a>.</p>
 <p><strong><code>homeworld</code></strong> is the kind of world the species starts on: <code>bio</code> (the default), <code>rocky</code>, <code>desert</code>, <code>ocean</code>, <code>terran</code>, <code>ice</code>, <code>lava</code> or <code>toxic</code>. It has farms from the first day, like a bio world. Other worlds of that kind don't. Give the species a good fit for it in <code>zoneFit</code> and <code>worldTypeFit</code>, or its people won't fill it. Galaxies started earlier keep the homeworld they have.</p>
 <p><em>New in <code>0.8.8c8.7-snapshot5</code>. Earlier versions ignore the setting, and start the species on a bio world.</em></p>
 <h3>Random Events — <code>data/events/anomaly.json</code></h3>
@@ -1258,7 +1268,7 @@ galaxy:
 <p>The choices of <a href="#registry-species-events-lore">random events</a> can have <code>effects</code> too, and <code>spawn</code> says when an event comes up:</p>
 <pre><code>"spawn": { "on": "day", "chance": 0.05, "maxDay": 500, "repeatEvery": 60,
            "conditions": [{ "type": "at_war" }] }</code></pre>
-<p><code>on</code> is <code>explore</code> (the usual) or <code>day</code>.</p>
+<p><code>on</code> is <code>explore</code> (the usual), <code>day</code>, or before space travel <code>heir</code>, when a new head of <a href="#ages-atlas-and-official-addons">the family</a> has taken over.</p>
 <h3>From Java</h3>
 <p><code>galaxy.quests()</code> gives the stage each quest is at. <code>startQuest(id)</code> and <code>setQuestStage(id, stage)</code> change it, and <code>QuestChangedEvent</code> and <code>CivilizationAppearedEvent</code> tell you what happened.</p>`,
   },
@@ -1291,6 +1301,7 @@ galaxy:
     <tr><td><code>attitude</code></td><td>By chance</td><td>What they think of the player, -100 to 100.</td></tr>
     <tr><td><code>chance</code></td><td><code>1</code></td><td>How likely they are to be in a galaxy, 0 to 1. They still need a world that suits them.</td></tr>
     <tr><td><code>minStars</code></td><td><code>0</code></td><td>Not in galaxies with fewer stars.</td></tr>
+    <tr><td><code>people</code></td><td>None</td><td>Optional appearance id from <code>data/people/*.json</code>. See <a href="#people">Custom People</a>.</td></tr>
   </tbody>
 </table>
 <h3>In a script</h3>
@@ -1318,8 +1329,8 @@ galaxy:
 <h3>Turning them off</h3>
 <p>A <a href="#registry-gamemodes">game mode</a> does it with <code>"rules": { "off": ["natives"] }</code>, and a server with <code>galaxy.native_peoples: false</code> in <a href="#server-amp"><code>settings.yml</code></a>.</p>
 <h3>Planet map</h3>
-<p>A flat map of a world that wraps around from east to west. Buildings stand exactly where the player puts them, and are seen at the same spot from space. Only mods open it: without one, players see no button.</p>
-<p>Open it from Java with <code>ui.openPlanetMap("Kepler b")</code>, or from a script with <code>ui.planetMap("Kepler b")</code>. Without a name (<code>null</code> in Java) it opens the homeworld.</p>
+<p>A flat map of a world that wraps around from east to west. Buildings stand exactly where the player puts them, and are seen at the same spot from space. Up to <code>0.8.8c8.8</code> only mods open it: without one, players see no button. Later games have a globe of each world with a button of its own, and the flat map is a view of that.</p>
+<p>Open it from Java with <code>ui.openPlanetMap("Kepler b")</code>, or from a script with <code>screens.planetMap("Kepler b")</code>. Without a name (<code>null</code> in Java) it opens the homeworld. Later games also open <a href="#cities-and-family">the globe, a city or a building</a>.</p>
 <h3>A building on the map</h3>
 <p>Give a file in <code>data/buildings/</code> a <code>map</code> block, and the player places it.</p>
 <pre><code>{
@@ -1353,6 +1364,40 @@ galaxy:
     <tr><td><code>workers</code></td><td><code>0</code></td><td>How many people it needs, in the units of the game mode's <code>home</code> block.</td></tr>
     <tr><td><code>home</code></td><td>None</td><td>What it makes before space travel. See <a href="#ages-atlas-and-official-addons">life at home</a>.</td></tr>
     <tr><td><code>legacy</code></td><td>None</td><td><a href="#simulation"><code>ModifierKey</code></a> multipliers that stay in the space ages, 0.9 to 1.1 each.</td></tr>
+    <tr><td><code>district</code></td><td>By <code>shape</code></td><td>The part of a city it stands in: <code>homes</code>, <code>trade</code>, <code>industry</code>, <code>farming</code>, <code>learning</code> or <code>parks</code>. It changes where players find it, not what it makes.</td></tr>
+    <tr><td><code>interior</code></td><td>By <code>shape</code></td><td>What is seen inside when the building opens in a city: a name from the list below, or a room of your own.</td></tr>
+  </tbody>
+</table>
+<h3><code>interior</code>: what is inside</h3>
+<div class="callout"><strong>Needs a game version with cities.</strong> Earlier ones refuse a mod that has it. Without it nothing has to change: the game picks rooms that go with the <code>shape</code>.</div>
+<p>Players can go into a city and tap a building to open its front. The people inside sleep, work, learn and visit by the time of day. A name chooses one of the game's interiors, furnished for the age and the kind of world:</p>
+<p><code>home</code> <code>workshop</code> <code>market</code> <code>school</code> <code>clinic</code> <code>temple</code> <code>hall</code> <code>farm</code> <code>harbor</code> <code>factory</code> <code>laboratory</code> <code>storehouse</code> <code>mine</code> <code>mill</code> <code>barracks</code> <code>palace</code> <code>tomb</code> <code>shrine</code> <code>theater</code> <code>gardens</code> <code>cave</code> <code>library</code> <code>observatory</code> <code>station</code> <code>power</code> <code>lighthouse</code> <code>launch</code> <code>hut</code> <code>monument</code></p>
+<p>With one of the first twelve, up to <code>storehouse</code>, the building also stands in the streets as a building of that kind. The others keep the look of its <code>shape</code>. <code>monument</code> has no inside: people stand around it.</p>
+<p>A building without <code>map</code> belongs to its whole colony, and stands in that colony's first city. Its inside follows what it makes each day: a factory for goods, or when it uses up goods to earn credits, and otherwise a farm for food, a market for credits, a laboratory for science, or a hall.</p>
+<pre><code>"map": { "shape": "dome", "interior": "observatory" }</code></pre>
+<p>For a room of your own, draw it with the shapes of <a href="#people">Custom People</a>, in the same units. The floor is at <code>y = 0</code>, a grown person is about 20 tall, and the room reaches from -40 to 40 in <code>x</code> and up to -34 in <code>y</code>. It is the first room of the building, and <code>rooms</code> says what the others are.</p>
+<pre><code>"interior": {
+  "rooms": "temple",
+  "wall": "#8C7A5C",
+  "floor": "#5E5240",
+  "shapes": [
+    { "polygon": [-3,-3, -2,-24, 0,-28, 2,-24, 3,-3], "color": "#C8854A" },
+    { "glow": [0,-24,9], "color": "#FFD890", "alpha": 0.6, "unlit": true }
+  ],
+  "front": [ { "polygon": [-26,0, -26,-9, -10,-9, -10,0], "color": "#8A5C38" } ],
+  "people": [
+    { "x": -18, "as": "worker", "item": "book" },
+    { "x": 16, "left": true, "as": "visitor" }
+  ]
+}</code></pre>
+<table>
+  <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>rooms</code></td><td>The game's rooms for the rest of the building, by a name from the list above.</td></tr>
+    <tr><td><code>wall</code> <code>floor</code></td><td>Colors of the room. Without them, those of the age.</td></tr>
+    <tr><td><code>shapes</code></td><td>What stands in it, from back to front, behind the people. Up to 128 shapes together with <code>front</code>. Colors are <code>#RRGGBB</code>, <code>leather</code>, <code>metal</code>, <code>metal2</code>, <code>accent</code>, <code>ink</code>, <code>white</code> or <code>glow</code>.</td></tr>
+    <tr><td><code>front</code></td><td>What stands before the people, such as a counter.</td></tr>
+    <tr><td><code>people</code></td><td>Up to 6 places. <code>x</code> is -36 to 36 and <code>left</code> the way they look. <code>as</code> is <code>worker</code> (there for the working day), <code>visitor</code> (comes and goes) or <code>pupil</code> (a child). <code>item</code> is one of those of Custom People. A place stays empty when the next one is too close for the bodies of a people.</td></tr>
   </tbody>
 </table>`,
   },
@@ -1446,6 +1491,8 @@ galaxy:
     <tr><td><code>people</code> <code>food</code> <code>materials</code></td><td><code>3</code>, <code>40</code>, <code>20</code></td><td>What there is at first. One of <code>people</code> is a family in the first age and a city district in the last.</td></tr>
     <tr><td><code>countries</code></td><td>None</td><td>Other countries: the age they appear <code>from</code>, the <code>least</code> and <code>most</code> there can be (up to 12), and their <code>names</code>.</td></tr>
     <tr><td><code>tribes</code></td><td>None</td><td>Other tribes nearby: how many (<code>count</code>, up to 6) and their <code>names</code>. See Other tribes, below.</td></tr>
+    <tr><td><code>zones</code></td><td>Never</td><td>The age from which players can zone their settlements. See Zoning, below.</td></tr>
+    <tr><td><code>family</code></td><td>None</td><td>Those who lead the people grow old, and their children follow them. See The family, below.</td></tr>
     <tr><td><code>words</code></td><td>None</td><td>Other names for technologies, buildings and choices, by species id, or <code>ocean</code> <code>land</code> <code>rock</code> for all others who live there. <code>stage1</code> to <code>stage5</code> name a settlement as it grows.</td></tr>
   </tbody>
 </table>
@@ -1489,6 +1536,44 @@ galaxy:
     <tr><td><code>tech_hint</code></td><td>Someone shows the player a technology, which then costs the share <code>amount</code> less: <code>0.4</code> is 40%, from <code>0.05</code> to <code>0.9</code>. It is <code>target</code>, or without one, or if they have it already, one they could research now.</td></tr>
   </tbody>
 </table>
+<h3>Zoning</h3>
+
+<p>With <code>"zones": "mymod:bronze"</code> in the <code>home</code> block, players can go into a settlement from that age on and decide what each of its blocks is for. Homes give room for people, Trade wealth, Industry materials, Farming food, Learning knowledge, and Parks stability and health. A settlement nobody zoned is balanced, and a balanced one changes no number: leaning one way gives some of one thing and takes as much from the others, 10% at the very most. So your ages need no new balance.</p>
+
+<h3>The family</h3>
+<p><em>Games up to <code>0.8.8c8.8</code> refuse files that use it.</em></p>
+<p>Without a <code>family</code>, the commander the player made leads through all ages. With one, that commander founds a family. A new head takes over <code>heirsPerAge</code> times in each age (1 to 20, usually 5), and looks like both parents. The player picks each partner among three, or leaves it to the family; once tribes and countries are known, some of them come from there. The towns slowly fill with descendants. All of this is about looks: a family changes no number by itself, but events can.</p>
+<pre><code>"family": {
+  "heirsPerAge": 5,
+  "names": {
+    "land": ["Aru", "Bren", "Ciro"],
+    "ocean": ["Brine", "Coral", "Dulse"]
+  }
+}</code></pre>
+<p><code>names</code> go by species id, <code>ocean</code>, <code>land</code> or <code>rock</code>, like <code>words</code>. Without them the game makes names up.</p>
+<p>An event with <code>"spawn": { "on": "heir" }</code> can come up when a new head has just taken over. Texts of events and quests can say <code>{commander}</code>, <code>{partner}</code> and <code>{heir}</code>.</p>
+<p>Java and scripts can read the family, choose for it and hear of births, weddings and new heads: see <a href="#cities-and-family">Cities, the Commander &amp; the Family</a>.</p>
+<p>Reaching space ends every quest that still waits for something only the ages have, such as a new generation, a tribe, or a technology or building of an age. A stage with <code>days</code> or choices goes on.</p>
+<table>
+  <thead><tr><th>Condition</th><th>Holds when</th></tr></thead>
+  <tbody>
+    <tr><td><code>generation</code></td><td>At least <code>amount</code> heads have led, the founder being the first.</td></tr>
+    <tr><td><code>heirs</code></td><td>The head has at least <code>amount</code> children.</td></tr>
+    <tr><td><code>partner</code> <code>no_partner</code></td><td>The head has a partner, or has none.</td></tr>
+    <tr><td><code>partner_tribe</code> <code>partner_country</code></td><td>The partner comes from another tribe, or another country.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Effect</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>heir</code></td><td>A child is born to the head, if there is a partner. There can be up to four.</td></tr>
+    <tr><td><code>suitor</code></td><td>Someone would like to be the head's partner: from the tribe the event is about, or from any tribe or country on good terms.</td></tr>
+    <tr><td><code>wedding</code></td><td>The latest suitor becomes the partner.</td></tr>
+    <tr><td><code>change_heir</code></td><td>Another of the children is to follow the head.</td></tr>
+    <tr><td><code>succession</code></td><td>The head steps down, and the heir leads from now on.</td></tr>
+  </tbody>
+</table>
+
 <h3>Other tribes</h3>
 <p><em>From <code>0.8.8c8.7-snapshot8</code>. Games up to <code>0.8.8c8.7-snapshot7</code> refuse files that use it.</em></p>
 <p>Give the <code>home</code> block <code>"tribes": { "count": 3, "names": ["River Folk", "Salt Folk", "Red Hand"] }</code>, and other tribes live a little way from where the player begins. They stay hidden until there is contact: the player's land reaches theirs, or an event has the effect <code>meet_tribe</code>. From then on they show on the planet map and from space just as native peoples do on other worlds, and the player can trade with them, ally with them and send gifts. Nobody can take their land.</p>
@@ -1891,6 +1976,240 @@ mods override revoke &lt;category|target&gt;</code></pre>
 <p>On desktop with a real Java mod, and with a data-only mod in a test build of the console and Apple game that draws at Wii, Vita and iPhone sizes. It hasn't been tried on a real phone, console or Apple device yet. The new-galaxy screen doesn't show mod species icons.</p>`,
   },
   {
+    id: "people",
+    group: "Content Registries & JSON",
+    title: "Custom People (data/people/*.json)",
+    summary: "Define custom procedural people — proportions, color palettes, era outfits, articulated math-shape parts, and rare named visitors.",
+    body: `
+<div class="callout"><strong>Needs a game version with the commander creator.</strong> The game draws your people in the creator: whoever picks your species makes their commander from them, and relatives on the homeworld look alike. Players can also choose your people for any species whose body fits: <code>aquatic</code> kinds for sea folk, <code>robot</code> for robots, every other kind for the rest. Parts in <code>far_arm</code>, <code>near_arm</code>, <code>hand</code> and <code>feet</code> are drawn around the joint: <code>(0, 0)</code> is the shoulder, hand or ankle, and <code>+y</code> runs along the limb. A mod that uses <code>people</code> has to ask for the new game version, since older games refuse files with fields they don't know. To try the built-in people and export encoded <code>look</code> strings, grab the standalone <strong>People Creator v1.0</strong> app from <a href="https://solarsim.fun/downloads#people-creator">solarsim.fun/downloads#people-creator</a> (<a href="https://solarsim.fun/people-creator/patch-notes">patch notes</a>).</div>
+
+<p>SolarSim's people are drawn procedurally from plain math shapes at screen size (the same approach used for ships, buildings, and technology icons). There are no sprite sheets to ship — every person stays crisp at every zoom level on Android, desktop, Apple devices, and consoles.</p>
+
+<h3>Two-seed generation &amp; coordinate system</h3>
+<p>In <code>PeopleArt</code>, two numbers determine every person deterministically so nothing needs to be saved per citizen:</p>
+<ul>
+  <li><strong>World seed:</strong> settles what a people has in common (subtype, skin/coat palette family, egg-laying, glow palette).</li>
+  <li><strong>Person seed:</strong> settles the individual (height/width variation, markings, hair, outfit roll, held item, idle animation beat).</li>
+</ul>
+<p>All shapes live in <strong>person units</strong>: origin <code>(0, 0)</code> is the ground directly between the feet, a grown person of average height is roughly <strong>20 units tall</strong>, facing right (<code>+x</code>), with <code>y</code> increasing <strong>downward</strong> (so the head is negative).</p>
+<table>
+  <thead><tr><th>Anchor</th><th>Approximate Y</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Ground / shadow</td><td><code>0.0</code></td><td>Lower foot rests on the ground shadow oval</td></tr>
+    <tr><td>Hips / stride pivot</td><td><code>-8.1</code></td><td>Legs swing around <code>±1.15 * wide</code> (<code>±1.75</code> for Astrolynx)</td></tr>
+    <tr><td>Shoulders</td><td><code>-13.5</code></td><td>Arms swing around <code>±2.45 * wide</code> with breathing offset</td></tr>
+    <tr><td>Torso top / neck base</td><td><code>-14.2</code></td><td>Cloak collar, scarf, badges, and lapels anchor here</td></tr>
+    <tr><td>Head center</td><td><code>-16.9</code></td><td>Children scale body to <code>0.58×</code> and head to <code>1.42×</code></td></tr>
+    <tr><td>Top of head</td><td><code>-20.0</code></td><td>Hats, ears, crests, and crowns extend slightly above</td></tr>
+  </tbody>
+</table>
+
+<h3>Linking a people definition</h3>
+<p>Point a species or native people at your file using the optional <code>people</code> field:</p>
+<ul>
+  <li><code>data/species/*.json</code>: <code>"people": "example_content:crystalline_folk"</code></li>
+  <li><code>data/natives/*.json</code>: <code>"people": "example_content:crystalline_folk"</code></li>
+</ul>
+<p>Leaving <code>people</code> out keeps the built-in procedural look.</p>
+
+<h3>Complete example — <code>data/people/crystalline_folk.json</code></h3>
+<pre><code>{
+  "id": "example_content:crystalline_folk",
+  "name": "Crystalline Folk",
+  "kind": "human",
+  "body": {
+    "tallMin": 0.96, "tallMax": 1.12,
+    "wideMin": 0.84, "wideMax": 1.02,
+    "scaly": false, "eggs": false, "shoes": false
+  },
+  "palettes": [
+    {
+      "skin": "#B8E6F2", "belly": "#E6FAFF",
+      "mark": "#3898C8", "hair": "#5C4CC4",
+      "eye": "#00E5FF", "glow": "#64F4FF"
+    }
+  ],
+  "clothes": {
+    "medieval": {
+      "tops": ["sleeveless", "long"],
+      "bottoms": ["robe", "skirt"],
+      "extras": ["sash", "cloak"],
+      "items": ["staff", "lantern", "book"],
+      "hats": ["none", "headband"],
+      "colors": ["#1E2850", "#2C3E6E"],
+      "trimColors": ["#64F4FF", "#E8B84C"]
+    },
+    "space": {
+      "tops": ["long", "short"],
+      "bottoms": ["trousers"],
+      "extras": ["zip", "badge", "sash"],
+      "items": ["tablet", "orbs"],
+      "hats": ["none"],
+      "colors": ["#18223C", "#2A3660"],
+      "trimColors": ["#00E5FF", "#C88CFF"]
+    }
+  },
+  "parts": [
+    {
+      "slot": "behind",
+      "detail": "always",
+      "sway": 3.0,
+      "shapes": [
+        { "glow": [-3.6, -12.8, 2.2], "alpha": 0.28, "color": "glow", "unlit": true },
+        { "polygon": [-3.6, -16.0, -2.5, -13.0, -3.6, -10.2, -4.7, -13.0], "color": "mark" }
+      ]
+    },
+    {
+      "slot": "head",
+      "detail": "normal",
+      "shapes": [
+        { "polygon": [-1.2, -2.8, 0.0, -5.0, 1.0, -2.8], "color": "glow", "unlit": true }
+      ]
+    }
+  ],
+  "named": [
+    {
+      "name": "Prism",
+      "oneIn": 250,
+      "palette": {
+        "skin": "#EEF8FF", "belly": "#FFFFFF",
+        "mark": "#00D4FF", "hair": "#C878FF",
+        "eye": "#FFFFFF", "glow": "#7CF8FF"
+      },
+      "extraParts": [
+        {
+          "slot": "head",
+          "detail": "fine",
+          "shapes": [
+            { "arc": [0.0, -4.0, 2.6, 0.7], "from": 0, "sweep": 360, "width": 0.24, "color": "glow", "unlit": true }
+          ]
+        }
+      ]
+    }
+  ]
+}</code></pre>
+
+<h3>Base <code>kind</code> &amp; built-in <code>sub</code> types</h3>
+<table>
+  <thead><tr><th><code>kind</code></th><th>Valid <code>sub</code> values</th></tr></thead>
+  <tbody>
+    <tr><td><code>human</code></td><td><code>human</code></td></tr>
+    <tr><td><code>animal</code></td><td><code>cat</code>, <code>dog</code>, <code>fox</code>, <code>wolf</code>, <code>rabbit</code>, <code>bear</code>, <code>mouse</code>, <code>deer</code>, <code>raccoon</code>, <code>goat</code>, <code>lion</code>, <code>red_panda</code>, <code>hamster</code>, <code>snow_leopard</code>, <code>desert_fox</code></td></tr>
+    <tr><td><code>reptile</code></td><td><code>gecko</code>, <code>iguana</code>, <code>snake</code>, <code>frog</code>, <code>crocodile</code>, <code>chameleon</code>, <code>turtle</code>, <code>horned_lizard</code>, <code>frilled_lizard</code>, <code>newt</code></td></tr>
+    <tr><td><code>aquatic</code></td><td><code>reef_fish</code>, <code>shark</code>, <code>axolotl</code>, <code>angler</code>, <code>seal</code>, <code>orca</code>, <code>dolphin</code>, <code>walrus</code></td></tr>
+    <tr><td><code>robot</code></td><td><code>robot</code></td></tr>
+    <tr><td><code>insect</code></td><td><code>moth</code>, <code>butterfly</code></td></tr>
+    <tr><td><code>astro</code></td><td><code>astrolynx</code></td></tr>
+    <tr><td><code>avian</code></td><td><code>corvid</code>, <code>jay</code>, <code>parrot</code>, <code>cockatoo</code>, <code>cardinal</code></td></tr>
+    <tr><td><code>custom</code></td><td><em>None</em> — build the entire body from <code>parts</code></td></tr>
+  </tbody>
+</table>
+
+<h3><code>body</code> traits &amp; proportions</h3>
+<p>All fields in <code>body</code> are optional; omitted booleans inherit from the base <code>kind</code> and <code>sub</code>.</p>
+<table>
+  <thead><tr><th>Field</th><th>Range / Type</th><th>Default</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>tallMin</code>, <code>tallMax</code></td><td><code>0.5</code> to <code>1.6</code></td><td><code>0.91</code>, <code>1.07</code></td><td>Random height multiplier range (<code>tallMin &lt;= tallMax</code>)</td></tr>
+    <tr><td><code>wideMin</code>, <code>wideMax</code></td><td><code>0.5</code> to <code>1.6</code></td><td><code>0.86</code>, <code>1.18</code></td><td>Random build width multiplier range (<code>wideMin &lt;= wideMax</code>)</td></tr>
+    <tr><td><code>digitigrade</code></td><td>Boolean</td><td>By kind</td><td>Three-segment animal-style bent legs</td></tr>
+    <tr><td><code>scaly</code></td><td>Boolean</td><td>By kind</td><td>Adds scale spots on bare limbs when drawn at <code>fine</code> detail</td></tr>
+    <tr><td><code>eggs</code></td><td>Boolean</td><td>By kind</td><td>Species trait metadata for egg-laying peoples</td></tr>
+    <tr><td><code>shoes</code></td><td>Boolean</td><td>By kind</td><td>Draws sandals/boots instead of bare feet/paws</td></tr>
+    <tr><td><code>extraArms</code></td><td>Boolean</td><td>By kind</td><td>Adds the secondary smaller arm pair (like insect-like peoples)</td></tr>
+  </tbody>
+</table>
+
+<h3><code>palettes</code> &amp; color tokens</h3>
+<p>A definition can list up to <strong>32</strong> palettes. Each palette may specify any subset of <code>skin</code>, <code>belly</code>, <code>mark</code>, <code>hair</code>, <code>eye</code>, and <code>glow</code> as <code>#RRGGBB</code> or <code>#AARRGGBB</code> hex strings (omitted keys keep the kind's default tone). Inside <code>parts</code>, any shape's <code>color</code> can be a hex color or one of these 21 dynamic tokens:</p>
+<p><code>skin</code>, <code>skin_shade</code>, <code>skin_bright</code>, <code>belly</code>, <code>belly_shade</code>, <code>mark</code>, <code>mark_shade</code>, <code>hair</code>, <code>hair_shade</code>, <code>hair_bright</code>, <code>eye</code>, <code>glow</code>, <code>top</code>, <code>legs</code>, <code>trim</code>, <code>leather</code>, <code>metal</code>, <code>metal2</code>, <code>accent</code>, <code>ink</code>, <code>white</code></p>
+
+<h3><code>clothes</code> per era</h3>
+<p>Keys can be <code>default</code>, <code>stone</code>, <code>ancient</code>, <code>medieval</code>, <code>modern</code>, or <code>space</code>. Each entry defines optional wardrobe pools and hex color lists:</p>
+<table>
+  <thead><tr><th>Field</th><th>Allowed values</th></tr></thead>
+  <tbody>
+    <tr><td><code>tops</code></td><td><code>bare</code>, <code>one_shoulder</code>, <code>sleeveless</code>, <code>short</code>, <code>long</code>, <code>armor</code> (plates on an Astrolynx, a suit of metal on anyone else)</td></tr>
+    <tr><td><code>bottoms</code></td><td><code>loincloth</code>, <code>skirt</code>, <code>robe</code>, <code>shorts</code>, <code>trousers</code></td></tr>
+    <tr><td><code>extras</code></td><td><code>belt</code>, <code>buttons</code>, <code>lapels</code>, <code>zip</code>, <code>stripes</code>, <code>cloak</code>, <code>scarf</code>, <code>beads</code>, <code>apron</code>, <code>fur_trim</code>, <code>sash</code>, <code>vest</code>, <code>badge</code>, <code>coat_tails</code></td></tr>
+    <tr><td><code>items</code></td><td><code>none</code>, <code>spear</code>, <code>staff</code>, <code>basket</code>, <code>book</code>, <code>lantern</code>, <code>tablet</code>, <code>hammer</code>, <code>jar</code>, <code>flower</code>, <code>fish</code>, <code>fruit</code>, <code>seed</code>, <code>orbs</code></td></tr>
+    <tr><td><code>hats</code></td><td><code>none</code>, <code>headband</code>, <code>straw</code>, <code>hood</code>, <code>cap</code></td></tr>
+    <tr><td><code>colors</code>, <code>trimColors</code></td><td>Lists of <code>#RRGGBB</code> / <code>#AARRGGBB</code> hex strings</td></tr>
+  </tbody>
+</table>
+
+<h3>Articulated <code>parts</code> slots &amp; LOD tiers</h3>
+<p>Parts attach to the character's animated skeleton in back-to-front order so custom tails, crowns, armor, or floating shards follow breathing, walking, and head scale automatically. Each part takes <code>slot</code>, optional <code>replace</code> (<code>true</code> replaces the base slot art), optional <code>detail</code>, optional <code>sway</code> (<code>-45</code> to <code>45</code> degrees), and <code>1</code> to <code>64</code> <code>shapes</code>.</p>
+<ul>
+  <li><strong>Slots:</strong> <code>behind</code>, <code>tail</code>, <code>torso</code>, <code>head_behind</code>, <code>head</code>, <code>hat</code>, <code>far_arm</code>, <code>near_arm</code>, <code>hand</code>, <code>feet</code></li>
+  <li><strong>Detail (LOD) tiers:</strong> <code>always</code> (every size), <code>normal</code> (shown when height ≥ 22 px, matching <code>!plain</code>), <code>fine</code> (shown when height ≥ 44 px, matching <code>PeopleArt.fine</code>)</li>
+</ul>
+
+<h3>Shape primitives &amp; budgets</h3>
+<p>Every shape object uses exactly one shape key plus optional <code>width</code> (default <code>0.25</code>, <code>0.01–10</code>), <code>from</code> / <code>sweep</code> (degrees, <code>-720–720</code>), <code>alpha</code> (default <code>1</code>, <code>0–1</code>), <code>color</code> (default <code>"skin"</code>), and <code>unlit</code> (<code>true</code> stays bright at night instead of darkening with <code>night</code> tint).</p>
+<table>
+  <thead><tr><th>Shape</th><th>Numbers</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>disc</code></td><td><code>[x, y, radius]</code></td><td>Filled circle (<code>radius &gt; 0</code>)</td></tr>
+    <tr><td><code>oval</code></td><td><code>[x, y, rx, ry]</code></td><td>Filled ellipse (<code>rx, ry &gt; 0</code>)</td></tr>
+    <tr><td><code>polygon</code></td><td><code>[x0, y0, x1, y1, …]</code></td><td>3 to 64 <code>(x, y)</code> pairs, sharp corners</td></tr>
+    <tr><td><code>blob</code></td><td><code>[x0, y0, x1, y1, …]</code></td><td>3 to 64 <code>(x, y)</code> pairs, smooth curved contour</td></tr>
+    <tr><td><code>line</code></td><td><code>[x0, y0, x1, y1]</code></td><td>Round-capped stroke of thickness <code>width</code></td></tr>
+    <tr><td><code>arc</code></td><td><code>[x, y, rx, ry]</code></td><td>Stroked elliptical arc from <code>from</code> spanning <code>sweep</code> degrees</td></tr>
+    <tr><td><code>limb</code></td><td><code>[x0, y0, r0, x1, y1, r1]</code></td><td>Tapered round-ended capsule between two radii</td></tr>
+    <tr><td><code>glow</code></td><td><code>[x, y, radius]</code></td><td>Soft radial halo; pair with <code>"unlit": true</code></td></tr>
+  </tbody>
+</table>
+<p><strong>Limits:</strong> coordinates in <code>[-40, 40]</code>, up to <strong>32</strong> parts, <strong>64</strong> shapes per part, <strong>128</strong> total shapes, <strong>2,048</strong> total points, <strong>32</strong> palettes, and <strong>64</strong> named entries per file. With <code>variants</code>, these count what one person has at the most: the parts everyone has, and the largest option of each variant. The whole file may hold 256 parts, 1,024 shapes and 16,384 points.</p>
+
+<h3><code>variants</code>: crowns, tails and other parts of which there are several</h3>
+<p>Without variants, everyone of a people has the same parts. A variant lists several versions of something, and each person has one of them. It stays theirs, is saved with a commander, can be chosen under Looks in the commander creator, and a child has it from either parent.</p>
+<pre><code>"variants": [
+  {
+    "id": "crown",
+    "name": "Crown",
+    "options": [
+      { "id": "crest", "name": "Crest", "weight": 3 },
+      { "id": "halo", "name": "Halo" }
+    ]
+  }
+],
+"parts": [
+  { "slot": "head_behind", "variant": "crown.crest", "shapes": [ { "polygon": [-2, -3, -3, -7, 0, -3], "color": "mark" } ] },
+  { "slot": "head_behind", "variant": "crown.halo", "shapes": [ { "arc": [0, -4, 3, 3], "sweep": 360, "color": "glow" } ] },
+  { "slot": "head", "replace": true, "shapes": [ { "oval": [0, 0, 2.6, 3], "color": "skin" } ] },
+  { "slot": "head", "variant": "crown.crest", "shapes": [ { "polygon": [-1, -2.5, 0, -6, 1, -2.5], "color": "hair" } ] }
+]</code></pre>
+<ul>
+  <li>A part with <code>variant</code> set to <code>"variant.option"</code> belongs to that option. An option can have several parts, or none. Parts are drawn in the order of the file, whoever they belong to.</li>
+  <li><code>weight</code> (0 to 1000, default 1) is how common an option is beside the others. With 0, only someone who chooses it has it.</li>
+  <li>Up to 8 variants with 2 to 32 options each. IDs are 1 to 24 of <code>a-z</code>, <code>0-9</code> and <code>_</code>. Keep them once your mod is out: a look the game can't find an option for shows the first one.</li>
+  <li>The <code>extraParts</code> of a <code>named</code> entry can't have a variant. Its <code>look</code> can say which option it has, as <code>variants=crown.halo;</code>.</li>
+</ul>
+
+<h3><code>named</code> characters &amp; rare visitors</h3>
+<p>Just like the built-in rare visitors (Oli, Molly, and Alu), a people can list special named individuals. Each entry accepts <code>name</code>, <code>oneIn</code> (rarity: <code>0</code> for preset-only, or <code>1</code> in N individuals), an optional <code>look</code> string (exported from the standalone <strong>People Creator v1.0</strong> using <code>key=value;...</code> syntax, up to 4,096 chars), an optional <code>palette</code> override, and optional <code>extraParts</code>.</p>
+
+<p>A complete people with a family, towns and a script is in <a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-family">example-family</a>.</p>
+
+<h3>From Java (<code>ModData</code> &amp; <code>PersonDef</code>)</h3>
+<pre><code>PersonDef folk = new PersonDef(
+    data.id("crystalline_folk"),
+    "Crystalline Folk",
+    "human",
+    null,
+    PersonDef.Body.DEFAULT,
+    List.of(new PersonDef.Palette(0xFFB8E6F2, 0xFFE6FAFF, 0xFF3898C8, 0xFF5C4CC4, 0xFF00E5FF, 0xFF64F4FF)),
+    Map.of(),
+    List.of(new PersonDef.Part("head", false, "normal", 0.0, List.of(
+        new PersonDef.Shape(PersonDef.Shape.Form.POLYGON, List.of(-1.2, -2.8, 0.0, -5.0, 1.0, -2.8), 0.25, 0.0, 180.0, 1.0, "glow", true)
+    ))),
+    List.of()
+);
+data.person(folk);</code></pre>
+<p><code>verifyModSandbox</code> automatically validates every <code>data/people/*.json</code> file against <code>RegistryJsonLoader.parsePerson</code> during build, and the IntelliJ plugin provides completion and validation via <code>people.schema.json</code>.</p>`,
+  },
+  {
     id: "scripts",
     group: "Scripts & Data Generation",
     title: "Scripts (scripts/*.solar)",
@@ -1957,7 +2276,7 @@ replace upkeep "Half the usual upkeep" (e, usual) { return usual / 2 }
 <table>
   <thead><tr><th>Object</th><th>Some of what it has</th></tr></thead>
   <tbody>
-    <tr><td><code>empire</code></td><td><code>day</code> <code>species</code> <code>colonies</code> <code>craft</code> <code>techs</code> <code>population</code> <code>warships</code>, <code>resource(id)</code>, <code>add(id, amount)</code>, <code>spend(id, amount)</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>setModifier(id, key, value)</code>, <code>sendCargoShip(name, system)</code></td></tr>
+    <tr><td><code>empire</code></td><td><code>day</code> <code>species</code> <code>colonies</code> <code>craft</code> <code>techs</code> <code>population</code> <code>warships</code>, from games after <code>0.8.8c8.8</code> <a href="#cities-and-family"><code>commander</code> <code>family</code> <code>cities</code></a>, <code>resource(id)</code>, <code>add(id, amount)</code>, <code>spend(id, amount)</code>, <code>hasTech(id)</code>, <code>unlockTech(id)</code>, <code>setModifier(id, key, value)</code>, <code>sendCargoShip(name, system)</code></td></tr>
     <tr><td><code>galaxy</code></td><td><code>name</code> <code>systems</code> <code>rivals</code> <a href="#native-peoples-and-planet-map"><code>natives</code></a> <code>quests</code> <code>gameMode</code>, <code>find(name)</code>, <code>startQuest(id)</code>, <code>setQuestStage(id, stage)</code>, <code>spawnCivilization(id)</code>, <code>setField(id, system, {body, x, y, pull, drag, radius})</code></td></tr>
     <tr><td>a colony</td><td><code>name</code> <code>population</code> <code>morale</code> <code>supplied</code> <code>pollution</code>, <code>level(building)</code>, <code>setLevel(building, n)</code>, <code>setMorale(n)</code>, <code>setRate(resource, perDay)</code></td></tr>
     <tr><td>a craft</td><td><code>id</code> <code>type</code> <code>system</code> <code>fuel</code> <code>hull</code> <code>motion</code>, <code>push(x, y)</code>, <code>setFuel(n)</code></td></tr>
@@ -1966,7 +2285,7 @@ replace upkeep "Half the usual upkeep" (e, usual) { return usual / 2 }
   </tbody>
 </table>
 <h3>Events</h3>
-<p>These can be stopped with <code>e.cancel("why")</code>: <code>research</code> <code>launch</code> <code>battle</code> <code>war</code> <code>peace</code> <code>demand</code> <code>raid</code> <code>hazard</code> <code>build</code> <code>trade</code> <code>treaty</code>. These tell you afterwards: <code>galaxy_created</code> <code>galaxy_loaded</code> <code>galaxy_saving</code> <code>day</code> <code>colony_founded</code> <code>colony_captured</code> <code>colony_lost</code> <code>researched</code> <code>craft_arrived</code> <code>craft_destroyed</code> <code>relations</code> <code>demand_answered</code> <code>goal</code> <code>victory</code> <code>mode_ended</code> <code>quest</code> <code>civilization</code>, and from snapshot6 <code>native_met</code> <code>native_changed</code> <code>age_began</code>. What <code>e</code> holds is named after the event: <code>e.day</code>, <code>e.tech</code>, <code>e.colony</code>, <code>e.system</code>. A wrong name is an error that lists the right ones in the log.</p>
+<p>These can be stopped with <code>e.cancel("why")</code>: <code>research</code> <code>launch</code> <code>battle</code> <code>war</code> <code>peace</code> <code>demand</code> <code>raid</code> <code>hazard</code> <code>build</code> <code>trade</code> <code>treaty</code>. These tell you afterwards: <code>galaxy_created</code> <code>galaxy_loaded</code> <code>galaxy_saving</code> <code>day</code> <code>colony_founded</code> <code>colony_captured</code> <code>colony_lost</code> <code>researched</code> <code>craft_arrived</code> <code>craft_destroyed</code> <code>relations</code> <code>demand_answered</code> <code>goal</code> <code>victory</code> <code>mode_ended</code> <code>quest</code> <code>civilization</code>, and from snapshot6 <code>native_met</code> <code>native_changed</code> <code>age_began</code>. Games after <code>0.8.8c8.8</code> add <code>city_founded</code> and <code>family_changed</code>. What <code>e</code> holds is named after the event: <code>e.day</code>, <code>e.tech</code>, <code>e.colony</code>, <code>e.system</code>. A wrong name is an error that lists the right ones in the log.</p>
 <h3>Screens and displays</h3>
 <pre><code>on started(e) {
     if supports("screens") {
@@ -1993,7 +2312,7 @@ display bar(d) {
   <tbody>
     <tr><td><code>ui</code></td><td><code>width</code> <code>compact</code>, <code>heading</code>, <code>text</code>, <code>caption</code>, <code>space</code>, <code>divider</code>, <code>button</code> and <code>mainButton(label, line, enabled)</code>, <code>buttons([labels])</code>, <code>toggle(label, on)</code>, <code>slider(label, value, min, max, step)</code>, <code>field(label, text)</code>, <code>progress(label, part)</code>, <code>image(asset, height, about)</code>, <code>picture(display, height, about)</code></td></tr>
     <tr><td><code>d</code></td><td><code>width</code> <code>height</code>, <code>rect</code>, <code>circle</code>, <code>ring</code>, <code>line</code>, <code>polygon</code>, <code>text</code>, <code>textWidth</code>, <code>image</code>. Colors are <code>"#RRGGBB"</code> or <code>"#AARRGGBB"</code>.</td></tr>
-    <tr><td><code>screens</code></td><td><code>open</code>, <code>close</code>, <code>current</code>, <code>button(place, label, screen, line)</code> with the place <code>title</code>, <code>pause</code>, <code>options</code> or <code>game</code>, <code>display(name, corner, width, height)</code>, <code>hide</code>, <code>replace(gameScreen, screen)</code>, <code>restore</code>, <code>goTo</code>, <code>hideItem</code>, <code>showItem</code>, <code>message(title, text)</code>, <code>theme({accent: "#66C8FF"})</code></td></tr>
+    <tr><td><code>screens</code></td><td><code>open</code>, <code>close</code>, <code>current</code>, <code>button(place, label, screen, line)</code> with the place <code>title</code>, <code>pause</code>, <code>options</code> or <code>game</code>, <code>display(name, corner, width, height)</code>, <code>hide</code>, <code>replace(gameScreen, screen)</code>, <code>restore</code>, <code>goTo</code>, <code>planetMap(world)</code>, <a href="#cities-and-family"><code>globe</code>, <code>city</code>, <code>building</code></a>, <code>hideItem</code>, <code>showItem</code>, <code>message(title, text)</code>, <code>theme({accent: "#66C8FF"})</code></td></tr>
   </tbody>
 </table>
 <h3>What each platform can do</h3>
@@ -2068,6 +2387,96 @@ public class MyData implements ModDataGenerator {
   </tbody>
 </table>
 <p>A generated file with the same path as one of yours in <code>src/main/resources</code> is an error, so neither hides the other.</p>`,
+  },
+  {
+    id: "cities-and-family",
+    group: "Simulation & Server",
+    title: "Cities, the Commander & the Family",
+    summary: "Read and change cities, zones and roads, found cities, follow the ruling family, and open the globe, a city or a building.",
+    body: `
+<div class="callout"><strong>Needs a game after <code>0.8.8c8.8</code>.</strong> Older games throw <code>UnsupportedOperationException</code> for the Java calls, and say that the name is unknown in scripts. Set <code>minGameVersion</code> to the first version that has them.</div>
+<p>All of this goes through the same checks as a player's own orders. A mod pays what a player pays, and can't zone what a player couldn't. Whatever changes something answers with <code>done</code> and a <code>message</code>, which says why when it wasn't done. In co-op only the host's copy can change things; for everyone else <code>done</code> is false. In Versus each player's copy changes their own civilization.</p>
+<h3>The commander</h3>
+<p><code>empire.commander</code>, or <code>commander()</code> in Java, is a <code>Person</code>. Before space travel it is the head of the family, where there is one.</p>
+<table>
+  <thead><tr><th>A person has</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>id</code></td><td>Tells the members of a family apart. 0 for a commander who isn't of one.</td></tr>
+    <tr><td><code>name</code></td><td>Empty while nobody has named them.</td></tr>
+    <tr><td><code>kind</code> <code>sub</code></td><td>The body, with the names of <a href="#people">Custom People</a>: <code>"animal"</code>, <code>"fox"</code>.</td></tr>
+    <tr><td><code>people</code></td><td>The id of the file in <code>data/people/</code> they are of, or <code>null</code>.</td></tr>
+    <tr><td><code>from</code></td><td>The tribe or country they come from, or empty for one of the player's own.</td></tr>
+  </tbody>
+</table>
+<h3>Cities</h3>
+<p><code>empire.cities</code> lists the cities on all worlds, <code>colony.cities</code> those of one. The capital comes first. Before space travel they are the settlements. A city is looked up by its name each time, so you can keep the object. If the city is gone, its values are empty.</p>
+<table>
+  <thead><tr><th>A city has</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>name</code> <code>system</code> <code>world</code> <code>longitude</code> <code>latitude</code></td><td>Where it is. Longitude goes from 0 to 360 eastward, latitude from -90 in the south to 90 in the north. Java has <code>place()</code>.</td></tr>
+    <tr><td><code>country</code> <code>capital</code> <code>founded</code></td><td><code>founded</code>: by a player or a mod, rather than there from the beginning.</td></tr>
+    <tr><td><code>population</code> <code>size</code></td><td>In the same unit as the colony's. The size is <code>camp</code>, <code>village</code>, <code>town</code>, <code>city</code> or <code>great_city</code>.</td></tr>
+    <tr><td><code>canBeZoned</code></td><td>False before the age a game mode names in <code>zones</code>.</td></tr>
+    <tr><td><code>districts</code></td><td>What each part of the city is for: <code>homes</code> <code>trade</code> <code>industry</code> <code>farming</code> <code>learning</code> <code>parks</code>, or <code>""</code> while a founded city waits.</td></tr>
+    <tr><td><code>lots</code></td><td>Each with <code>id</code>, <code>column</code>, <code>row</code>, <code>side</code>, <code>district</code> (-1 beyond the city), <code>zone</code> and <code>built</code> (0 to 1).</td></tr>
+    <tr><td><code>roads</code> <code>roadLimit</code></td><td>The roads somebody drew, and how many there may be. <code>drawnRoads()</code> in Java.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>city.zoneDistricts(["homes", "", "parks"])</code></td><td>Zones whole parts, the first being the center. <code>""</code> leaves a part as it is.</td></tr>
+    <tr><td><code>city.zoneLots("trade", [id, id])</code></td><td>Zones single lots. Lots beyond the city can be <code>"any"</code>, which leaves them to the city.</td></tr>
+    <tr><td><code>city.balance()</code></td><td>What the player's <em>Zone it for me</em> does. A balanced city changes no number.</td></tr>
+    <tr><td><code>city.drawRoads([{across: true, column: 3, row: 0}])</code></td><td>Draws pieces of road, each one block long. They have to meet a road that is there. They cost something, all of them or none.</td></tr>
+    <tr><td><code>city.removeRoads(city.roads)</code></td><td>Removes drawn roads. The city's own stay.</td></tr>
+    <tr><td><code>colony.findCityPlace(longitude, latitude)</code></td><td>The nearest place where a city can stand, or <code>null</code>.</td></tr>
+    <tr><td><code>colony.foundCity(longitude, latitude)</code></td><td>Founds one for <code>colony.cityCost</code>. It spreads people out and creates none.</td></tr>
+  </tbody>
+</table>
+<p>Zoning moves a civilization's numbers by 10% at the very most, whoever does it. A zone that isn't one of the names above is a mistake in the mod, and stops the script or throws <code>IllegalArgumentException</code>.</p>
+<h3>The family</h3>
+<p><code>empire.family</code> is <code>null</code> (an empty <code>Optional</code> in Java) unless the <a href="#ages-atlas-and-official-addons">game mode has a family</a>. It is remembered in the space ages, when <code>leads</code> is false and nothing more happens in it.</p>
+<table>
+  <thead><tr><th>A family has</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>leads</code> <code>generation</code> <code>timeGone</code></td><td>The founder is generation 1. <code>timeGone</code> is how much of the head's time has passed, 0 to 1.</td></tr>
+    <tr><td><code>heads</code> <code>partner</code> <code>children</code> <code>heir</code> <code>suitors</code></td><td>People, as above. <code>heads</code> begins with the founder and ends with the one who leads now.</td></tr>
+    <tr><td><code>choosePartner(id)</code> <code>letFamilyChoose()</code> <code>chooseHeir(id)</code></td><td>With the id of a suitor or a child. The player can do the same.</td></tr>
+  </tbody>
+</table>
+<h3>Events</h3>
+<pre><code>on city_founded(e) {
+    if e.city.canBeZoned { e.city.zoneDistricts(["homes", "parks"]) }
+}
+
+on family_changed(e) {              // "birth", "wedding" or "new_head"
+    if e.change == "birth" {
+        say(e.person.name + " is born")
+        e.family.chooseHeir(e.person.id)
+    }
+}</code></pre>
+<p>In Java they are <code>SimulationEvents.CityFoundedEvent</code> and <code>FamilyChangedEvent</code>.</p>
+<h3>Opening a place</h3>
+<table>
+  <thead><tr><th>Script</th><th>Java (<code>ModUi</code>)</th><th>Opens</th></tr></thead>
+  <tbody>
+    <tr><td><code>screens.globe(world)</code></td><td><code>openGlobe(body)</code></td><td>A world as a globe</td></tr>
+    <tr><td><code>screens.city(world, city)</code></td><td><code>openCity(body, city)</code></td><td>A city's map</td></tr>
+    <tr><td><code>screens.building(building, world, city)</code></td><td><code>openBuilding(body, city, building)</code></td><td>The street with a building, and what is inside it</td></tr>
+  </tbody>
+</table>
+<p>In scripts, leave out what doesn't matter from the end; in Java pass <code>null</code>. Without a world it is the homeworld, without a city the first that fits. The world has to be in the system the player is looking at. The answer is <code>false</code>, and nothing changes on the screen, if there is no such place. The game's own buildings are <code>solarsim:spaceport</code>, <code>farm</code>, <code>mine</code>, <code>telescope</code> and <code>dockyard</code>.</p>
+<p>From a screen of your own, call <code>screens.close()</code> first: the place opens behind it. A button that leads there fits best in the <code>pause</code> menu, because <code>game</code> buttons hide while the globe or planet map is open.</p>
+<h3>From Java</h3>
+<pre><code>ctx.events().subscribe(SimulationEvents.CityFoundedEvent.class, e -&gt; {
+    OrderResult r = e.city.zoneDistricts(List.of("industry", "", "parks"));
+    if (!r.done()) ctx.logger().info(r.message());
+});
+
+ColonyHandle home = empire.colonies().get(0);
+home.findCityPlace(new MapPoint(120, -10)).ifPresent(home::foundCity);</code></pre>
+<p>The whole of it at work: <a href="https://github.com/SolarSimCiv/SolarSim-sdk/tree/main/examples/example-family">example-family</a>.</p>`,
   },
   {
     id: "client-ui-audio",

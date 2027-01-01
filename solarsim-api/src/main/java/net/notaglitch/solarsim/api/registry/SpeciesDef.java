@@ -11,6 +11,7 @@ import java.util.Map;
  *
  * @param homeworld the type of world it starts on, by {@link #HOMEWORLDS}, or null for a living world. The game treats the
  *                  homeworld as living whatever its type: it has open farms from the first day
+ * @param people    optional appearance id from {@code data/people/*.json}, or null for the default look
  */
 public record SpeciesDef(
         ModId id,
@@ -23,7 +24,8 @@ public record SpeciesDef(
         Map<ModifierKey, Double> passiveModifiers,
         Map<ModId, String> resourceNameOverrides,
         int accentArgb,
-        String homeworld
+        String homeworld,
+        ModId people
 ) {
     /** what a homeworld can be: every type with ground to settle */
     public static final List<String> HOMEWORLDS = List.of("bio", "rocky", "desert", "ocean", "terran", "ice", "lava", "toxic");
@@ -32,7 +34,14 @@ public record SpeciesDef(
     public SpeciesDef(ModId id, String name, String description, double oceanFit, double landFit, double rockFit,
                       Map<String, Double> worldTypeFit, Map<ModifierKey, Double> passiveModifiers,
                       Map<ModId, String> resourceNameOverrides, int accentArgb) {
-        this(id, name, description, oceanFit, landFit, rockFit, worldTypeFit, passiveModifiers, resourceNameOverrides, accentArgb, null);
+        this(id, name, description, oceanFit, landFit, rockFit, worldTypeFit, passiveModifiers, resourceNameOverrides, accentArgb, null, null);
+    }
+
+    /** A species with a custom starting world type and default people look. */
+    public SpeciesDef(ModId id, String name, String description, double oceanFit, double landFit, double rockFit,
+                      Map<String, Double> worldTypeFit, Map<ModifierKey, Double> passiveModifiers,
+                      Map<ModId, String> resourceNameOverrides, int accentArgb, String homeworld) {
+        this(id, name, description, oceanFit, landFit, rockFit, worldTypeFit, passiveModifiers, resourceNameOverrides, accentArgb, homeworld, null);
     }
 
     public SpeciesDef {

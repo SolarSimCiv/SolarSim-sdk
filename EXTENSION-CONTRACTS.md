@@ -49,14 +49,14 @@ starts, and a mod that fails to start is cleaned up like one that is switched of
 
 ## 2. Version and compatibility policy
 
-- SDK artifact version: `0.2.0-<game version>` (release tag may have a
+- SDK artifact version: `<API version>-<game version>`, such as `0.3.0-0.9.0` (release tag may have a
   leading v). API runtime version: plain `MAJOR.MINOR.PATCH`, independent
   of game version and artifact version. The game has its own numeric
   revision and multiplayer protocol. A mod version and save schema
   version are likewise independent.
 - Before 1.0, a minor increment is a new compatibility line; a patch
   within the line is backward-compatible. A 0.2 runtime does not
-  automatically support 0.1. Snapshot4 of the game runs both: 0.1.2 stays in
+  automatically support 0.1. Game 0.9.0 runs 0.1, 0.2 and 0.3: 0.1.2 and 0.2.0 stay in
   `ApiCompatibility.IMPLEMENTED` as long as the baseline tests pass. Starting at 1.0, a major increment is the
   breaking boundary; minor/patch upgrades preserve the contract.
 - An implemented API version accepts requests on its compatible line

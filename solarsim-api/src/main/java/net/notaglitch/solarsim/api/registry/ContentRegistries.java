@@ -25,4 +25,6 @@ public interface ContentRegistries {
     default Registry<AgeDef> ages() { throw new UnsupportedOperationException("Needs a newer game"); }
     /** Governments, beliefs and other ways to live. Also loaded from {@code data/choices/*.json}. */
     default Registry<ChoiceDef> choices() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** Custom people looks, proportions, outfits and parts. Also loaded from {@code data/people/*.json}. */
+    default Registry<PersonDef> people() { throw new UnsupportedOperationException("Needs a newer game"); }
 }

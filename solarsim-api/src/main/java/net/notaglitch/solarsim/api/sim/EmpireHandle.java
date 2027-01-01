@@ -63,4 +63,11 @@ public interface EmpireHandle {
     default double gateProgress() { throw new UnsupportedOperationException("Needs a newer game"); }
     /** Wins the game now. */
     default void declareVictory() { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /** Who leads it. Empty for other civilizations. */
+    default java.util.Optional<Person> commander() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** The family that leads before space travel. Empty where there is none. */
+    default java.util.Optional<FamilyHandle> family() { throw new UnsupportedOperationException("Needs a newer game"); }
+    /** The cities of all its colonies, or before space travel its settlements. */
+    default List<CityHandle> cities() { throw new UnsupportedOperationException("Needs a newer game"); }
 }

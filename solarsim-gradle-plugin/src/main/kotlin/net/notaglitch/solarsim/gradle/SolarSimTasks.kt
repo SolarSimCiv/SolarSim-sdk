@@ -15,12 +15,12 @@ import net.notaglitch.solarsim.api.ModSide
 import net.notaglitch.solarsim.api.asset.AssetRules
 import net.notaglitch.solarsim.api.asset.VisualDef
 import net.notaglitch.solarsim.api.contract.ApiCompatibility
-import net.notaglitch.solarsim.api.registry.RegistryJsonLoader
 import net.notaglitch.solarsim.api.script.Script
 import net.notaglitch.solarsim.api.script.ScriptException
 import net.notaglitch.solarsim.sandbox.DexBytecodeVerifier
 import net.notaglitch.solarsim.sandbox.Ed25519Signer
 import net.notaglitch.solarsim.sandbox.JvmClassVerifier
+import net.notaglitch.solarsim.sandbox.ModDataCheck
 import net.notaglitch.solarsim.sandbox.ModArchiveInspector
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -147,15 +147,6 @@ internal fun checkedCapabilities(raw: List<String>?, platforms: List<ModPlatform
 private val SCREENS_USED = Regex("""(?m)^\s*(?:[^/\n]*[^\w./])?screens\s*\.|^\s*(?:screen|display)\s+\w+\s*["(]""")
 private val ASKS_FOR_SCREENS = Regex("""supports\s*\(\s*"screens"\s*\)""")
 
-/** A mod's data files by folder. Buildings, visuals and overrides have rules of their own. */
-private val DATA: Map<String, (String, String) -> Any> = mapOf(
-    "resources" to RegistryJsonLoader::parseResource, "techs" to RegistryJsonLoader::parseTech, "craft" to RegistryJsonLoader::parseCraft,
-    "species" to RegistryJsonLoader::parseSpecies, "events" to RegistryJsonLoader::parseRandomEvent, "lore" to RegistryJsonLoader::parseLore,
-    "gamemodes" to RegistryJsonLoader::parseGameMode, "worldgen" to RegistryJsonLoader::parseWorldGen, "roles" to RegistryJsonLoader::parseRole,
-    "civilizations" to RegistryJsonLoader::parseCivilization, "natives" to RegistryJsonLoader::parseNative, "quests" to RegistryJsonLoader::parseQuest,
-    "ages" to RegistryJsonLoader::parseAge, "choices" to RegistryJsonLoader::parseChoice, "atlas" to RegistryJsonLoader::parseAtlas,
-    "research" to RegistryJsonLoader::parseResearchGalaxy)
-
 @DisableCachingByDefault(because = "Static sandbox verification must always inspect current compiled classes")
 abstract class VerifyModSandboxTask : DefaultTask() {
     @get:Input @get:Optional abstract val classesDirPath: Property<String>
@@ -188,39 +179,27 @@ abstract class VerifyModSandboxTask : DefaultTask() {
         }
 
         val ns = modId.orNull?.takeIf { it.isNotBlank() } ?: "mod"
-        var rulesChecked = 0
         var dataJsonCount = 0
         for (resDir in resourceDirs.files) {
             val dataDir = File(resDir, "data")
             if (dataDir.isDirectory) {
                 dataDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { _ -> dataJsonCount++ }
             }
-            val rulesDir = File(resDir, "data/rules")
-            if (!rulesDir.isDirectory) continue
-            rulesDir.walkTopDown().filter { it.isFile && it.extension == "json" }.forEach { rf ->
-                try {
-                    RegistryJsonLoader.parseRule(rf.readText(StandardCharsets.UTF_8), ns)
-                    rulesChecked++
-                } catch (e: Exception) {
-                    throw GradleException("Invalid declarative rule file '${rf.relativeTo(resDir).invariantSeparatorsPath}': ${e.message}", e)
-                }
-            }
         }
         val owners = HashMap<String, File>()
         val scripts = java.util.TreeMap<String, String>()
+        val data = java.util.TreeMap<String, String>()
         for (resDir in resourceDirs.files) if (resDir.isDirectory) resDir.walkTopDown().filter { it.isFile }.forEach { f ->
             val path = f.relativeTo(resDir).invariantSeparatorsPath
             val other = owners.put(path, resDir)
             if (other != null) throw GradleException("'$path' is in both $other and $resDir")
-            val parse = if (path.startsWith("data/") && path.endsWith(".json")) DATA[path.split("/")[1]] else null
-            if (parse != null) try {
-                parse(f.readText(StandardCharsets.UTF_8), ns)
-            } catch (e: Exception) {
-                throw GradleException("Invalid data file '$path': ${e.message}", e)
-            }
+            if (ModDataCheck.reads(path)) data[path] = f.readText(StandardCharsets.UTF_8)
             if (Script.isScript(path)) scripts[path] = f.readText(StandardCharsets.UTF_8)
             else if (path.startsWith(Script.FOLDER)) throw GradleException("'$path' isn't a script: they end in ${Script.SUFFIX}")
         }
+        val mistakes = ModDataCheck.problems(data, ns)
+        if (mistakes.isNotEmpty()) throw GradleException("Invalid data:\n" + mistakes.joinToString("\n") { "  - $it" })
+        val rulesChecked = data.keys.count { it.startsWith("data/rules/") }
         if (scripts.isNotEmpty()) try {
             Script.compile(scripts)
         } catch (e: ScriptException) {

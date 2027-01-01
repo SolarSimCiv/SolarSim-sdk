@@ -27,7 +27,8 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
     /** those that need a target: {@code resource}, {@code tech} and {@code quest} */
     public static final Set<String> CONDITIONS = Set.of("day", "population", "systems", "worlds", "warships", "resource", "tech",
             "ascension", "rivals_gone", "home_lost", "bankrupt", "met", "explored", "at_war", "at_peace", "quest",
-            "people", "regions", "building", "age", "choice", "stability", "health", "country_war", "tribe_met", "tribe_unmet", "tribe_behind");
+            "people", "regions", "building", "age", "choice", "stability", "health", "country_war", "tribe_met", "tribe_unmet", "tribe_behind",
+            "generation", "heirs", "partner", "no_partner", "partner_tribe", "partner_country");
     /** those that need a target */
     private static final Set<String> TARGETS = Set.of("resource", "tech", "quest", "building", "age", "choice");
 
@@ -67,16 +68,26 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
      * @param tribes     how many other tribes live near where the player begins, 0 to 6. They show on the map once they are met,
      *                   when the player's land reaches theirs or an event makes contact
      * @param tribeNames what they are called, in any order
+     * @param zones      the age from which players can zone their settlements, or null for never. Until they do, every settlement
+     *                   is balanced, which changes nothing
+     * @param family     whether those who lead the people grow old and their children follow them, or null: the commander the
+     *                   player made leads through all ages
      */
     public record Home(List<ModId> ages, double people, double food, double materials, ModId countries, int least, int most, List<String> names,
-                       Map<String, Map<String, String>> words, int tribes, List<String> tribeNames) {
+                       Map<String, Map<String, String>> words, int tribes, List<String> tribeNames, ModId zones, Family family) {
         public Home(List<ModId> ages, double people, double food, double materials, ModId countries, int least, int most, List<String> names,
                     Map<String, Map<String, String>> words) {
-            this(ages, people, food, materials, countries, least, most, names, words, 0, null);
+            this(ages, people, food, materials, countries, least, most, names, words, 0, null, null, null);
+        }
+        /** without {@code zones} and {@code family}, as mods for earlier versions make it */
+        public Home(List<ModId> ages, double people, double food, double materials, ModId countries, int least, int most, List<String> names,
+                    Map<String, Map<String, String>> words, int tribes, List<String> tribeNames) {
+            this(ages, people, food, materials, countries, least, most, names, words, tribes, tribeNames, null, null);
         }
         public Home {
             ages = ages == null ? List.of() : List.copyOf(ages);
             if (ages.isEmpty() || ages.size() > 24) throw new IllegalArgumentException("A start before space travel has 1 to 24 ages");
+            if (zones != null && !ages.contains(zones)) throw new IllegalArgumentException("zones has to be one of the ages, not " + zones);
             range(people, 1, 100, "people");
             range(food, 0, 1e6, "food");
             range(materials, 0, 1e6, "materials");
@@ -91,13 +102,40 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
             for (String n : tribeNames) WorldGenDef.label(n);
             Map<String, Map<String, String>> all = new java.util.LinkedHashMap<>();
             if (words != null) for (Map.Entry<String, Map<String, String>> e : words.entrySet()) {
-                if (!Set.of("ocean", "land", "rock").contains(e.getKey()) && !e.getKey().contains(":")) throw new IllegalArgumentException("words are by species id, ocean, land or rock, not " + e.getKey());
+                who(e.getKey(), "words");
                 if (e.getValue().size() > 500) throw new IllegalArgumentException("At most 500 words for " + e.getKey());
                 for (String n : e.getValue().values()) WorldGenDef.label(n);
                 all.put(e.getKey(), Map.copyOf(e.getValue()));
             }
             words = Map.copyOf(all);
         }
+    }
+
+    /**
+     * The family that leads a people before space travel. It begins with the commander the player made. Each head of the
+     * family may have a partner, whom the player chooses among three or leaves to the family, and children who take after
+     * both. It is about looks and stories: nothing it does changes a number by itself.
+     *
+     * @param heirs how many times in each age a new head of the family takes over, 1 to 20
+     * @param names what the children and those from the player's own people are called, by who they are: a species, or
+     *              {@code ocean}, {@code land} or {@code rock}. Without any the game makes names up
+     */
+    public record Family(int heirs, Map<String, List<String>> names) {
+        public Family {
+            range(heirs, 1, 20, "heirsPerAge");
+            Map<String, List<String>> all = new LinkedHashMap<>();
+            if (names != null) for (Map.Entry<String, List<String>> e : names.entrySet()) {
+                who(e.getKey(), "names");
+                if (e.getValue().size() > 500) throw new IllegalArgumentException("At most 500 names for " + e.getKey());
+                for (String n : e.getValue()) if (n == null || n.isBlank() || n.length() > 24) throw new IllegalArgumentException("Names are 1 to 24 characters, not " + n);
+                all.put(e.getKey(), List.copyOf(e.getValue()));
+            }
+            names = Collections.unmodifiableMap(all);
+        }
+    }
+
+    private static void who(String key, String what) {
+        if (!Set.of("ocean", "land", "rock").contains(key) && !key.contains(":")) throw new IllegalArgumentException(what + " are by species id, ocean, land or rock, not " + key);
     }
 
     /**
@@ -195,6 +233,10 @@ public record GameModeDef(ModId id, String name, String description, Setup setup
      * <p>Before space travel: {@code people} counts the units of {@link Home}, {@code regions} those held, {@code building}
      * how many there are of its target (at least one), {@code stability} and {@code health} are 0 to 100, {@code choice} is
      * what was chosen, {@code country_war} a war with another country, and {@code age} the age it is now.
+     *
+     * <p>With a {@link Family}: {@code generation} counts the heads of the family, the founder being the first, and {@code heirs}
+     * the children of the one who leads now. {@code partner} and {@code no_partner} say whether that one has a partner,
+     * {@code partner_tribe} and {@code partner_country} that the partner comes from another tribe or country.
      */
     public record Condition(String type, double amount, ModId target) {
         public Condition {

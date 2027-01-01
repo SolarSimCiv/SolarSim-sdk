@@ -1,0 +1,10 @@
+{
+  "id": "example_family:riverfolk",
+  "name": "Riverfolk",
+  "description": "They build where the water bends, and know everyone by the way they swim.",
+  "accentColor": "#FF6AB0A8",
+  "zoneFit": { "ocean": 0.35, "land": 1.0, "rock": 0.35 },
+  "worldTypeFit": { "bio": 1.0, "terran": 0.9, "ocean": 0.6 },
+  "homeworld": "bio",
+  "people": "example_family:riverfolk"
+}

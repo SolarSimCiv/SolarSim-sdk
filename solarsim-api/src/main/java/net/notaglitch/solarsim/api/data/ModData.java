@@ -129,6 +129,7 @@ public final class ModData {
         put(o, "modifiers", map(d.passiveModifiers()));
         put(o, "resourceNameOverrides", map(d.resourceNameOverrides()));
         o.put("accentColor", color(d.accentArgb()));
+        put(o, "people", d.people());
         return add("species", d.id(), d, o, RegistryJsonLoader::parseSpecies);
     }
 
@@ -315,6 +316,13 @@ public final class ModData {
         put(t, "count", h.tribes());
         put(t, "names", h.tribeNames());
         put(o, "tribes", t);
+        put(o, "zones", h.zones());
+        if (h.family() != null) {
+            Map<String, Object> f = new LinkedHashMap<>();
+            f.put("heirsPerAge", h.family().heirs());
+            put(f, "names", new LinkedHashMap<>(h.family().names()));
+            o.put("family", f);
+        }
         for (Map.Entry<String, Map<String, String>> e : h.words().entrySet()) words.put(e.getKey(), map(e.getValue()));
         put(o, "words", words);
         return o;
@@ -401,7 +409,120 @@ public final class ModData {
         any(o, "attitude", d.attitude());
         o.put("chance", d.chance());
         put(o, "minStars", d.minStars());
+        put(o, "people", d.people());
         return add("natives", d.id(), d, o, RegistryJsonLoader::parseNative);
+    }
+
+    /** A custom people definition from {@code data/people/*.json}. */
+    public ModData person(PersonDef d) {
+        Map<String, Object> o = start(d.id(), d.name());
+        o.put("kind", d.kind());
+        put(o, "sub", d.sub());
+        PersonDef.Body b = d.body();
+        if (!b.equals(PersonDef.Body.DEFAULT)) {
+            Map<String, Object> bm = new LinkedHashMap<>();
+            if (b.tallMin() != PersonDef.Body.DEFAULT.tallMin()) bm.put("tallMin", b.tallMin());
+            if (b.tallMax() != PersonDef.Body.DEFAULT.tallMax()) bm.put("tallMax", b.tallMax());
+            if (b.wideMin() != PersonDef.Body.DEFAULT.wideMin()) bm.put("wideMin", b.wideMin());
+            if (b.wideMax() != PersonDef.Body.DEFAULT.wideMax()) bm.put("wideMax", b.wideMax());
+            any(bm, "digitigrade", b.digitigrade());
+            any(bm, "scaly", b.scaly());
+            any(bm, "eggs", b.eggs());
+            any(bm, "shoes", b.shoes());
+            any(bm, "extraArms", b.extraArms());
+            put(o, "body", bm);
+        }
+        List<Object> pals = new ArrayList<>();
+        for (PersonDef.Palette pal : d.palettes()) pals.add(paletteJson(pal));
+        put(o, "palettes", pals);
+        Map<String, Object> clothes = new TreeMap<>();
+        for (Map.Entry<String, PersonDef.Outfit> e : d.clothes().entrySet()) {
+            PersonDef.Outfit f = e.getValue();
+            Map<String, Object> fm = new LinkedHashMap<>();
+            put(fm, "tops", f.tops());
+            put(fm, "bottoms", f.bottoms());
+            put(fm, "extras", f.extras());
+            put(fm, "items", f.items());
+            put(fm, "hats", f.hats());
+            put(fm, "colors", hexColors(f.colors()));
+            put(fm, "trimColors", hexColors(f.trimColors()));
+            clothes.put(e.getKey(), fm);
+        }
+        put(o, "clothes", clothes);
+        List<Object> variants = new ArrayList<>();
+        for (PersonDef.Variant v : d.variants()) {
+            Map<String, Object> vm = new LinkedHashMap<>();
+            vm.put("id", v.id());
+            vm.put("name", v.name());
+            List<Object> options = new ArrayList<>();
+            for (PersonDef.Option x : v.options()) {
+                Map<String, Object> xm = new LinkedHashMap<>();
+                xm.put("id", x.id());
+                xm.put("name", x.name());
+                if (x.weight() != 1) xm.put("weight", x.weight());
+                options.add(xm);
+            }
+            vm.put("options", options);
+            variants.add(vm);
+        }
+        put(o, "variants", variants);
+        put(o, "parts", personPartsJson(d.parts()));
+        List<Object> named = new ArrayList<>();
+        for (PersonDef.Named n : d.named()) {
+            Map<String, Object> nm = new LinkedHashMap<>();
+            nm.put("name", n.name());
+            if (n.oneIn() != 0) nm.put("oneIn", n.oneIn());
+            put(nm, "look", n.look());
+            if (n.palette() != null) nm.put("palette", paletteJson(n.palette()));
+            put(nm, "extraParts", personPartsJson(n.extraParts()));
+            named.add(nm);
+        }
+        put(o, "named", named);
+        return add("people", d.id(), d, o, RegistryJsonLoader::parsePerson);
+    }
+
+    private static Map<String, Object> paletteJson(PersonDef.Palette p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        if (p.skin() != 0) m.put("skin", color(p.skin()));
+        if (p.belly() != 0) m.put("belly", color(p.belly()));
+        if (p.mark() != 0) m.put("mark", color(p.mark()));
+        if (p.hair() != 0) m.put("hair", color(p.hair()));
+        if (p.eye() != 0) m.put("eye", color(p.eye()));
+        if (p.glow() != 0) m.put("glow", color(p.glow()));
+        return m;
+    }
+
+    private static List<String> hexColors(List<Integer> list) {
+        List<String> out = new ArrayList<>(list.size());
+        for (int c : list) out.add(color(c));
+        return out;
+    }
+
+    private static List<Object> personPartsJson(List<PersonDef.Part> parts) {
+        List<Object> out = new ArrayList<>(parts.size());
+        for (PersonDef.Part pt : parts) {
+            Map<String, Object> pm = new LinkedHashMap<>();
+            pm.put("slot", pt.slot());
+            put(pm, "variant", pt.variant());
+            if (pt.replace()) pm.put("replace", true);
+            if (!"always".equals(pt.detail())) pm.put("detail", pt.detail());
+            if (pt.sway() != 0.0) pm.put("sway", pt.sway());
+            List<Object> shapes = new ArrayList<>(pt.shapes().size());
+            for (PersonDef.Shape s : pt.shapes()) {
+                Map<String, Object> sm = new LinkedHashMap<>();
+                sm.put(s.form().name().toLowerCase(java.util.Locale.ROOT), s.points());
+                if (s.width() != 0.25) sm.put("width", s.width());
+                if (s.from() != 0.0) sm.put("from", s.from());
+                if (s.sweep() != 180.0) sm.put("sweep", s.sweep());
+                if (s.alpha() != 1.0) sm.put("alpha", s.alpha());
+                if (!"skin".equals(s.color())) sm.put("color", s.color());
+                if (s.unlit()) sm.put("unlit", true);
+                shapes.add(sm);
+            }
+            pm.put("shapes", shapes);
+            out.add(pm);
+        }
+        return out;
     }
 
     public ModData quest(QuestDef d) {

@@ -1,0 +1,27 @@
+{
+  "id": "example_family:a_new_hand",
+  "title": "{commander} Takes the Oar",
+  "body": "The whole river has come to see who sits at the front of the boat from now on.",
+  "spawn": {
+    "on": "heir",
+    "chance": 0.7,
+    "conditions": [{ "type": "generation", "amount": 2 }]
+  },
+  "choices": [
+    {
+      "id": "feast",
+      "label": "Fish for everyone",
+      "outcomeText": "It takes three days to eat it all.",
+      "effects": [
+        { "type": "resource", "target": "solarsim:food", "amount": -8 },
+        { "type": "stability", "amount": 4 }
+      ]
+    },
+    {
+      "id": "suitor",
+      "label": "Send word up the river",
+      "outcomeText": "Somebody comes back with the boat.",
+      "effects": [{ "type": "suitor" }]
+    }
+  ]
+}

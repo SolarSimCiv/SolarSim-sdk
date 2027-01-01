@@ -55,6 +55,28 @@ public interface ModUi {
      */
     default boolean openPlanetMap(String body) { throw new UnsupportedOperationException("Needs a newer game"); }
 
+    /** Opens a world the way players look at it: as a globe. Otherwise as {@link #openPlanetMap}. */
+    default boolean openGlobe(String body) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /**
+     * Opens the map of a city, or before space travel of a settlement.
+     *
+     * @param body its world, or null for the homeworld
+     * @param city its name, or null for the first one
+     * @return false if there is no such city in the system the player is in; the screen then stays as it is
+     */
+    default boolean openCity(String body, String city) { throw new UnsupportedOperationException("Needs a newer game"); }
+
+    /**
+     * Goes into the street where a building stands, and opens its front if there are rooms behind it.
+     *
+     * @param body     its world, or null for the homeworld
+     * @param city     its city, or null to look in all of them
+     * @param building a building that is on the planet map, or {@code solarsim:spaceport}, {@code mine}, {@code farm}, {@code dockyard} or {@code telescope}
+     * @return false if there is none; the screen then stays as it is
+     */
+    default boolean openBuilding(String body, String city, net.notaglitch.solarsim.api.ModId building) { throw new UnsupportedOperationException("Needs a newer game"); }
+
     default void showDialog(ModDialog dialog) { throw unsupported(); }
 
     /** Closes this mod's dialog with this id, or takes it out of the queue, without onDismiss */

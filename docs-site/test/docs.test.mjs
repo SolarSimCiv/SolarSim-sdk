@@ -31,6 +31,8 @@ test("docs worker serves health, search index, and security headers", async () =
   assert.ok(body.sections.some((s) => s.id === "registry-resources"));
   assert.ok(body.sections.some((s) => s.id === "sandbox"));
   assert.ok(body.sections.some((s) => s.id === "mods-api"));
+  assert.ok(body.sections.some((s) => s.id === "people"));
+  assert.ok(body.sections.some((s) => s.id === "cities-and-family"));
   assert.ok(body.sections.some((s) => s.id === "server-amp"));
 
   const post = await worker.fetch(new Request("https://docs.solarsim.fun/api/health", { method: "POST" }), {});

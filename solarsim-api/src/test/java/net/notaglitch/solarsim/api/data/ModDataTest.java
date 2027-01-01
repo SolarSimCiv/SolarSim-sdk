@@ -56,7 +56,7 @@ public class ModDataTest {
                 new AtlasDef.Part("One", a, List.of(a), 1, 2, "cave", 3, "custom", List.of(-1.0, -1.0, 1.0, -1.0, 0.0, 1.0), 4, 5, "stepped", 6, true, art),
                 new AtlasDef.Part(null, null, null, 0, 0, null, 0, null, null, 0, 0, null, 0, false, null)), Map.of(a, new AtlasDef.Place(1.5, -2))));
         d.gameMode(new GameModeDef(d.id("dawn"), "D", null, null, null, null, null, null, new GameModeDef.Home(List.of(a, d.id("plain")), 4, 45, 22, a, 2, 5,
-                List.of("Kesh", "Tolmar"), Map.of("ocean", Map.of("stage1", "Reef camp"), "solarsim:aquatic", Map.of("gen:fire", "Warm Vents")), 3, List.of("Anu", "Reed People"))));
+                List.of("Kesh", "Tolmar"), Map.of("ocean", Map.of("stage1", "Reef camp"), "solarsim:aquatic", Map.of("gen:fire", "Warm Vents")), 3, List.of("Anu", "Reed People"), d.id("plain"), new GameModeDef.Family(4, Map.of("land", List.of("Aru"))))));
         d.checkScripts();
         assertEquals(27, d.files().size());
         assertTrue(d.files().containsKey("data/techs/a.json"));
@@ -96,6 +96,7 @@ public class ModDataTest {
         offers(AtlasDef.LINES, ModJson.getObject(schema("atlas", part), "line"));
         offers(MapRules.GROUNDS, schema("building", "properties", "map", "properties", "ground", "items"));
         offers(MapRules.DEPOSITS, schema("building", "properties", "map", "properties", "needs"));
+        offers(MapRules.DISTRICTS, schema("building", "properties", "map", "properties", "district"));
         offers(MapRules.SHAPES, schema("building", "properties", "map", "properties", "shape"));
         offers(GameModeDef.CONDITIONS, schema("age", "properties", "goals", "items", "properties", "type"));
         offers(GameModeDef.CONDITIONS, schema("gamemode", "properties", "victory", "items", "properties", "type"));
