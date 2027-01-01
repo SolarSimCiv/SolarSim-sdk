@@ -2,25 +2,24 @@
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
 // (since 0.8.8c8.7 everything from its snapshots is released)
 // verified = shown as "Tested locally": finished and tested here, not released; mostly = shown as "Partially": confirmed on the main platforms, others remain, counted as done; partial = in progress; planned = not verified.
-export const updated = "2026-12-28";
-export const target = "SDK v0.2.0";
+export const updated = "2026-12-31";
+export const target = "SDK v0.3.0";
 export const snapshot = {
-  game: "0.8.8c8.7",
-  protocol: 86,
-  published: "2026-12-28",
-  sdk: "0.2.0-0.8.8c8.7",
+  game: "0.9.0",
+  protocol: 87,
+  published: "2026-12-31",
+  sdk: "0.3.0-0.9.0",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.8.8c8.7",
+  release: "https://solarsim.fun/patch-notes?version=0.9.0",
   highlights: [
-    "Everything from the eight test snapshots is now in the default download.",
-    "Mods work in full in single player, in co-op for every player, and in Versus. They can add species, technologies, craft, buildings, quests, game modes, galaxies and rivals.",
-    "Scripts run the same on phones, PC, servers, Apple devices and consoles.",
-    "Games can begin long before space travel, with a planet map, ages and other tribes, as SolarSim: Groundwork does."
+    "Worlds have people on them: design a commander, turn a planet as a globe, and zoom into its cities and buildings.",
+    "Mods can add peoples, building interiors, city districts and families, and read or change cities from Java and scripts.",
+    "SolarSim: Groundwork 0.2.0 gives your civilization a family that leads it through the ages."
   ],
   limits: [
     "Mods made only of Java can't run on consoles and Apple devices, so those players can't join a game that needs one.",
     "In Versus, a calculation that a mod replaces in Java isn't replaced for console and Apple players. Scripts work everywhere.",
-    "Asset features are confirmed on desktop, Android, Mac, iPhone, iPad and Apple TV, but not yet on real consoles. Interface, simulation and multiplayer features are tested on PC only."
+    "The new features are tested on PC, and on phones and consoles only in emulators."
   ]
 };
 // finished or fixed for the next snapshot, and not in any download yet; empty the list when it is released
