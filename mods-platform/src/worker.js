@@ -528,6 +528,23 @@ async function searchMods(env, { q, side, platform, category, gameVersion = null
   return { total: Number(countRow?.n || 0), items, latestMap };
 }
 
+const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** index.html for one mod, with its own title and link preview. Only the server can do this: nobody fetching a preview runs scripts. */
+function previewPage(html, { title, description, url, image, card }) {
+  const og = { type: "website", site_name: "SolarSim Civ", title, description, url, image: image.url, "image:type": "image/png", "image:width": image.width, "image:height": image.height, "image:alt": image.alt, locale: "en_US" };
+  const twitter = { card, site: "@JustNotaGlitch", title, description, image: image.url, "image:alt": image.alt };
+  const tags = [
+    ...Object.entries(og).filter(([, v]) => v).map(([k, v]) => `<meta property="og:${k}" content="${escHtml(v)}">`),
+    ...Object.entries(twitter).filter(([, v]) => v).map(([k, v]) => `<meta name="twitter:${k}" content="${escHtml(v)}">`),
+  ].join("\n  ");
+  return html
+    .replace(/<title>[^<]*/, () => `<title>${escHtml(title)} | SolarSim Civ`)
+    .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + escHtml(description))
+    .replace(/(<link rel="canonical" href=")[^"]*/, (_, a) => a + escHtml(url))
+    .replace(/<!-- link preview -->[\s\S]*?<!-- \/link preview -->/, () => tags);
+}
+const PREVIEW_IMAGE = { url: "https://solarsim.fun/images/og-solarsim-civ.png?v=2", width: 1200, height: 630, alt: "SolarSim Civ — real orbits, living worlds, rival peoples." };
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1279,6 +1296,24 @@ export default {
         const user = await authenticate(request, env, baseUrl);
         if (!user) return err("Not signed in", 401);
         return json({ userId: user.userId, username: user.username, avatarUrl: user.avatarUrl });
+      }
+
+      // A mod's own page: the same page as the catalog, which opens the mod by itself.
+      const modPage = path.match(/^\/mod\/([^/]+)\/?$/);
+      if (modPage && env?.ASSETS && ["GET", "HEAD"].includes(request.method)) {
+        const index = await env.ASSETS.fetch(new Request(new URL("/", request.url)));
+        const html = await index.text(), headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" };
+        let key = ""; try { key = decodeURIComponent(modPage[1]); } catch { /* not a mod */ }
+        const mod = await env.DB.prepare("SELECT * FROM mods WHERE slug = ? OR id = ?").bind(key, key).first();
+        if (!mod || mod.status !== "published") return new Response(html, { status: 404, headers });
+        const shots = (await env.DB.prepare("SELECT * FROM mod_gallery WHERE mod_id = ? ORDER BY created_at, id").bind(mod.id).all()).results || [];
+        const shot = shots.find((i) => Number(i.featured) === 1) || shots[0]; // what the creator put on top, else the first screenshot, else the icon
+        const image = shot ? { url: `${baseUrl}/cdn/gallery/${encodeURIComponent(mod.slug)}/${shot.id}.png`, width: shot.width, height: shot.height, alt: shot.caption || `${mod.name} screenshot` }
+          : mod.icon_key ? { url: `${baseUrl}/v1/mods/${encodeURIComponent(mod.slug)}/icon`, alt: `${mod.name} icon` } : PREVIEW_IMAGE;
+        return new Response(previewPage(html, {
+          title: `${mod.name} - SolarSim Civ mod`, description: mod.summary || `A SolarSim Civ mod by ${mod.author_name}.`,
+          url: `${baseUrl}/mod/${encodeURIComponent(mod.slug)}`, image, card: shot || !mod.icon_key ? "summary_large_image" : "summary",
+        }).replace(/(<title>.*) \| SolarSim Civ/, "$1"), { headers });
       }
 
       // --- Static Assets Fallback ---

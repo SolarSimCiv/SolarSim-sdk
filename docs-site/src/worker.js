@@ -213,6 +213,23 @@ async function getCurrentSessionUser(request, env, baseUrl) {
   return { user: fallbackProfile, expired: false };
 }
 
+const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/** index.html for one chapter, with its own title and link preview. Only the server can do this: nobody fetching a preview runs scripts. */
+function previewPage(html, { title, description, url, image, card }) {
+  const og = { type: "website", site_name: "SolarSim Civ", title, description, url, image: image.url, "image:type": "image/png", "image:width": image.width, "image:height": image.height, "image:alt": image.alt, locale: "en_US" };
+  const twitter = { card, site: "@JustNotaGlitch", title, description, image: image.url, "image:alt": image.alt };
+  const tags = [
+    ...Object.entries(og).filter(([, v]) => v).map(([k, v]) => `<meta property="og:${k}" content="${escHtml(v)}">`),
+    ...Object.entries(twitter).filter(([, v]) => v).map(([k, v]) => `<meta name="twitter:${k}" content="${escHtml(v)}">`),
+  ].join("\n  ");
+  return html
+    .replace(/<title>[^<]*/, () => `<title>${escHtml(title)} | SolarSim Civ`)
+    .replace(/(<meta name="description" content=")[^"]*/, (_, a) => a + escHtml(description))
+    .replace(/(<link rel="canonical" href=")[^"]*/, (_, a) => a + escHtml(url))
+    .replace(/<!-- link preview -->[\s\S]*?<!-- \/link preview -->/, () => tags);
+}
+const PREVIEW_IMAGE = { url: "https://solarsim.fun/images/og-solarsim-civ.png?v=2", width: 1200, height: 630, alt: "SolarSim Civ — real orbits, living worlds, rival peoples." };
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -350,6 +367,16 @@ export default {
         snippet: s.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 320),
       }));
       return json({ sections: index }, 200, { "Cache-Control": "public, max-age=300" });
+    }
+
+    // A chapter's own page: the same page as the front page, which opens the chapter by itself.
+    const chapter = url.pathname.match(/^\/chapter\/([a-z0-9-]+)\/?$/);
+    if (chapter && env?.ASSETS) {
+      const html = await (await env.ASSETS.fetch(new Request(new URL("/", request.url)))).text();
+      const section = DOC_SECTIONS.find((s) => s.id === chapter[1]), headers = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" };
+      return withSecurityHeaders(section
+        ? new Response(previewPage(html, { title: section.title, description: section.summary, url: `https://docs.solarsim.fun/chapter/${section.id}`, image: PREVIEW_IMAGE, card: "summary_large_image" }).replace(/(<title>.*) \| SolarSim Civ/, "$1 | SolarSim Modding Docs"), { headers })
+        : new Response(html, { status: 404, headers }));
     }
 
     if (env && env.ASSETS) {

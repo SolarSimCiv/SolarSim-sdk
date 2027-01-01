@@ -4,11 +4,19 @@ const sidebar = document.getElementById("sidebar");
 const content = document.getElementById("content");
 const search = document.getElementById("search");
 
-let activeId = location.hash.slice(1) || DOC_SECTIONS[0].id;
+/** Chapters are at /chapter/<id>, so that each has its own link preview. Older #<id> links, and those in the texts, are moved there. */
+function chapterFromAddress() {
+  const id = location.hash.slice(1);
+  if (DOC_SECTIONS.some((s) => s.id === id)) history.replaceState(null, "", `/chapter/${id}`);
+  return location.pathname.match(/^\/chapter\/([^/]+)/)?.[1] || DOC_SECTIONS[0].id;
+}
+const siteTitle = "Modding SDK Docs | SolarSim Civ";
+
+let activeId = chapterFromAddress();
 
 function navigateTo(id) {
   activeId = id;
-  location.hash = id;
+  if (location.pathname !== `/chapter/${id}`) history.pushState(null, "", `/chapter/${id}`);
   renderContent();
   renderSidebar(search.value);
   content.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -113,6 +121,7 @@ function scrollWideTables() {
 function renderContent() {
   const idx = Math.max(0, DOC_SECTIONS.findIndex((s) => s.id === activeId));
   const section = DOC_SECTIONS[idx];
+  document.title = location.pathname === "/" ? siteTitle : `${section.title} | SolarSim Modding Docs`;
   const prev = idx > 0 ? DOC_SECTIONS[idx - 1] : null;
   const next = idx < DOC_SECTIONS.length - 1 ? DOC_SECTIONS[idx + 1] : null;
 
@@ -148,8 +157,8 @@ function renderContent() {
 }
 
 search.addEventListener("input", () => renderSidebar(search.value));
-window.addEventListener("hashchange", () => {
-  activeId = location.hash.slice(1) || DOC_SECTIONS[0].id;
+window.addEventListener("popstate", () => { // back, forward and the #<id> links in the texts
+  activeId = chapterFromAddress();
   renderContent();
   renderSidebar(search.value);
 });

@@ -12,7 +12,7 @@ const urlSafe = x => {try {if(!x)return "";const u = new URL(x,location.origin);
 const download = v => v && /^\/v1\/versions\/[a-zA-Z0-9_-]+\/download$/.test(v.downloadUrl) ? '<a class="u-btn u-btn-gold catalog-download" href="'+esc(v.downloadUrl)+'">Download</a>' : "";
 const icon = m => m.iconUrl && /^\/v1\/mods\/[a-z0-9_.-]+\/icon(?:\?v=\d+)?$/.test(m.iconUrl) ? '<img class="project-icon project-icon-image" src="'+esc(m.iconUrl)+'" alt="" loading="lazy">' : '<span class="project-icon" aria-hidden="true">'+esc((m.name||m.slug||"M").slice(0,2).toUpperCase())+'</span>';
 const badge = m => m.official===true ? ' <span class="official-badge">Official add-on</span>' : "";
-const card = m => '<article class="catalog-card">'+icon(m)+'<div class="catalog-card-copy"><h3><a href="#mod/'+encodeURIComponent(m.slug)+'">'+esc(m.name)+'</a>'+badge(m)+'</h3><div class="catalog-byline">by '+esc(m.author||"Unknown creator")+'</div><p>'+esc(m.summary||"No summary provided.")+'</p><div class="catalog-tags">'+tags([m.side],platform)+tags(m.categories)+tags(m.projectMeta?.featuredTags)+tags(m.latestVersion?.gameVersions,gameLabel)+'</div></div><div class="catalog-card-stats"><strong>'+count(m.downloads)+'</strong><span>downloads</span><small>Updated '+date(m.updatedAt)+'</small></div></article>';
+const card = m => '<article class="catalog-card">'+icon(m)+'<div class="catalog-card-copy"><h3><a href="/mod/'+encodeURIComponent(m.slug)+'">'+esc(m.name)+'</a>'+badge(m)+'</h3><div class="catalog-byline">by '+esc(m.author||"Unknown creator")+'</div><p>'+esc(m.summary||"No summary provided.")+'</p><div class="catalog-tags">'+tags([m.side],platform)+tags(m.categories)+tags(m.projectMeta?.featuredTags)+tags(m.latestVersion?.gameVersions,gameLabel)+'</div></div><div class="catalog-card-stats"><strong>'+count(m.downloads)+'</strong><span>downloads</span><small>Updated '+date(m.updatedAt)+'</small></div></article>';
 const sourceCode = v => {const s=v.sourceCode;return s && /^\/v1\/versions\/[a-zA-Z0-9_-]+\/source$/.test(s.url) ? '<h4>Source code (optional)</h4><p><a href="'+esc(s.url)+'">'+esc(s.name)+'</a> · '+size(s.size)+'</p><p class="muted">For reading and building the mod yourself. You don\'t need it to play.</p><code class="hash-value">SHA-256 '+esc(s.sha256)+'</code>' : ""};
 const imageButton = i => '<button type="button" class="image-open" data-image="'+esc(i.id)+'" aria-label="View image: '+esc(i.caption||"Project screenshot")+'"><img src="'+esc(i.url)+'" alt="'+esc(i.caption||"Project screenshot")+'" loading="lazy" width="'+Number(i.width)+'" height="'+Number(i.height)+'"></button>';
 const md = source => {
@@ -49,7 +49,11 @@ export function initCatalog(){
   $("filter-reset").onclick=()=>{["q","side","platform","category"].forEach(id=>$(id).value="");$("official").checked=false;game=$("gameVersion").value="any";$("sort").value="downloads";loadCatalog()};
   $("category").onchange=$("official").onchange=()=>loadCatalog();$("gameVersion").onchange=()=>{game=$("gameVersion").value;loadCatalog()};
   for(const mode of ["list","grid"]){$("view-"+mode).onclick=()=>{grid.className="catalog-"+mode;for(const other of ["list","grid"])$("view-"+other).setAttribute("aria-pressed",String(other===mode))}}
-  window.addEventListener("hashchange",route);
+  window.addEventListener("hashchange",route);window.addEventListener("popstate",route);
+  document.addEventListener("click",e=>{ // opens a mod without loading the page again, which keeps the chosen game version
+    const a=e.target.closest?.('a[href^="/mod/"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();history.pushState(null,"",a.getAttribute("href"));route();window.dispatchEvent(new HashChangeEvent("hashchange"));
+  });
   route();
 }
 export async function loadCatalog(keepPage=false){
@@ -73,8 +77,16 @@ export async function loadCatalog(keepPage=false){
     if(paged>limit){const pages=$("catalog-pages");for(const [label,delta,disabled] of [["Previous",-1,page===0],["Next",1,(page+1)*limit>=paged]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.onclick=()=>{page+=delta;loadCatalog(true)};pages.append(b)}const span=document.createElement("span");span.textContent="Page "+(page+1)+" of "+Math.ceil(paged/limit);pages.insertBefore(span,pages.lastChild)}
   }catch(e){if(id===serial){$("result-count").textContent="Could not load projects";$("grid").innerHTML='<div class="catalog-empty"><h3>Catalog unavailable</h3><p>'+esc(e.message)+'</p><button type="button" id="catalog-retry">Retry</button></div>';$("catalog-retry").onclick=()=>loadCatalog(true)}}
 }
+let routed="";
+const baseTitle="Mods | SolarSim Civ";
+/** A mod is at /mod/<slug>, so that it has its own link preview. Older #mod/<slug> links are moved there. */
 function route(){
-  const match=location.hash.match(/^#mod\/([^/]+)$/);
+  const old=location.hash.match(/^#mod\/([^/]+)$/);
+  if(old)history.replaceState(null,"","/mod/"+old[1]);
+  else if(location.hash&&location.pathname.startsWith("/mod/"))history.replaceState(null,"","/"+location.hash);
+  if(routed===location.href)return;routed=location.href;
+  const match=location.pathname.match(/^\/mod\/([^/]+)\/?$/);
+  if(!match)document.title=baseTitle;
   const hero=document.querySelector(".mods-hero");
   const manager=/^#manager(?:\/|$)/.test(location.hash);
   if(hero)hero.hidden=Boolean(match)||manager;
@@ -116,7 +128,7 @@ async function showProject(slug,section="overview"){
     await gamesReady();if(id!==projectSerial)return;
     const want=chosenGame(), pick=want?"?gameVersion="+encodeURIComponent(want):"", base="/v1/mods/"+encodeURIComponent(slug);
     const [m,data,fits]=await Promise.all([json(base+pick),json(base+"/versions"),json(base+"/versions"+pick)]);if(id!==projectSerial)return;
-    const versions=data.versions||[], matching=fits.versions||[], latest=m.latestVersion, madeFor=[...new Set(versions.flatMap(v=>v.gameVersions||[]))], source=urlSafe(m.sourceUrl);
+    document.title=m.name+" - SolarSim Civ mod";const versions=data.versions||[], matching=fits.versions||[], latest=m.latestVersion, madeFor=[...new Set(versions.flatMap(v=>v.gameVersions||[]))], source=urlSafe(m.sourceUrl);
     const meta=m.projectMeta||{}, disclosures=Object.entries({aiGenerated:"AI-generated content",telemetry:"Telemetry or data collection",advertising:"Advertisements",paidFeatures:"Paid features"}).filter(([key])=>meta.disclosures?.[key]).map(([,label])=>label);
     const projectMetaBlock=(disclosures.length||meta.disclosureNotes?'<section><h3>Disclosures</h3><div class="catalog-tags">'+tags(disclosures)+'</div>'+(meta.disclosureNotes?'<p>'+esc(meta.disclosureNotes)+'</p>':'')+'</section>':'')+(Object.keys(meta.links||{}).length?'<section><h3>Project links</h3><div class="project-external-links">'+Object.entries({documentation:"Documentation",issues:"Issue tracker",discord:"Discord",donations:"Donations"}).filter(([k])=>urlSafe(meta.links[k])).map(([k,label])=>'<a href="'+urlSafe(meta.links[k])+'">'+label+' →</a>').join("")+'</div></section>':'');
     root.innerHTML=back+'<header class="project-heading">'+icon(m)+'<div><h1>'+esc(m.name)+badge(m)+'</h1><p>'+esc(m.summary||"")+'</p><span class="muted">by '+esc(m.author||"Unknown creator")+'</span></div><div class="project-get"><label>Game version <select id="project-game">'+gameOptions()+'</select></label>'+(latest?download(latest)+'<small>Version '+esc(latest.version)+' for '+esc((latest.gameVersions||[]).map(gameLabel).join(", "))+'</small>':'<small role="status">'+(versions.length?'No release for this game version':'No releases yet')+'</small>')+'</div></header><nav class="project-tabs" aria-label="Project sections"><button type="button" data-section="overview">Overview</button><button type="button" data-section="versions">Versions ('+versions.length+')</button><button type="button" data-section="changelog">Changelog</button><button type="button" data-section="gallery">Gallery</button></nav><div class="project-layout"><div><section id="project-content" class="project-content"></section></div><aside class="project-aside"><section><h3>Compatibility</h3><h4>Game versions</h4><div class="catalog-tags">'+(tags(madeFor,gameLabel)||"No releases yet")+'</div><h4>Environment</h4><p>'+esc(platform(m.side))+'</p><h4>Platforms</h4><div class="catalog-tags">'+tags(m.platforms,platform)+'</div></section><section><h3>Project information</h3><dl><dt>Downloads</dt><dd>'+count(m.downloads)+'</dd><dt>License</dt><dd>'+esc(m.license||"Not specified")+'</dd><dt>Published</dt><dd>'+date(m.createdAt)+'</dd><dt>Updated</dt><dd>'+date(m.updatedAt)+'</dd></dl>'+(source?'<a href="'+source+'">Source code →</a>':'')+'</section>'+(latest&&sourceCode(versions.find(v=>v.id===latest.id)||{})?'<section class="project-source">'+sourceCode(versions.find(v=>v.id===latest.id))+'</section>':'')+'<section id="staff-tools" hidden></section><section><h3>Creator</h3><p>'+esc(m.author||"Unknown creator")+'</p></section>'+projectMetaBlock+'</aside></div>';
