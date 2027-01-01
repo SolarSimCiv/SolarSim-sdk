@@ -19,7 +19,7 @@ test("roadmap uses unique milestone IDs and defined acceptance statuses", () => 
   assert.equal(percentage([["released"], ["verified"], ["partial"], ["planned"]]), 50);
   assert.equal(measured([["snapshot"], ["mostly"]]), 2);
   assert.equal(percentage([]), 0);
-  assert.ok(snapshot.game && snapshot.sdk.endsWith(snapshot.game));
+  assert.ok(snapshot.game && snapshot.game.startsWith(snapshot.sdk.slice(snapshot.sdk.indexOf("-") + 1))) // a fix release such as 0.9.0c1 keeps the SDK of 0.9.0;
 });
 
 test("all docs pages load the shared roadmap widget exactly once", () => {

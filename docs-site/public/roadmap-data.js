@@ -2,16 +2,18 @@
 // released = in a public SDK or stable game release; snapshot = in the latest public game snapshot only;
 // (since 0.8.8c8.7 everything from its snapshots is released)
 // verified = shown as "Tested locally": finished and tested here, not released; mostly = shown as "Partially": confirmed on the main platforms, others remain, counted as done; partial = in progress; planned = not verified.
-export const updated = "2026-12-31";
+export const updated = "2027-01-01";
 export const target = "SDK v0.3.0";
 export const snapshot = {
-  game: "0.9.0",
+  game: "0.9.0c1",
   protocol: 87,
-  published: "2026-12-31",
+  published: "2027-01-01",
   sdk: "0.3.0-0.9.0",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.9.0",
+  release: "https://solarsim.fun/patch-notes?version=0.9.0c1",
   highlights: [
+    "The game also runs in a browser at solarsim.fun/play, with mods made of data and scripts.",
+    "A galaxy saved with mods now says which ones are missing, or don't work with this version, instead of opening without them.",
     "Worlds have people on them: design a commander, turn a planet as a globe, and zoom into its cities and buildings.",
     "Mods can add peoples, building interiors, city districts and families, and read or change cities from Java and scripts.",
     "SolarSim: Groundwork 0.2.0 gives your civilization a family that leads it through the ages."
