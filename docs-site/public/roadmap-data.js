@@ -5,13 +5,14 @@
 export const updated = "2027-01-01";
 export const target = "SDK v0.3.0";
 export const snapshot = {
-  game: "0.9.0c1",
+  game: "0.9.0c2",
   protocol: 87,
   published: "2027-01-01",
   sdk: "0.3.0-0.9.0",
   docs: "/#snapshot",
-  release: "https://solarsim.fun/patch-notes?version=0.9.0c1",
+  release: "https://solarsim.fun/patch-notes?version=0.9.0c2",
   highlights: [
+    "0.9.0c2 fixes cities: only the people who live there are in their streets, and every building has the right roof.",
     "The game also runs in a browser at solarsim.fun/play, with mods made of data and scripts.",
     "A galaxy saved with mods now says which ones are missing, or don't work with this version, instead of opening without them.",
     "Worlds have people on them: design a commander, turn a planet as a globe, and zoom into its cities and buildings.",

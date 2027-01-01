@@ -1,4 +1,4 @@
-import { DOC_SECTIONS } from "./docs-data.js?v=40";
+import { DOC_SECTIONS } from "./docs-data.js?v=41";
 
 const sidebar = document.getElementById("sidebar");
 const content = document.getElementById("content");

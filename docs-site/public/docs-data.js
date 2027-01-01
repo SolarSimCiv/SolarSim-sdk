@@ -6,7 +6,7 @@ export const DOC_SECTIONS = [
     summary: "Windows, Linux, macOS, Android, dedicated servers, iOS/iPadOS, Apple TV, Xbox, PS Vita and Wii: runtimes, release status, cross-play and testing.",
     body: `
 <div class="callout callout-info"><strong>[CURRENTLY BROKEN] Release status:</strong> SolarSim Civ Alpha 0.8.8c8.6 (protocol 78) introduces official mod support and the SolarSim SDK. Platform compatibility and mod capabilities may vary by runtime.</div>
-<div class="callout"><strong>Latest release:</strong> <code>0.9.0c1</code> (protocol 87) is the default download. It plays together with <code>0.9.0</code> and adds nothing to the mod API. See <a href="#snapshot">what's new since 0.8.8c8.8</a>.</div>
+<div class="callout"><strong>Latest release:</strong> <code>0.9.0c2</code> (protocol 87) is the default download. It plays together with <code>0.9.0</code> and <code>0.9.0c1</code> and adds nothing to the mod API. See <a href="#snapshot">what's new since 0.8.8c8.8</a>.</div>
 <h3>Platform families</h3>
 <table><thead><tr><th>Target</th><th>Manifest ID</th><th>Runtime / distribution</th></tr></thead><tbody>
 <tr><td>Windows, Linux, macOS</td><td><code>desktop</code></td><td>Java desktop runtime; platform-specific downloads and Linux package channels where available.</td></tr>
@@ -47,7 +47,7 @@ export const DOC_SECTIONS = [
 <h3>Input, rendering and resource budgets</h3>
 <p>Test touch, mouse/keyboard and controller navigation as appropriate, including focus, back/cancel, small displays, text clipping and scrolling. Use the platform's documented mod memory budget, especially the Wii's 4 MB limit; keep assets small and avoid relying on desktop-only APIs. See <a href="#client-ui-audio">client UI and audio</a> for API details.</p>
 <h3>Platform validation</h3>
-<p>Alpha 0.9.0c1 builds are available through the official downloads page. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
+<p>Alpha 0.9.0c2 builds are available through the official downloads page. Native console and Apple builds remain experimental; successful builds do not establish full gameplay or mod compatibility on physical hardware. Test mods on each advertised target.</p>
 <p>Use <a href="https://solarsim.fun/downloads">official downloads</a> for released builds and <a href="https://mods.solarsim.fun">the mod hub</a> for published mod compatibility. No retail console store availability is implied.</p>`,
   },
   {
@@ -65,7 +65,7 @@ export const DOC_SECTIONS = [
 <li><strong>Cities, the commander and the family</strong> can be read and changed from Java and scripts.</li>
 </ul>
 <h3>Get the release</h3>
-<p>On Windows, macOS and Linux, the SolarSim launcher updates by itself. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/0.9.0c1/SolarSimCiv-v0.9.0c1-270101100.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.9.0c1">patch notes</a> for players. For iPhone and iPad, sideload the <a href="https://solarsim.fun/cdn/experimental/0.9.0c1/SolarSimCiv-iOS-iPadOS-0.9.0c1.ipa">iOS package</a>; for Apple TV, the <a href="https://solarsim.fun/cdn/experimental/0.9.0c1/SolarSimCiv-tvOS-0.9.0c1.ipa">tvOS package</a>.</p>
+<p>On Windows, macOS and Linux, the SolarSim launcher updates by itself. On Android, <a href="https://solarsim.fun/cdn/releases/alpha/0.9.0c2/SolarSimCiv-v0.9.0c2-270101200.apk">download the APK</a>. See the <a href="https://solarsim.fun/patch-notes?version=0.9.0c2">patch notes</a> for players. For iPhone and iPad, sideload the <a href="https://solarsim.fun/cdn/experimental/0.9.0c2/SolarSimCiv-iOS-iPadOS-0.9.0c2.ipa">iOS package</a>; for Apple TV, the <a href="https://solarsim.fun/cdn/experimental/0.9.0c2/SolarSimCiv-tvOS-0.9.0c2.ipa">tvOS package</a>.</p>
 <h3>Preparing your mod</h3>
 <p>For players on the default download, set <code>minGameVersion</code> to <code>0.9.0</code>, which the Gradle plugin and the New Project wizard now fill in for you. Mods made for earlier versions keep running and don't need changes, with one exception: if yours has Java, runs on Android and was built before snapshot4, <a href="#gradle-signing">build it again</a>.</p>
 <p>The mod API is 0.3.0. Games up to 0.8.8c8.8 refuse files that use what 0.9.0 added. The game runs mods for 0.1.x, 0.2.0 and 0.3.0. Leave <code>apiVersion</code> out unless you have a reason to set it.</p>
@@ -171,7 +171,7 @@ export const DOC_SECTIONS = [
     summary: "Everything you need to create, build, sandbox-verify, DEX-compile, and run your first SolarSim Civ mod across JVM, Android and native console targets.",
     body: `
 <p>The <strong>SolarSim Modding SDK</strong> packages a hybrid <code>.ssmod</code>: declarative JSON (and assets) for every advertised platform, plus optional Java 17 bytecode (JVM <code>.class</code> + Android <code>classes.dex</code>) for Android, Desktop, and Dedicated Server — with <strong>zero Android SDK required</strong>.</p>
-<div class="callout"><strong>Public game release:</strong> SolarSim Civ <code>0.9.0c1</code> (<code>Net.PROTO = 87</code>) is the default download.</div>
+<div class="callout"><strong>Public game release:</strong> SolarSim Civ <code>0.9.0c2</code> (<code>Net.PROTO = 87</code>) is the default download.</div>
 <div class="callout"><strong>SDK latest:</strong> SDK <code>0.3.0-0.9.0</code> is the current CDN SDK and targets Civ <code>0.9.0</code> (<code>Net.PROTO = 87</code>), the default download. See <a href="#snapshot">what's new</a>.</div>
 <p>For Windows, Linux, macOS, Apple devices and console targets, see <a href="#multiplatform">Multiplatform support</a> before choosing your manifest and runtime. Native ports use declarative content rather than executable Java mods.</p><h3>Requirements</h3>
 <ul>
@@ -2865,7 +2865,7 @@ mods override revoke &lt;category|target&gt;</code></pre>
     title: "Console & iDevice Modding (8 Platforms)",
     summary: "Run verified declarative mods, assets, and rules across iOS/iPadOS, tvOS, Xbox UWP, PS Vita, and Nintendo Wii.",
     body: `
-<p><strong>Public:</strong> SolarSim Civ <code>0.9.0c1</code> (<code>Net.PROTO = 87</code>) with SDK <code>0.3.0</code> is the default download. Civ <code>0.8.8c8.6</code> introduced declarative mods on the 8 platform IDs. In both, JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
+<p><strong>Public:</strong> SolarSim Civ <code>0.9.0c2</code> (<code>Net.PROTO = 87</code>) with SDK <code>0.3.0</code> is the default download. Civ <code>0.8.8c8.6</code> introduced declarative mods on the 8 platform IDs. In both, JVM/DEX still skip on TeaVM, and a hybrid archive must play from JSON on every native platform it advertises.</p>
 <div class="callout"><strong>Why Consoles &amp; iDevices Run Declarative Mods Only:</strong> Ports built with TeaVM-C AOT have no JVM/JIT runtime and must comply with Apple App Store, Xbox UWP, and Wii/Vita memory limits. On those 5 targets, mods execute <strong>only</strong> SHA-256 / Ed25519 verified declarative content (<code>data/{resources,techs,craft,species,events,lore,rules}/*.json</code>, plus <code>data/overrides/**/*.json</code> in the snapshot) and <code>assets/*</code> — zero dynamic code execution.</div>
 <div class="callout"><strong>New in <code>0.8.8c8.7-snapshot4</code>:</strong> <a href="#scripts">scripts</a> run on all five as well, inside the game's own interpreter and only on the game. iOS, tvOS and Xbox also get mods' screens. Java stays limited to Android, desktop and dedicated servers. Apple's and Microsoft's store rules on downloaded scripts haven't been checked; today's builds are sideloaded.</div>
 <h3>Granular 8-Platform Matrix</h3>
